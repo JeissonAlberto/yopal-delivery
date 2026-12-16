@@ -1,0 +1,27 @@
+name: Pedido y reseña del piloto Rust
+
+on:
+  push:
+    branches: ['fix/lupin-expres-rust-pilot']
+    paths: ['lupin-vps/**', '.github/workflows/rust-private-pilot.yml']
+  pull_request:
+    paths: ['lupin-vps/**', '.github/workflows/rust-private-pilot.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  piloto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: lupin-vps
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compilar Rust con Cargo.lock
+        run: cargo build --locked
+      - name: Probar el recorrido local sin cobros
+        run: python3 tests/pilot_order_smoke.py target/debug/lupin
