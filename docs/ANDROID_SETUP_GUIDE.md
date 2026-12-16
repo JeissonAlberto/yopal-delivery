@@ -1,5 +1,5 @@
 # 📱 GUÍA DE EXPORTACIÓN & DESPLIEGUE ANDROID (APK & PWA)
-## LUPIN Express & LUPIN Repartidor • Yopal, Casanare, Colombia
+## Lupin Expres & Lupin Expres Repartidor • Yopal, Casanare, Colombia
 
 Esta guía detalla los 2 métodos para que tanto la **App del Cliente** como la **App del Repartidor** funcionen en cualquier celular Android (Samsung, Xiaomi, Motorola, etc.).
 

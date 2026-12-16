@@ -1,4 +1,4 @@
-# 🏗️ Arquitectura Técnica del Sistema — LUPIN Express
+# 🏗️ Arquitectura Técnica del Sistema — Lupin Expres
 
 > **Plataforma de Logística, Comercio Electrónico y Domicilios en Tiempo Real**  
 > **Ubicación:** Yopal, Casanare, Colombia  

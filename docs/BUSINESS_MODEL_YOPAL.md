@@ -1,4 +1,4 @@
-# 💰 Modelo de Negocio & Unit Economics — LUPIN Express (Yopal, Casanare)
+# 💰 Modelo de Negocio & Unit Economics — Lupin Expres (Yopal, Casanare)
 
 > **Diseñado para la realidad económica de ciudades intermedias en Colombia**  
 > **Autor:** Ing. Jeisson Alberto Sarmiento  
@@ -7,7 +7,7 @@
 
 ## 1. Estructura de Ingresos & Comisiones (Take Rates)
 
-A diferencia de las grandes aplicaciones multinacionales que cobran entre el **25% y 30%** (haciendo inviable el margen para los restaurantes locales de Yopal), **LUPIN Express** opera bajo un modelo competitivo y sostenible:
+A diferencia de las grandes aplicaciones multinacionales que cobran entre el **25% y 30%** (haciendo inviable el margen para los restaurantes locales de Yopal), **Lupin Expres** opera bajo un modelo competitivo y sostenible:
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -38,7 +38,7 @@ Supongamos un pedido típico en **Mamona & Tradición Llanera** en Yopal:
    * `$60.000 - $7.200 (12%)` = **`$52.800 COP`** *(A liquidar vía transferencia bancaria o Nequi)*.
 2. **Para el Domiciliario en Moto:**
    * `85% del Envío ($3.825) + 100% Propina ($2.000)` = **`$5.825 COP`** netos por un trayecto de 15 minutos en Yopal.
-3. **Para la Plataforma LUPIN Express:**
+3. **Para la Plataforma Lupin Expres:**
    * `Comisión ($7.200) + Tarifa Servicio ($1.000) + Margen Envío ($675)` = **`$8.875 COP`** de ganancia bruta por pedido (~13.1% take rate efectivo).
 
 ---

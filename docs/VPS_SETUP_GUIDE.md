@@ -1,7 +1,10 @@
-# 🌐 Guía Completa de Selección y Despliegue en VPS — LUPIN Express
+# 🌐 Guía Completa de Selección y Despliegue en VPS — Lupin Expres
+
+> **Guía histórica, no usar para el piloto ni para producción.** Esta propuesta describe una arquitectura PostgreSQL/Redis distinta del backend SQLite actual y no constituye un despliegue verificado. Consulta el [README](../README.md) antes de instalar o conectar datos reales.
+
 
 > **Guía práctica paso a paso para adquirir un VPS y poner en producción la plataforma en Yopal, Casanare.**  
-> **Autor:** Ing. Jeisson Alberto Sarmiento • LUPIN Express © 2026  
+> **Autor:** Ing. Jeisson Alberto Sarmiento • Lupin Expres © 2026  
 
 ---
 

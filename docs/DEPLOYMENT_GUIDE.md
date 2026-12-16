@@ -1,4 +1,7 @@
-# 🚀 Guía de Despliegue en Producción — LUPIN Express
+# 🚀 Guía de Despliegue en Producción — Lupin Expres
+
+> **Guía histórica, no usar para el piloto ni para producción.** Esta propuesta describe una arquitectura PostgreSQL/Redis distinta del backend SQLite actual y no constituye un despliegue verificado. Consulta el [README](../README.md) antes de instalar o conectar datos reales.
+
 
 > **Guía técnica paso a paso para desplegar en un Servidor VPS Linux (Ubuntu 22.04 / 24.04 LTS o Proxmox VM)**  
 > **Autor:** Ing. Jeisson Alberto Sarmiento  

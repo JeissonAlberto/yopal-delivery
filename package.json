@@ -1,7 +1,7 @@
 {
-  "name": "lupin-express",
+  "name": "lupin-expres",
   "version": "2.0.0",
-  "description": "Plataforma Integral de Delivery y Mandados para Yopal, Casanare",
+  "description": "Plataforma de domicilios y mandados de proximidad",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
