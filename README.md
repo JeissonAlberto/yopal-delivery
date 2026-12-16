@@ -4,6 +4,8 @@ Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca ca
 
 ## Android y VPS
 
+[Instalación en Oracle Cloud Always Free](lupin-vps/ORACLE.md) · [Pruebas del VPS para x86 y ARM](.github/workflows/vps.yml)
+
 **[Instalación en Hostinger y guía de operación](lupin-vps/README.md)**. El servicio de [Rust](lupin-vps/src/main.rs) sirve la API de pedidos y los paneles de administración y proveedor. Las [dos aplicaciones Android](lupin-vps/android/src/co/lupin/app/MainActivity.java) usan controles nativos y se conectan por HTTPS. El directorio funciona sin iniciar sesión. Cada cuenta operativa se limita a su perfil y ciudad.
 
 El [directorio](lupin-vps/data/comercios.json) contiene 1.051 fichas públicas en 29 categorías. Se incluye la procedencia de cada ficha. Ninguna se habilita para ventas por aparecer en el listado.

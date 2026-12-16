@@ -2,6 +2,8 @@
 
 Este paquete prepara el piloto privado para un VPS Linux con Docker Engine y el complemento Compose v2. Incluye un servidor Rust, SQLite, dos APK compilables con Android SDK y el panel web de administración y proveedores. El servicio no procesa dinero, no contacta a comercios y no publica aplicaciones en Google Play.
 
+Para una máquina virtual gratuita consulta la [guía de Oracle Cloud Always Free](ORACLE.md). El mismo servicio se puede instalar en un VPS de Hostinger.
+
 ## 1. Preparar el subdominio
 
 En Hostinger selecciona un VPS Linux con Docker y acceso SSH. La aplicación necesita un servidor que permita ejecutar contenedores y mantener datos persistentes. Si ya tienes hosting para otra página, consérvalo. Elige un subdominio disponible, por ejemplo `pedidos.tudominio.co`.
@@ -12,7 +14,7 @@ En Hostinger selecciona un VPS Linux con Docker y acceso SSH. La aplicación nec
 - Una vez que el DNS resuelva al VPS, copia allí el archivo y entra por SSH. Los siguientes comandos suponen que el ZIP está en el directorio actual y que tienes `unzip`, `openssl`, `curl` y Docker instalados.
 
 ```bash
-unzip LUPIN_Hostinger_VPS.zip
+unzip LUPIN_VPS_Oracle_Hostinger.zip
 cd lupin-vps
 bash ops/instalar.sh pedidos.tudominio.co
 ```

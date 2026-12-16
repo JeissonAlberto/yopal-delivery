@@ -1,0 +1,54 @@
+name: Prueba de VPS x86 y ARM
+on:
+  push:
+    branches: [main]
+    paths: ["lupin-vps/**", ".github/workflows/vps.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vps:
+    name: Docker + Rust + Caddy (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    defaults:
+      run:
+        working-directory: lupin-vps
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: lupin-vps
+          persist-credentials: false
+      - name: Preparar una base efímera sin publicar puertos de Internet
+        run: |
+          umask 077
+          printf 'LUPIN_DOMAIN=:80\nLUPIN_ADMIN_KEY=%s\n' "$(openssl rand -hex 32)" >.env
+          cat >compose.override.yaml <<'EOF'
+          services:
+            proxy:
+              ports: !override
+                - "127.0.0.1:18080:80"
+          EOF
+          docker compose config --quiet
+          uname -m
+      - name: Construir la imagen e iniciar el servicio
+        run: docker compose up --build -d --wait --wait-timeout 180
+      - name: Comprobar autorización, directorio, copia y reinicio
+        run: |
+          set -euo pipefail
+          api=http://127.0.0.1:18080
+          curl --retry 5 --retry-all-errors --retry-delay 2 -fsS "$api/salud"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$api/api/state")" = 401
+          key="$(sed -n 's/^LUPIN_ADMIN_KEY=//p' .env)"
+          curl -fsS -H "Authorization: Bearer $key" "$api/api/state?city=saravena" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert len(d["shops"])>0 and not any(s["open"] for s in d["shops"])'
+          bash ops/backup.sh
+          sha256sum -c backups/*.sha256
+          docker compose restart app
+          curl --retry 6 --retry-all-errors --retry-delay 2 -fsS "$api/salud"
+      - name: Diagnóstico
+        if: failure()
+        run: docker compose logs --tail 30 app proxy
