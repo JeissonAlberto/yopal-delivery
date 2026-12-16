@@ -1,11 +1,10 @@
 // LUPIN EXPRESS - APP MÓVIL REPARTIDOR JS (V2.5 ENTERPRISE)
 // Interfaz móvil nativa para motorizados en Yopal
 
-let currentDriverId = 'drv-01';
+let currentDriverId = null;
 let socket;
 let currentOrder = null;
 let pendingOffer = null;
-let allDrivers = [];
 let driverMap;
 let driverMarker;
 let simInterval = null;
@@ -55,8 +54,9 @@ function initSocket() {
 
   socket.on('order:assigned', (offer) => {
     playRadarAlert();
-    pendingOffer = offer;
-    showOfferModal(offer);
+    pendingOffer = { id: offer.orderId, order_number: offer.orderNumber, delivery_fee: offer.deliveryFee,
+      merchant_name: offer.merchantName, delivery_address: offer.deliveryAddress };
+    showOfferModal(pendingOffer);
   });
 
   socket.on('order:status_update', (data) => {
@@ -74,27 +74,20 @@ function joinDriverRoom(id) {
 }
 
 async function loadDrivers() {
+  if (!lupinAuthCheck(['driver'])) return;
   try {
-    const res = await lupinFetch('/api/drivers/active');
+    const res = await lupinFetch('/api/auth/me');
     const data = await res.json();
-    allDrivers = data.drivers || [];
-
+    if (!res.ok || !data.user?.driver) return;
+    currentDriverId = data.user.driver.id;
     const select = document.getElementById('driver-selector');
-    if (select) {
-      select.innerHTML = allDrivers.map(d => `
-        <option value="${d.id}" ${d.id === currentDriverId ? 'selected' : ''}>${lupinText(d.name)}</option>
-      `).join('');
-    }
-
+    if (select) select.replaceChildren(new Option(data.user.name, currentDriverId));
     changeDriver();
-  } catch (err) {
-    console.error('Error cargando repartidores:', err);
-  }
+  } catch (err) { console.error('No fue posible cargar el perfil de reparto.'); }
 }
 
 async function changeDriver() {
-  const select = document.getElementById('driver-selector');
-  if (select) currentDriverId = select.value;
+  if (!currentDriverId) return;
   joinDriverRoom(currentDriverId);
 
   try {
@@ -249,7 +242,7 @@ function renderActiveOrderFlow() {
   } else if (status === 'delivered') {
     container.innerHTML = `
       <div class="p-3 bg-emerald-500/20 text-emerald-400 text-center font-black text-xs rounded-2xl border border-emerald-500/30">
-        🎉 ¡Pedido entregado y ganancias abonadas a tu saldo!
+        🎉 Pedido de prueba entregado. No hubo cobros ni abonos.
       </div>
       <button onclick="finishOrderAndReturnIdle()" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl mt-2 cursor-pointer">
         Volver a buscar pedidos
@@ -410,6 +403,7 @@ async function acceptPendingOffer() {
       body: JSON.stringify({ driver_id: currentDriverId })
     });
     const data = await res.json();
+    if (!res.ok) return alert(data.error || 'No se pudo aceptar el pedido.');
     document.getElementById('offer-modal').classList.add('hidden');
     currentOrder = data.order;
     showActiveOrderView();
@@ -478,7 +472,7 @@ async function confirmOtpDelivery() {
     const res = await lupinFetch(`/api/orders/${currentOrder.id}/confirm-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ otp: otpInputValue, driver_id: currentDriverId })
+      body: JSON.stringify({ otp_code: otpInputValue })
     });
     const data = await res.json();
 

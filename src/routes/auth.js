@@ -56,7 +56,7 @@ router.post('/login', async (req, res) => {
     }
 
     const cleanEmail = email.toLowerCase().trim();
-    const user = db.prepare('SELECT * FROM users WHERE LOWER(email) = ?').get(cleanEmail);
+    const user = db.prepare('SELECT * FROM users WHERE LOWER(email) = ? AND is_active = 1').get(cleanEmail);
     if (!user) {
       return res.status(401).json({ error: 'Credenciales inválidas' });
     }
@@ -109,8 +109,8 @@ router.get('/me', (req, res) => {
 
   const token = authHeader.split(' ')[1];
   try {
-    const decoded = jwt.verify(token, config.JWT_SECRET);
-    const user = db.prepare('SELECT id, name, email, phone, role, avatar_url FROM users WHERE id = ?').get(decoded.id);
+    const decoded = jwt.verify(token, config.JWT_SECRET, { algorithms: ['HS256'] });
+    const user = db.prepare('SELECT id, name, email, phone, role, avatar_url FROM users WHERE id = ? AND is_active = 1').get(decoded.id);
     if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
 
     let extraData = {};

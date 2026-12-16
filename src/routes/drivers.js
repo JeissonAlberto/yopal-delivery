@@ -35,7 +35,7 @@ router.get('/:id', ownDriver, (req, res) => {
     let currentOrder = null;
     if (driver.current_order_id) {
       currentOrder = db.prepare(`
-        SELECT o.id, o.order_number, o.client_name, o.client_phone, o.delivery_lat, o.delivery_lng, o.delivery_address, o.delivery_reference, o.status, m.name as merchant_name, m.address as merchant_address, m.lat as merchant_lat, m.lng as merchant_lng, m.phone as merchant_phone
+        SELECT o.id, o.order_number, o.client_name, o.client_phone, o.delivery_lat, o.delivery_lng, o.delivery_address, o.delivery_reference, o.status, o.payment_method, o.total_amount, o.cash_change_due, m.name as merchant_name, m.address as merchant_address, m.lat as merchant_lat, m.lng as merchant_lng, m.phone as merchant_phone
         FROM orders o
         JOIN merchants m ON o.merchant_id = m.id
         WHERE o.id = ?

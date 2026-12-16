@@ -6,7 +6,7 @@ function actorForToken(token) {
   try {
     const decoded = jwt.verify(token, config.JWT_SECRET, { algorithms: ['HS256'] });
     return typeof decoded.id === 'string'
-      ? db.prepare('SELECT id, role, name, phone FROM users WHERE id = ?').get(decoded.id) || null
+      ? db.prepare('SELECT id, role, name, phone FROM users WHERE id = ? AND is_active = 1').get(decoded.id) || null
       : null;
   } catch { return null; }
 }

@@ -1,6 +1,6 @@
 // YOPAL EXPRESS - PORTAL COMERCIO / RESTAURANTE JS
 
-let currentMerchantId = 'mch-01';
+let currentMerchantId = null;
 let socket;
 let currentOrders = [];
 let allMerchants = [];
@@ -44,25 +44,23 @@ function joinMerchantSocket(merchantId) {
 }
 
 async function loadMerchants() {
+  if (!lupinAuthCheck(['merchant_admin'])) return;
   try {
-    const res = await lupinFetch('/api/merchants');
+    const res = await lupinFetch('/api/auth/me');
     const data = await res.json();
-    allMerchants = data.merchants;
-
+    const merchant = data.user?.merchant;
+    if (!res.ok || !merchant) return;
+    allMerchants = [merchant];
     const select = document.getElementById('merchant-selector');
-    select.innerHTML = allMerchants.map(m => `
-      <option value="${m.id}" ${m.id === currentMerchantId ? 'selected' : ''}>${lupinText(m.name)}</option>
-    `).join('');
-
+    if (select) select.replaceChildren(new Option(merchant.name, merchant.id));
+    currentMerchantId = merchant.id;
     changeMerchant();
-  } catch (err) {
-    console.error('Error loading merchants:', err);
-  }
+  } catch (err) { console.error('No fue posible cargar el comercio.'); }
 }
 
 function changeMerchant() {
   const select = document.getElementById('merchant-selector');
-  currentMerchantId = select.value;
+  if (!currentMerchantId) return;
   joinMerchantSocket(currentMerchantId);
 
   const m = allMerchants.find(x => x.id === currentMerchantId);
@@ -105,6 +103,7 @@ function formatCOP(num) {
 }
 
 async function loadMerchantOrders() {
+  if (!currentMerchantId) return;
   try {
     const res = await lupinFetch(`/api/orders?merchant_id=${currentMerchantId}`);
     const data = await res.json();
