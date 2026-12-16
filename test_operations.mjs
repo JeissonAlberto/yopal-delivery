@@ -155,3 +155,49 @@ test('Un código de pedido nunca puede identificar dos recibos',async()=>{
  await request(city,{action:'read',id:other},404);
  assert.equal((await request(city,create)).number,first.number);
 });
+
+test('Saravena · ensayo guiado, cinco zonas, PIN y calificaciones aisladas del directorio', async()=>{
+ const city='saravena',send=(data,code)=>request(city,data,code);
+ const html=await fetch(base+'/piloto/saravena.html');
+ assert.equal(html.status,200);
+ assert.match(await html.text(),/saravena\.js/);
+ for(const f of ['saravena.js','saravena.css'])assert.equal((await fetch(base+'/piloto/'+f)).status,200);
+ const real=(await (await fetch(base+'/piloto/comercios.json')).json()).filter(x=>x.city===city);
+ assert(real.length>=201&&real.every(r=>r.source.startsWith('https://')));
+ const menu=await send();
+ assert.equal(menu.zones.length,5);
+ const note='Ensayo guiado de Saravena';
+ for(const n of ['03','02','09','04','01']){
+  const p=menu.products.find(item=>item.id==='srv-prd-mch-'+n+'-1');
+  assert(p&&!real.some(x=>x.id===p.shop));
+  const items=[{id:p.id,qty:1,choices:p.options.map(()=>0)}];
+  for(const z of menu.zones){
+   const q=await send({action:'quote',items,zone:z.id});
+   assert.equal(q.total,q.subtotal+q.fee+q.service);
+   assert.equal(q.fee,p.rates[z.id].fee);
+  }
+ }
+ const {create}=await basket(city);
+ const o=await send({...create,note,zone:'srv-centro'});
+ assert.equal(o.total,29500);
+ const read=()=>send({action:'read',id:o.id});
+ assert.equal((await read()).note,note);
+ const vendor={role:'proveedor',shop:o.shop}, driver={role:'repartidor',driver:'saravena-1'};
+ const move=(from,to,actor,code=200)=>send({action:'move',from,to,number:o.number,...actor},code);
+ await move('created','preparing',vendor);await move('preparing','ready_for_pickup',vendor);
+ await move('ready_for_pickup','assigned',{role:'admin',driver:driver.driver});
+ await move('assigned','on_the_way',driver);
+ await move('on_the_way','delivered',{...driver,pin:'0000'},400);
+ assert.equal((await read()).status,'on_the_way');
+ await move('on_the_way','delivered',{...driver,pin:o.pin});
+ const done=await read();
+ assert.equal(done.pin,undefined);
+ assert.equal(done.events.length,5);
+ const feedback={action:'review',id:o.id,shopScore:4,driverScore:5,body:'Pedido de laboratorio'};
+ const r=await send(feedback);
+ assert.equal(r.review.state,'pending');
+ await send({...feedback,shopScore:3},409);
+ await send({action:'moderate',role:'admin',decision:'published',ref:r.review.ref});
+ assert.equal((await read()).review.state,'published');
+ assert.equal((await send({action:'board',role:'admin'})).orders.find(order=>order.number===o.number).status,'delivered');
+});

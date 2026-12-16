@@ -166,14 +166,15 @@ for (const c of markets) el('market').add(new Option(c.city.name,c.city.id));
 const initial=new URLSearchParams(location.search).get('ciudad');
 if (markets.some(m=>m.city.id===initial)) el('market').value=initial;
 const initialZone=new URLSearchParams(location.search).get('zona');
+const requestedProduct=new URLSearchParams(location.search).get('producto');
 if(markets.some(m=>m.city.id===initial&&m.zones.some(z=>z.id===initialZone)))remembered[initial]=initialZone;
 function setMarket(){
  const key=el('market').value;
- const last=el('product').value||'prd-mch-03-1';
+ const last=el('product').value||requestedProduct;
  catalog=markets.find(m=>m.city.id===key);
  products=catalog.products;
  el('product').replaceChildren(...products.map(p=>new Option(p.name,p.id)));
- el('product').value=last;
+ el('product').value=products.some(p=>p.id===last)?last:'prd-mch-03-1';
  el('zone').replaceChildren(...catalog.zones.map(z=>new Option(z.name,z.id)));
  if(remembered[key])el('zone').value=remembered[key];
  el('rappi').textContent=key==='yopal'?'Directorio local':'Sin confirmar';

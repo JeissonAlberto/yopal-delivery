@@ -96,6 +96,7 @@ function render(){
   <main class="wrap">
    <div class="pilot">
     <div class="markets" id="markets" role="group" aria-label="Ciudad de entrega"></div>
+    ${city==='saravena'&&data.operations?'<a class="op-route" href="/piloto/saravena.html">Iniciar prueba guiada ↗</a>':''}
     <a class="op-route" href="/piloto/directorio.html?ciudad=${city}">Ver negocios reales de ${h(place())} ↗</a>
    </div>
    <small style="margin:0 0 12px">Tienda de prueba · Productos, negocios y tiempos simulados · Sin cobros</small><section class="hero" id="hero">

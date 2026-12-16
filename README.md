@@ -2,6 +2,17 @@
 
 Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca capital y Puerto Carreño, Vichada.
 
+## Piloto guiado de Saravena
+
+Desde la tienda privada, selecciona **Saravena → Iniciar prueba guiada** o abre [el recorrido](public/piloto/saravena.html) en la ruta `/piloto/saravena.html` del servidor de laboratorio. La prueba necesita los perfiles de la simulación habilitados. La página no crea pedidos al abrirse.
+
+1. Cambia el producto o la zona y comprueba el total en COP. El botón **Iniciar pedido de prueba** crea un recibo ficticio en la misma base del simulador web. No se hace un cobro ni un envío.
+2. Acepta como proveedor, marca listo, asigna un repartidor y confirma la recogida. Despliega el PIN del comprador de prueba. El acceso a los cuatro perfiles en este recorrido está pensado para que una sola persona ensaye todo el proceso.
+3. Confirma el PIN, califica ambas experiencias y modera el comentario si lo escribiste. Exporta el CSV del resultado. El tiempo de ensayo mide los pasos en pantalla, no el tránsito en la ciudad.
+4. En **Comercios**, prepara una lista de posibles visitas y expórtala en CSV. Las marcas de seguimiento y la referencia para retomar la prueba se guardan en el navegador. Separa siempre las fichas públicas de los comercios con autorización. La selección no contacta a nadie ni habilita pedidos.
+
+Los pedidos, las valoraciones y las cifras de este recorrido solo cuentan en el laboratorio web. No se sincronizan con la API Rust o las APK. Evita exponer el simulador con los perfiles habilitados en un servidor público.
+
 ## Reseñas del piloto 0.4.0
 
 Cada entrega completada permite al comprador valorar por separado el comercio y el reparto. El texto es opcional y se revisa antes de mostrarse. Ocultar el texto mantiene las estrellas. Las fichas sin votos se identifican como tales. Se pueden consultar los [controles y límites del servicio](lupin-vps/README.md) y las [pruebas por ciudad](lupin-vps/tests/e2e.py).
