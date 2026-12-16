@@ -1,0 +1,24 @@
+PRAGMA journal_mode=WAL;
+PRAGMA foreign_keys=ON;
+PRAGMA busy_timeout=5000;
+CREATE TABLE IF NOT EXISTS accounts (
+ id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('admin','proveedor','comprador','repartidor')),
+ city TEXT NOT NULL, shop TEXT NOT NULL, keyhash TEXT NOT NULL UNIQUE, enabled INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, uid TEXT REFERENCES accounts(id), expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS shops (
+ id TEXT PRIMARY KEY, city TEXT NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, address TEXT NOT NULL, source TEXT NOT NULL,
+ approved INTEGER NOT NULL DEFAULT 0, opened INTEGER NOT NULL DEFAULT 0, fee INTEGER NOT NULL DEFAULT 0, listed INTEGER DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS products (
+ id TEXT PRIMARY KEY, shop TEXT NOT NULL REFERENCES shops(id), name TEXT NOT NULL, price INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1,
+ UNIQUE(shop,name)
+);
+CREATE TABLE IF NOT EXISTS orders (
+ id TEXT PRIMARY KEY, uid TEXT REFERENCES accounts(id), tag TEXT NOT NULL, shop TEXT REFERENCES shops(id), city TEXT NOT NULL,
+ summary TEXT NOT NULL, dest TEXT NOT NULL, total INTEGER NOT NULL, fee INTEGER NOT NULL, stage TEXT NOT NULL, driver TEXT REFERENCES accounts(id),
+ pin TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, lock_until INTEGER NOT NULL DEFAULT 0, placed INTEGER NOT NULL DEFAULT (unixepoch()), UNIQUE(uid,tag)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_trip ON orders(driver) WHERE stage IN ('assigned','route');
+CREATE INDEX IF NOT EXISTS queue ON orders(city,stage,placed);
+CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, subject TEXT NOT NULL, stamp INTEGER NOT NULL DEFAULT (unixepoch()));

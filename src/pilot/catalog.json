@@ -1,0 +1,791 @@
+{
+  "zones": [
+    {
+      "id": "centro",
+      "name": "Parque Santander"
+    },
+    {
+      "id": "campina",
+      "name": "La Campiña"
+    },
+    {
+      "id": "unicentro",
+      "name": "Unicentro"
+    },
+    {
+      "id": "sur",
+      "name": "Llano Lindo"
+    },
+    {
+      "id": "sirivana",
+      "name": "Vía Sirivana"
+    }
+  ],
+  "service": 1000,
+  "products": [
+    {
+      "id": "prd-mch-01-1",
+      "name": "Plato Mixto Llanero Especial (1 Libra)",
+      "description": "Cortes seleccionados de ternera asada a la leña, costilla criolla y carne a la perra. Incluye yuca suave, plátano maduro con queso campesino y guacamole casanareño.",
+      "price": 32000,
+      "shop": "mch-01",
+      "merchant": "Mamona & Tradición del Casanare",
+      "category": "Llanera",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 26
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 32
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 33
+        }
+      },
+      "options": [
+        {
+          "name": "Término de la carne",
+          "choices": [
+            {
+              "label": "Bien asada (Típico Llanero)",
+              "price": 0
+            },
+            {
+              "label": "Término medio jugosa",
+              "price": 0
+            },
+            {
+              "label": "Tres cuartos",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "name": "Guarnición Extra",
+          "choices": [
+            {
+              "label": "Sin adición",
+              "price": 0
+            },
+            {
+              "label": "Porción de Yuca al vapor (+$3.000)",
+              "price": 3000
+            },
+            {
+              "label": "Plátano asado con queso (+$3.500)",
+              "price": 3500
+            },
+            {
+              "label": "Guacamole criollo (+$2.500)",
+              "price": 2500
+            }
+          ]
+        }
+      ],
+      "image": "/piloto/fotos/prd-mch-01-1.webp"
+    },
+    {
+      "id": "prd-mch-01-2",
+      "name": "Costilla Criolla Ahumada (500g)",
+      "description": "Costilla tierna sazonada con sal marina y macerada en hierbas de la sabana, dorada a fuego indirecto.",
+      "price": 28000,
+      "shop": "mch-01",
+      "merchant": "Mamona & Tradición del Casanare",
+      "category": "Llanera",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 26
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 32
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 33
+        }
+      },
+      "options": [
+        {
+          "name": "Bebida Acompañante",
+          "choices": [
+            {
+              "label": "Limonada de Panela bien fría",
+              "price": 0
+            },
+            {
+              "label": "Gaseosa Postobón 400ml",
+              "price": 0
+            }
+          ]
+        }
+      ],
+      "image": "/piloto/fotos/prd-mch-01-2.webp"
+    },
+    {
+      "id": "prd-mch-01-3",
+      "name": "Picada Llanera Familiar (4 Personas)",
+      "description": "1.5 kg de pura tradición: Mamona, lomo de cerdo criollo, chorizo campesino artesanal, chunchullo crocante, papa salada y ají de la casa.",
+      "price": 79000,
+      "shop": "mch-01",
+      "merchant": "Mamona & Tradición del Casanare",
+      "category": "Llanera",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 26
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 32
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 33
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-01-3.webp"
+    },
+    {
+      "id": "prd-mch-01-4",
+      "name": "Cachama Frita del Río Cravo Sur",
+      "description": "Cachama fresca crocante servida con patacones de plátano verde, arroz con coco y ensalada de aguacate.",
+      "price": 30000,
+      "shop": "mch-01",
+      "merchant": "Mamona & Tradición del Casanare",
+      "category": "Llanera",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 26
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 32
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 33
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-01-4.webp"
+    },
+    {
+      "id": "prd-mch-02-1",
+      "name": "Sancocho de Gallina Criolla en Fogón de Leña",
+      "description": "Sopa espesa con presa grande de gallina de campo, plátano verde, yuca, mazorca tierna, cilantro cimarrón y arroz blanco.",
+      "price": 26000,
+      "shop": "mch-02",
+      "merchant": "Asadero El Gavilán Llanero",
+      "category": "Llanera",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 29
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 30
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 30
+        },
+        "sur": {
+          "fee": 6500,
+          "minutes": 35
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 35
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-02-1.webp"
+    },
+    {
+      "id": "prd-mch-02-2",
+      "name": "Carne a la Perra Tradicional (400g)",
+      "description": "Carne desmechada de novillo envuelta en su propio cuero y asada durante horas a la brasa.",
+      "price": 34000,
+      "shop": "mch-02",
+      "merchant": "Asadero El Gavilán Llanero",
+      "category": "Llanera",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 29
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 30
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 30
+        },
+        "sur": {
+          "fee": 6500,
+          "minutes": 35
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 35
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-02-2.webp"
+    },
+    {
+      "id": "prd-mch-03-1",
+      "name": "Burger La Centauro Especial",
+      "description": "200g carne de res angus-cebú, doble queso campesino derretido, tocineta ahumada crujiente, cebolla caramelizada al ron y salsa especial de la casa.",
+      "price": 25000,
+      "shop": "mch-03",
+      "merchant": "Casanare Burger Co. (Artesanales)",
+      "category": "Hamburguesas",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 27
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 24
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 23
+        },
+        "sur": {
+          "fee": 6500,
+          "minutes": 33
+        },
+        "sirivana": {
+          "fee": 8000,
+          "minutes": 34
+        }
+      },
+      "options": [
+        {
+          "name": "Acompañamiento",
+          "choices": [
+            {
+              "label": "Papas a la francesa con paprika",
+              "price": 0
+            },
+            {
+              "label": "Papas rústicas con queso",
+              "price": 0
+            },
+            {
+              "label": "Yucas fritas crocantes",
+              "price": 0
+            }
+          ]
+        }
+      ],
+      "image": "/piloto/fotos/prd-mch-03-1.webp"
+    },
+    {
+      "id": "prd-mch-03-2",
+      "name": "Monster Doble Smash BBQ Llanera",
+      "description": "Doble smash de 130g cada una, cuádruple queso cheddar fundido, tocineta y salsa BBQ artesanal de panela y maracuyá.",
+      "price": 29500,
+      "shop": "mch-03",
+      "merchant": "Casanare Burger Co. (Artesanales)",
+      "category": "Hamburguesas",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 27
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 24
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 23
+        },
+        "sur": {
+          "fee": 6500,
+          "minutes": 33
+        },
+        "sirivana": {
+          "fee": 8000,
+          "minutes": 34
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-03-2.webp"
+    },
+    {
+      "id": "prd-mch-03-3",
+      "name": "Alitas BBQ y Maracuyá Criollo (12 Unid)",
+      "description": "Alitas crocantes bañadas en salsa BBQ de reducción de maracuyá con bastones de apio fresco.",
+      "price": 27000,
+      "shop": "mch-03",
+      "merchant": "Casanare Burger Co. (Artesanales)",
+      "category": "Pollo",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 27
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 24
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 23
+        },
+        "sur": {
+          "fee": 6500,
+          "minutes": 33
+        },
+        "sirivana": {
+          "fee": 8000,
+          "minutes": 34
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-03-3.webp"
+    },
+    {
+      "id": "prd-mch-04-1",
+      "name": "Paquete de Pan de Arroz Tradicional (Bolsa x 10)",
+      "description": "Elaborado artesanalmente con arroz seleccionado y cuajada fresca del llano, crujiente y recién horneado.",
+      "price": 14000,
+      "shop": "mch-04",
+      "merchant": "Panadería & Pan de Arroz La Espiga",
+      "category": "Café y pan",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 18
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 21
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 21
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 24
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 24
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-04-1.webp"
+    },
+    {
+      "id": "prd-mch-04-2",
+      "name": "Tungos de Arroz y Plátano Maduro (4 Unidades)",
+      "description": "Envueltos en hoja de plátano con masa de arroz, queso campesino y toque dulce de panela.",
+      "price": 12000,
+      "shop": "mch-04",
+      "merchant": "Panadería & Pan de Arroz La Espiga",
+      "category": "Café y pan",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 18
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 21
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 21
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 24
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 24
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-04-2.webp"
+    },
+    {
+      "id": "prd-mch-04-3",
+      "name": "Café de Origen Casanareño Caliente (Termo 500ml)",
+      "description": "Café cosechado en las estribaciones de la cordillera oriental de Casanare.",
+      "price": 8000,
+      "shop": "mch-04",
+      "merchant": "Panadería & Pan de Arroz La Espiga",
+      "category": "Café y pan",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 18
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 21
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 21
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 24
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 24
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-04-3.webp"
+    },
+    {
+      "id": "prd-mch-08-1",
+      "name": "Taladro Percutor Inalámbrico 20V + Maletín",
+      "description": "Taladro percutor profesional con 2 baterías de litio, cargador rápido y set de brocas.",
+      "price": 245000,
+      "shop": "mch-08",
+      "merchant": "Ferretería El Tornillo & Madecentro Casanare",
+      "category": "Hogar",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 26
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 29
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 32
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 32
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-08-1.webp"
+    },
+    {
+      "id": "prd-mch-08-2",
+      "name": "Galón Pintura Tipo 1 Lavable Blanco Nieve",
+      "description": "Pintura vinílica de alta cobertura para interiores y exteriores con acabado satinado.",
+      "price": 78000,
+      "shop": "mch-08",
+      "merchant": "Ferretería El Tornillo & Madecentro Casanare",
+      "category": "Hogar",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 26
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 29
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 32
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 32
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-08-2.webp"
+    },
+    {
+      "id": "prd-mch-09-1",
+      "name": "Mercado Canasta Familiar Básico Casanareño",
+      "description": "Arroz 5kg, aceite 3L, frijol bola roja 1kg, panela 4 unidades, café 500g, azúcar 2.5kg y sal 1kg.",
+      "price": 88000,
+      "shop": "mch-09",
+      "merchant": "Supermercado & Granero El Paraíso Yopal",
+      "category": "Mercado",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 34
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 31
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 30
+        },
+        "sur": {
+          "fee": 6500,
+          "minutes": 40
+        },
+        "sirivana": {
+          "fee": 8000,
+          "minutes": 41
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-09-1.webp"
+    },
+    {
+      "id": "prd-mch-09-2",
+      "name": "Queso Siete Cueros Auténtico del Hato (1 Libra)",
+      "description": "Queso hilado tradicional llanero elaborado con leche entera fresca no pasteurizada.",
+      "price": 18000,
+      "shop": "mch-09",
+      "merchant": "Supermercado & Granero El Paraíso Yopal",
+      "category": "Mercado",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 34
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 31
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 30
+        },
+        "sur": {
+          "fee": 6500,
+          "minutes": 40
+        },
+        "sirivana": {
+          "fee": 8000,
+          "minutes": 41
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-09-2.webp"
+    },
+    {
+      "id": "prd-mch-10-1",
+      "name": "Cargador Rápido GaN 45W Type-C + Cable Trenzado",
+      "description": "Cargador ultra compacto compatible con iPhone, Samsung y tablets con protección térmica.",
+      "price": 65000,
+      "shop": "mch-10",
+      "merchant": "TecnoLlanos & Mundo Móvil Yopal",
+      "category": "Tecnología",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 21
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 23
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 24
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 27
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 28
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-10-1.webp"
+    },
+    {
+      "id": "prd-mch-10-2",
+      "name": "Audífonos Bluetooth con Cancelación de Ruido ENC",
+      "description": "30 horas de autonomía, estuche de carga inalámbrica y resistencia IPX5 al sudor.",
+      "price": 95000,
+      "shop": "mch-10",
+      "merchant": "TecnoLlanos & Mundo Móvil Yopal",
+      "category": "Tecnología",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 21
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 23
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 24
+        },
+        "sur": {
+          "fee": 5500,
+          "minutes": 27
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 28
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-10-2.webp"
+    },
+    {
+      "id": "prd-mch-11-1",
+      "name": "Bulto Alimento Premium Perro Adulto (15kg) + Juguete",
+      "description": "Nutrición balanceada con proteína real de pollo y arroz para pelaje brillante y digestión óptima.",
+      "price": 135000,
+      "shop": "mch-11",
+      "merchant": "Clínica Veterinaria & PetShop El Centauro",
+      "category": "Mascotas",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 27
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 24
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 24
+        },
+        "sur": {
+          "fee": 6500,
+          "minutes": 33
+        },
+        "sirivana": {
+          "fee": 8000,
+          "minutes": 33
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-11-1.webp"
+    },
+    {
+      "id": "prd-mch-12-1",
+      "name": "Aceite Sintético Motul 7100 4T 10W40 (1 Litro)",
+      "description": "Aceite 100% sintético con éster para protección de motor y embrague bajo altas temperaturas.",
+      "price": 48000,
+      "shop": "mch-12",
+      "merchant": "Taller Motos & Repuestos La 24 Yopal",
+      "category": "Motos",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 26
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 27
+        },
+        "sur": {
+          "fee": 6500,
+          "minutes": 34
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 35
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-12-1.webp"
+    },
+    {
+      "id": "prd-mch-12-2",
+      "name": "Kit de Arrastre Reforzado Cadena Dorada O-Ring",
+      "description": "Corona, piñón y cadena dorada reforzada para motos pulsar, fz y gixxer.",
+      "price": 110000,
+      "shop": "mch-12",
+      "merchant": "Taller Motos & Repuestos La 24 Yopal",
+      "category": "Motos",
+      "rates": {
+        "centro": {
+          "fee": 4000,
+          "minutes": 28
+        },
+        "campina": {
+          "fee": 4000,
+          "minutes": 26
+        },
+        "unicentro": {
+          "fee": 4000,
+          "minutes": 27
+        },
+        "sur": {
+          "fee": 6500,
+          "minutes": 34
+        },
+        "sirivana": {
+          "fee": 7000,
+          "minutes": 35
+        }
+      },
+      "options": [],
+      "image": "/piloto/fotos/prd-mch-12-2.webp"
+    }
+  ]
+}

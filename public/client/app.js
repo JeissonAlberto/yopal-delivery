@@ -16,7 +16,7 @@ let allMerchants = [];
 let currentMerchant = null;
 let currentProducts = [];
 let cart = []; // { product_id, name, price, quantity, options, notes }
-let activeOrderId = null;
+let activeOrderId = localStorage.getItem('lupin_lab_active');
 let socket;
 let trackingMap;
 let trackingDriverMarker;
@@ -28,14 +28,47 @@ let customizerItem = null;
 let customizerQty = 1;
 
 // Neuromarketing & Loyalty State
-let selectedTipAmount = 2000;
+const currentUser = lupinAuthCheck(['client'], false)?.user || {id:'usr-client-01'};
+const calculateDistanceKm = (lat, lng, y, x) => L.latLng(lat, lng).distanceTo(L.latLng(y, x)) / 1000;
+let selectedTipAmount = 0;
 let appliedCoupon = null;
+let quoteVersion = 0;
+let approvedTotal = null;
+function cartPayload(){
+  return {
+    client_id: currentUser.id,
+    merchant_id: currentMerchant?.id,
+    items:cart.map(i=>({product_id:i.product_id, quantity:i.quantity, selected_options:i.selected_options || []})),
+    delivery_address:userLocation.address,
+    delivery_lat:userLocation.lat,
+    delivery_lng:userLocation.lng,
+    tip_amount:selectedTipAmount,
+    discount_amount:appliedCoupon?.discount_amount || 0
+  };
+}
+async function requestTotal(){
+  const version = ++quoteVersion;
+  const total = document.getElementById('cart-total');
+  total.textContent = 'Calculando…';
+  try {
+    const res = await fetch('/api/orders/quote', {method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify(cartPayload())});
+    const q = await res.json();
+    if (version !== quoteVersion) return null;
+    if (!res.ok) throw Error(q.error);
+    document.getElementById('cart-fare').textContent = formatCOP(q.delivery_fee) + (q.subsidy ? ' con VIP' : '');
+    total.textContent = formatCOP(q.total_amount);
+    return q.total_amount;
+  } catch(e) {
+    if(version === quoteVersion) total.textContent = 'Sin cotización';
+    return null;
+  }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   initSocket();
   loadMerchants();
   checkActiveOrder();
-  startSocialProofTicker();
+  selectTip(0, 'Sin propina');
 });
 
 function initSocket() {
@@ -283,7 +316,7 @@ function renderMerchants() {
     <div onclick="openMerchantDetail('${m.id}')" class="card-luxury overflow-hidden cursor-pointer group flex flex-col justify-between">
       <div>
         <div class="h-44 relative overflow-hidden bg-slate-100 dark:bg-slate-800">
-          <img src="${m.banner_url || m.logo_url}" alt="${m.name}" onerror="this.src='https://images.unsplash.com/photo-1544025162-d76694265947?w=500'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="${m.banner_url || m.logo_url}" alt="${m.name}" onerror="this.onerror=null;this.src='/assets/logo.png'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none"></div>
           
           <!-- Top Left: Rating Bayesiano & Destacado -->
@@ -307,7 +340,7 @@ function renderMerchants() {
           <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white z-10">
             <span class="text-[11px] font-black uppercase tracking-wider bg-orange-600/90 px-2 py-0.5 rounded-md backdrop-blur-sm shadow">${m.category}</span>
             <span class="text-[10px] font-bold text-emerald-400 bg-slate-950/80 px-2 py-0.5 rounded-md backdrop-blur-sm border border-emerald-500/30">
-              ⚡ Gratis con VIP
+              Descuento VIP según cupo
             </span>
           </div>
         </div>
@@ -377,6 +410,13 @@ async function openMerchantDetail(merchantId) {
   try {
     const res = await fetch(`/api/merchants/${merchantId}?lat=${userLocation.lat}&lng=${userLocation.lng}`);
     const data = await res.json();
+    if (!res.ok || !data.merchant) return alert('No se pudo abrir el comercio.');
+    if (cart.length && currentMerchant?.id !== merchantId) {
+      if (!confirm('¿Vaciar la canasta para cambiar de negocio?')) return;
+      cart = [];
+      appliedCoupon = null;
+      updateCartBadge();
+    }
     currentMerchant = data.merchant;
     currentProducts = data.products;
 
@@ -544,7 +584,7 @@ function openReviewModal() {
   const modal = document.getElementById('review-modal');
   modal.classList.remove('hidden');
   modal.classList.add('modal-anim-backdrop');
-  const card = modal.querySelector('> div');
+  const card = modal.querySelector(':scope > div');
   if (card) {
     card.classList.remove('modal-anim-content');
     void card.offsetWidth;
@@ -671,7 +711,7 @@ function openCustomizer(productId) {
         <div class="space-y-1">
           ${opt.choices.map((choice, cIdx) => `
             <label class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="radio" name="opt_group_${oIdx}" value="${choice}" ${cIdx === 0 ? 'checked' : ''} class="text-orange-600 focus:ring-orange-600">
+              <input type="radio" onchange="updateCustomizerTotal()" name="opt_group_${oIdx}" value="${choice}" ${cIdx === 0 ? 'checked' : ''} class="text-orange-600 focus:ring-orange-600">
               <span class="text-xs text-slate-700 dark:text-slate-300 font-medium">${choice}</span>
             </label>
           `).join('')}
@@ -684,7 +724,7 @@ function openCustomizer(productId) {
   const modal = document.getElementById('customizer-modal');
   modal.classList.remove('hidden');
   modal.classList.add('modal-anim-backdrop');
-  const card = modal.querySelector('> div');
+  const card = modal.querySelector(':scope > div');
   if (card) {
     card.classList.remove('bottom-sheet-anim');
     void card.offsetWidth;
@@ -702,9 +742,17 @@ function changeCustomizerQty(delta) {
   updateCustomizerTotal();
 }
 
+function extraPrice(label) {
+  const amount = label.match(/\(\+\$([\d.]+)\)/);
+  return amount ? Number(amount[1].replaceAll('.', '')) : 0;
+}
+function selectedPrice() {
+  const checked = document.querySelectorAll('#cust-options-container input:checked');
+  return [...checked].reduce((sum, input) => sum + extraPrice(input.value), customizerItem.price);
+}
 function updateCustomizerTotal() {
   if (!customizerItem) return;
-  const total = customizerItem.price * customizerQty;
+  const total = selectedPrice() * customizerQty;
   document.getElementById('cust-total-btn').textContent = formatCOP(total);
 }
 
@@ -730,7 +778,7 @@ function confirmCustomizerAdd() {
     cart.push({
       product_id: customizerItem.id,
       name: customizerItem.name,
-      price: customizerItem.price,
+      price: selectedPrice(),
       quantity: customizerQty,
       selected_options: optionsSelected,
       notes: notes
@@ -802,7 +850,7 @@ function openCartDrawer() {
   const drawer = document.getElementById('cart-drawer');
   drawer.classList.remove('hidden');
   drawer.classList.add('modal-anim-backdrop');
-  const card = drawer.querySelector('> div');
+  const card = drawer.querySelector(':scope > div');
   if (card) {
     card.classList.remove('drawer-right-anim');
     void card.offsetWidth;
@@ -814,13 +862,13 @@ function closeCartDrawer() {
   document.getElementById('cart-drawer').classList.add('hidden');
 }
 
-function changeItemQty(productId, delta) {
-  const item = cart.find(i => i.product_id === productId);
+function changeItemQty(index, delta) {
+  const item = cart[index];
   if (!item) return;
 
   item.quantity += delta;
   if (item.quantity <= 0) {
-    cart = cart.filter(i => i.product_id !== productId);
+    cart.splice(index,1);
   }
   updateCartBadge();
   renderCartItems();
@@ -834,7 +882,7 @@ function renderCartItems() {
     return;
   }
 
-  container.innerHTML = cart.map(i => `
+  container.innerHTML = cart.map((i,index) => `
     <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
       <div class="flex items-center justify-between">
         <div>
@@ -842,9 +890,9 @@ function renderCartItems() {
           <span class="text-[11px] font-black text-orange-600">${formatCOP(i.price)}</span>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="changeItemQty('${i.product_id}', -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold text-xs flex items-center justify-center cursor-pointer">-</button>
+          <button onclick="changeItemQty(${index}, -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold text-xs flex items-center justify-center cursor-pointer">-</button>
           <span class="text-xs font-black w-4 text-center text-slate-900 dark:text-white">${i.quantity}</span>
-          <button onclick="changeItemQty('${i.product_id}', 1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold text-xs flex items-center justify-center cursor-pointer">+</button>
+          <button onclick="changeItemQty(${index}, 1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-bold text-xs flex items-center justify-center cursor-pointer">+</button>
         </div>
       </div>
       ${i.selected_options && i.selected_options.length > 0 ? `
@@ -876,7 +924,12 @@ function updateCartTotals(subtotal, deliveryFee) {
   document.getElementById('cart-subtotal').textContent = formatCOP(subtotal);
   document.getElementById('cart-fare').textContent = formatCOP(deliveryFee);
   document.getElementById('cart-tip').textContent = formatCOP(tip);
-  document.getElementById('cart-total').textContent = formatCOP(total);
+  if (subtotal && cart.length) {
+    requestTotal();
+  } else {
+    quoteVersion++;
+    document.getElementById('cart-total').textContent = formatCOP(total);
+  }
 }
 
 function selectTip(amount, label) {
@@ -884,7 +937,7 @@ function selectTip(amount, label) {
   document.getElementById('tip-badge-label').textContent = `${formatCOP(amount)} (${label})`;
   
   document.querySelectorAll('.tip-btn').forEach(btn => {
-    if (btn.textContent.includes(amount.toString()) || (amount === 0 && btn.textContent.trim() === '$0')) {
+    if (Number(btn.textContent.replace(/\D/g,'')) === amount) {
       btn.className = 'tip-btn active py-1.5 rounded-xl border-2 border-orange-600 bg-orange-50 dark:bg-orange-950/40 text-orange-600 font-bold transition-all cursor-pointer';
     } else {
       btn.className = 'tip-btn py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 transition-all text-slate-600 dark:text-slate-300 cursor-pointer';
@@ -931,21 +984,6 @@ async function applyCoupon() {
   }
 }
 
-function startSocialProofTicker() {
-  const messages = [
-    '🔥 28 pedidos entregados hoy en Yopal • Mamona & Tradición es el más pedido',
-    '⚡ Domiciliarios en moto activos en Centro, La Campiña y Llano Lindo',
-    '🥩 Asaderos llaneros con carne fresca a la leña listos para despachar',
-    '⭐ Calificación promedio de entrega: 4.9 estrellas en Casanare'
-  ];
-  let idx = 0;
-  setInterval(() => {
-    idx = (idx + 1) % messages.length;
-    const el = document.getElementById('social-proof-text');
-    if (el) el.textContent = messages[idx];
-  }, 6000);
-}
-
 // --------------------------------------------------------------------------
 // LUPIN MANDADOS / FAVORES EXPRESS
 // --------------------------------------------------------------------------
@@ -953,7 +991,7 @@ function openErrandsModal() {
   const modal = document.getElementById('errands-modal');
   modal.classList.remove('hidden');
   modal.classList.add('modal-anim-backdrop');
-  const card = modal.querySelector('> div');
+  const card = modal.querySelector(':scope > div');
   if (card) {
     card.classList.remove('modal-anim-content');
     void card.offsetWidth;
@@ -1014,16 +1052,19 @@ async function submitErrand() {
 // --------------------------------------------------------------------------
 // CHECKOUT Y PAGO (EFECTIVO, NEQUI, TARJETA)
 // --------------------------------------------------------------------------
-function openCheckoutModal() {
+async function openCheckoutModal() {
   if (cart.length === 0) {
     alert('Por favor agrega productos a tu canasta');
     return;
   }
+  approvedTotal = await requestTotal();
+  if (approvedTotal === null) return alert('No se pudo actualizar el total. Revisa tu canasta.');
+  document.getElementById('review-total').textContent = 'Total del pedido ' + formatCOP(approvedTotal);
   closeCartDrawer();
   const modal = document.getElementById('checkout-modal');
   modal.classList.remove('hidden');
   modal.classList.add('modal-anim-backdrop');
-  const card = modal.querySelector('> div');
+  const card = modal.querySelector(':scope > div');
   if (card) {
     card.classList.remove('modal-anim-content');
     void card.offsetWidth;
@@ -1035,45 +1076,6 @@ function closeCheckoutModal() {
   document.getElementById('checkout-modal').classList.add('hidden');
 }
 
-function handlePaymentMethodChange() {
-  const selected = document.querySelector('input[name="pay-method"]:checked');
-  if (!selected) return;
-  const method = selected.value;
-
-  const brebBox = document.getElementById('bre-b-info-box');
-  const pseBox = document.getElementById('pse-bank-box');
-  const cashBox = document.getElementById('cash-change-box');
-
-  if (brebBox) {
-    if (method === 'bre_b') brebBox.classList.remove('hidden');
-    else brebBox.classList.add('hidden');
-  }
-
-  if (pseBox) {
-    if (method === 'wompi_pse') pseBox.classList.remove('hidden');
-    else pseBox.classList.add('hidden');
-  }
-
-  if (cashBox) {
-    if (method === 'cash') cashBox.classList.remove('hidden');
-    else cashBox.classList.add('hidden');
-  }
-
-  // Actualizar estilos visuales de las tarjetas de métodos de pago
-  document.querySelectorAll('.pay-method-pill').forEach(pill => {
-    const radio = pill.querySelector('input[type="radio"]');
-    if (radio && radio.checked) {
-      pill.className = 'pay-method-pill p-3 border-2 border-orange-600 bg-orange-50 dark:bg-orange-950/40 text-orange-600 rounded-2xl flex items-center gap-2.5 cursor-pointer shadow-sm';
-      const iconBox = pill.querySelector('div:first-of-type');
-      if (iconBox) iconBox.className = 'w-8 h-8 rounded-xl bg-orange-600 text-white flex items-center justify-center text-sm shadow-sm flex-shrink-0';
-    } else if (pill) {
-      pill.className = 'pay-method-pill p-3 border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl flex items-center gap-2.5 cursor-pointer';
-      const iconBox = pill.querySelector('div:first-of-type');
-      if (iconBox) iconBox.className = 'w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm shadow-sm flex-shrink-0';
-    }
-  });
-}
-
 async function submitOrder() {
   const btn = document.getElementById('btn-submit-order');
   btn.disabled = true;
@@ -1082,30 +1084,15 @@ async function submitOrder() {
   const name = document.getElementById('chk-name').value.trim();
   const phone = document.getElementById('chk-phone').value.trim();
   const reference = document.getElementById('chk-reference').value.trim();
-  const paymentMethod = document.querySelector('input[name="pay-method"]:checked').value;
   const cashAmount = parseFloat(document.getElementById('chk-cash-amount').value) || 0;
-
-  const user = JSON.parse(localStorage.getItem('lupin_user') || '{}');
   const orderPayload = {
-    client_id: user.id || 'usr-client-01',
-    client_name: name || user.name || 'Ana María Gómez',
-    client_phone: phone || user.phone || '3157890123',
-    merchant_id: currentMerchant ? currentMerchant.id : 'mch-01',
-    items: cart.map(i => ({
-      product_id: i.product_id,
-      quantity: i.quantity,
-      selected_options: i.selected_options || []
-    })),
-    payment_method: paymentMethod,
-    cash_amount_to_pay_with: paymentMethod === 'cash' ? cashAmount : null,
-    delivery_address: userLocation.address,
-    delivery_reference: reference,
-    delivery_lat: userLocation.lat,
-    delivery_lng: userLocation.lng,
-    tip_amount: selectedTipAmount || 0,
-    discount_amount: appliedCoupon ? appliedCoupon.discount_amount : 0
+    ...cartPayload(), expected_total:approvedTotal,
+    client_name:name || currentUser.name || 'Cliente de prueba',
+    client_phone:phone || currentUser.phone || '3000000000',
+    delivery_reference:reference,
+    payment_method:'cash',
+    cash_amount_to_pay_with:cashAmount > 0 ? cashAmount : null
   };
-
   try {
     const res = await fetch('/api/orders', {
       method: 'POST',
@@ -1116,6 +1103,9 @@ async function submitOrder() {
 
     if (res.ok) {
       activeOrderId = data.order.id;
+      localStorage.setItem('lupin_lab_active',activeOrderId);
+      appliedCoupon = null;
+      approvedTotal = null;
       playSuccessChime();
       cart = [];
       updateCartBadge();
@@ -1123,6 +1113,7 @@ async function submitOrder() {
       showTrackingView();
       listenToOrderSocket(activeOrderId);
     } else {
+      if (res.status===409) { closeCheckoutModal(); openCartDrawer(); }
       alert(data.error || 'Error al procesar pedido');
     }
   } catch (err) {
@@ -1130,7 +1121,7 @@ async function submitOrder() {
     alert('Error de conexión');
   } finally {
     btn.disabled = false;
-    btn.textContent = '¡Confirmar y Enviar Pedido!';
+    btn.textContent = 'Confirmar pedido de prueba';
   }
 }
 
@@ -1150,7 +1141,10 @@ async function checkActiveOrder() {
     const res = await fetch(`/api/orders/${activeOrderId}`);
     const data = await res.json();
     if (data.order && data.order.status !== 'delivered' && data.order.status !== 'cancelled') {
-      document.getElementById('active-order-banner').classList.remove('hidden');
+      document.getElementById('active-order-banner')?.classList.remove('hidden');
+    } else {
+      localStorage.removeItem('lupin_lab_active');
+      activeOrderId = null;
     }
   } catch(e) {}
 }
@@ -1176,7 +1170,7 @@ async function loadOrderTrackingData() {
     if (o.driver_name) {
       document.getElementById('track-driver-name').textContent = o.driver_name;
       document.getElementById('track-driver-vehicle').textContent = `${o.driver_vehicle || 'Moto'} • Placa: ${o.driver_plate || 'WXY-12E'}`;
-      document.getElementById('track-driver-call').href = `tel:${o.driver_phone}`;
+
     }
 
     renderChatMessages(o.chat || []);
@@ -1493,7 +1487,7 @@ async function loadOrderHistory() {
   container.innerHTML = `<div class="py-6 text-center text-slate-400 text-xs">Cargando tus pedidos anteriores...</div>`;
   
   try {
-    const res = await fetch(`/api/orders/user/${currentUser.id}`);
+    const res = await fetch(`/api/orders?client_id=${encodeURIComponent(currentUser.id)}`);
     const data = await res.json();
     const orders = data.orders || [];
 
@@ -1521,8 +1515,8 @@ async function loadOrderHistory() {
         <div class="text-xs text-slate-600 dark:text-slate-300 py-1.5 border-t border-b border-slate-200/50 dark:border-slate-700/50 space-y-1">
           ${(o.items || []).map(it => `
             <div class="flex justify-between">
-              <span>${it.quantity}x ${it.name}</span>
-              <span class="font-semibold">${formatCOP(it.price * it.quantity)}</span>
+              <span>${it.quantity}x ${it.product_name}</span>
+              <span class="font-semibold">${formatCOP(it.unit_price * it.quantity)}</span>
             </div>
           `).join('')}
         </div>
@@ -1546,26 +1540,26 @@ async function reorderPastOrder(orderId) {
     const order = data.order;
     if (!order) return;
 
-    cart = [];
-    (order.items || []).forEach(it => {
-      cart.push({
-        id: `cart-reorder-${Date.now()}-${Math.random()}`,
-        productId: it.product_id || it.id,
-        name: it.name,
-        price: it.price,
-        quantity: it.quantity || 1,
-        options: it.options || {},
-        specialNotes: it.special_notes || 'Repetir pedido previo',
-        merchantId: order.merchant_id,
-        merchantName: order.merchant_name
-      });
+    const url = `/api/merchants/${order.merchant_id}?lat=${userLocation.lat}&lng=${userLocation.lng}`;
+    const {merchant,products} = await (await fetch(url)).json();
+    if (!merchant?.is_open) return alert('Este negocio está cerrado.');
+    const newCart = (order.items || []).map(it => {
+      const product = products.find(p => p.id === it.product_id && p.is_available);
+      const options = it.options || [];
+      if (!product || !options.every(o => product.options.some(g => g.name === o.name && g.choices.includes(o.value)))) return null;
+      return {product_id:product.id, name:product.name, quantity:it.quantity,
+        price:product.price + options.reduce((n,o)=>n+extraPrice(o.value),0), selected_options:options};
     });
-
+    if (!newCart.length || newCart.includes(null)) return alert('Algunos productos cambiaron. Revisa el menú.');
+    if (cart.length && !confirm('¿Reemplazar tu canasta actual?')) return;
+    cart = newCart;
+    appliedCoupon = null;
+    currentMerchant = merchant;
+    currentProducts = products;
     closeHistoryModal();
     updateCartBadge();
-    openCheckoutModal();
-    playSuccessChime();
-  } catch(e) {
-    console.error('Error reordering past order:', e);
+    openCartDrawer();
+  } catch (e) {
+    alert('No se pudo repetir el pedido. Vuelve a intentarlo.');
   }
 }

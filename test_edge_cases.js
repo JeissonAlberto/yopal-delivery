@@ -100,6 +100,8 @@ async function runEdgeCaseTests() {
   const otp1 = await req('POST', `/api/orders/${sampleOrder.id}/verify-otp`, { otp_code: sampleOrder.otp_code });
   assert(otp1.status === 200 && otp1.body.success, '5. Primera validación con PIN OTP exitosa');
 
+  const otp2 = await req('POST', `/api/orders/${sampleOrder.id}/verify-otp`, { otp_code: sampleOrder.otp_code });
+  assert(otp2.status === 409, 'Segunda entrega de la misma orden bloqueada');
   // Test 5: Aislamiento de salas de chat entre órdenes distintas
   console.log('\n--- 4. Aislamiento de Salas de Chat entre Pedidos ---');
   const orderA = concurrentResults[1].body.order;

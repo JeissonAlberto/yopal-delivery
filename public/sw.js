@@ -1,7 +1,6 @@
 // LUPIN EXPRESS - SERVICE WORKER (V2.5 RESILIENTE OFFLINE)
-const CACHE_NAME = 'lupin-express-v2.5';
+const CACHE_NAME = 'lupin-express-regional-03';
 const ASSETS_TO_CACHE = [
-  '/',
   '/index.html',
   '/offline.html',
   '/css/styles.css?v=2.5.0',
@@ -33,7 +32,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys.filter((key) => key.startsWith('lupin-express-') && key !== CACHE_NAME).map((key) => caches.delete(key))
       );
     })
   );
@@ -41,7 +40,11 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.url.includes('/api/') || e.request.url.includes('/socket.io/')) {
+  if(e.request.mode==='navigate'){
+    e.respondWith(fetch(e.request).catch(()=>caches.match('/offline.html')));
+    return;
+  }
+  if (new URL(e.request.url).pathname === '/' || e.request.url.includes('/piloto/') || e.request.url.includes('/api/') || e.request.url.includes('/socket.io/')) {
     return; // Pass dynamic network calls directly
   }
 

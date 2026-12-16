@@ -91,7 +91,7 @@ router.get('/', (req, res) => {
         : parseFloat(R.toFixed(2));
 
       const dist = Math.round((merchant.distance_km || 1.0) * 100) / 100;
-      const zone = detectYopalZone(merchant.lat, merchant.lng);
+      const zone = detectYopalZone(userLat, userLng);
       const deliveryFee = calculateDeliveryFare(dist, zone);
 
       return {

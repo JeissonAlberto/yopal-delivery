@@ -55,8 +55,9 @@ function initSocket() {
 
   socket.on('order:assigned', (offer) => {
     playRadarAlert();
-    pendingOffer = offer;
-    showOfferModal(offer);
+    pendingOffer = {id:offer.orderId, order_number:offer.orderNumber, delivery_fee:offer.deliveryFee,
+      merchant_name:offer.merchantName, delivery_address:offer.deliveryAddress};
+    showOfferModal(pendingOffer);
   });
 
   socket.on('order:status_update', (data) => {
@@ -195,7 +196,7 @@ function showActiveOrderView() {
   document.getElementById('active-client-ref').textContent = currentOrder.delivery_reference ? `Ref: ${currentOrder.delivery_reference}` : '';
 
   const callBtn = document.getElementById('btn-call-client');
-  if (callBtn) callBtn.href = `tel:${currentOrder.client_phone || '3123456781'}`;
+  if (callBtn) callBtn.hidden = true;
 
   document.getElementById('active-total-charge').textContent = `${formatCOP(currentOrder.total_amount)} (${(currentOrder.payment_method || 'cash').toUpperCase()})`;
   if (currentOrder.payment_method === 'cash' && currentOrder.cash_change_due > 0) {
@@ -403,19 +404,8 @@ function showOfferModal(offer) {
 
 async function acceptPendingOffer() {
   if (!pendingOffer) return;
-  try {
-    const res = await fetch(`/api/orders/${pendingOffer.id}/accept-driver`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ driver_id: currentDriverId })
-    });
-    const data = await res.json();
-    document.getElementById('offer-modal').classList.add('hidden');
-    currentOrder = data.order;
-    showActiveOrderView();
-  } catch (err) {
-    console.error(err);
-  }
+  rejectPendingOffer();
+  await changeDriver();
 }
 
 function rejectPendingOffer() {
@@ -475,10 +465,10 @@ async function confirmOtpDelivery() {
   }
 
   try {
-    const res = await fetch(`/api/orders/${currentOrder.id}/confirm-otp`, {
+    const res = await fetch(`/api/orders/${currentOrder.id}/verify-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ otp: otpInputValue, driver_id: currentDriverId })
+      body: JSON.stringify({ otp_code: otpInputValue, driver_id: currentDriverId })
     });
     const data = await res.json();
 

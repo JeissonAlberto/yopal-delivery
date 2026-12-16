@@ -2,9 +2,9 @@ const path = require('path');
 require('dotenv').config();
 
 module.exports = {
-  PORT: process.env.PORT || 3000,
-  JWT_SECRET: process.env.JWT_SECRET || 'yopal_express_secret_key_casanare_2026',
-  DB_FILE: path.join(__dirname, '..', 'yopal_delivery.sqlite'),
+  PORT: Number(process.env.PORT ?? 3000),
+  JWT_SECRET: process.env.JWT_SECRET || require('node:crypto').randomBytes(48).toString('hex'),
+  DB_FILE: process.env.DB_FILE || path.join(__dirname, '..', 'laboratorio.sqlite'),
   
   // Coordenadas de Referencia de Yopal, Casanare
   YOPAL_CENTER: {

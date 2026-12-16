@@ -1,21 +1,18 @@
-# ============================================================================
-# Dockerfile - Yopal Express Backend & Static Portals
-# ============================================================================
-FROM node:22-alpine
-
+FROM node:24-bookworm-slim AS deps
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund && node -e "require('better-sqlite3')(':memory:').close()"
 
-# Instalar dependencias de compilación para paquetes nativos
-RUN apk add --no-cache python3 make g++
-
-COPY package*.json ./
-RUN npm install --production
-
-COPY . .
-
+FROM node:24-bookworm-slim
+WORKDIR /app
+ENV PORT=3000 NODE_ENV=production BIND_HOST=0.0.0.0 DB_FILE=/data/lupin.sqlite
+RUN mkdir /data && chown node:node /data
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json ./
+COPY src ./src
+COPY public ./public
+COPY lupin-vps/data ./lupin-vps/data
+USER node
 EXPOSE 3000
-
-ENV PORT=3000
-ENV NODE_ENV=production
-
-CMD ["node", "src/server.js"]
+CMD ["node","src/server.js"]

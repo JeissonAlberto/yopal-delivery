@@ -3,7 +3,7 @@
    2 Colores de Marca + Curvas Físicas Fluidas (Spring / Ease-Out a 60fps)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+@font-face{font-family:'Plus Jakarta Sans';src:url(/piloto/jakarta.woff2);font-weight:100 900;font-display:swap}
 
 :root {
   /* 2 Colores Principales */

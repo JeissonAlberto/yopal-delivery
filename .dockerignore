@@ -1,0 +1,11 @@
+**
+!package.json
+!package-lock.json
+!src/
+!src/**
+!public/
+!public/**
+
+!lupin-vps/
+!lupin-vps/data/
+!lupin-vps/data/comercios.json

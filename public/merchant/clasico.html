@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Aliados & Restaurantes | LUPIN Express</title>
+  <link rel="stylesheet" href="/css/styles.css?v=3.0.0">
+  <link rel="stylesheet" href="/vendor/portal.css">
+  <link rel="stylesheet" href="/vendor/fa/css/all.min.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/theme.js?v=3.0.0"></script>
+  <script src="/js/auth.js?v=3.0.0"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => { lupinAuthCheck(['superadmin', 'merchant_admin'], false); });</script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col min-h-screen transition-colors duration-200">
+
+  <!-- Header -->
+  <header class="bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 backdrop-blur-md transition-colors duration-200">
+    <div class="px-6 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="/" class="flex items-center gap-2 text-orange-600 hover:text-orange-700 font-bold text-sm">
+          <i class="fa-solid fa-arrow-left"></i> Portales
+        </a>
+        <div class="h-5 w-px bg-slate-200 dark:bg-slate-700"></div>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center font-bold text-lg">
+            <i class="fa-solid fa-utensils"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <select id="merchant-selector" onchange="changeMerchant()" class="bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-bold text-sm rounded-lg px-2.5 py-1 focus:ring-2 focus:ring-orange-600 focus:outline-none">
+                <!-- Injected dynamically -->
+              </select>
+            </div>
+            <span id="merchant-category" class="text-xs text-slate-500 dark:text-slate-400">Restaurante Aliado • Yopal</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Modo Día / Modo Noche Toggle -->
+        <div id="theme-toggle-container"></div>
+
+        <!-- Store Open / Close Switch -->
+        <button id="store-status-btn" onclick="toggleStoreStatus()" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 cursor-pointer">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>TIENDA ABIERTA</span>
+        </button>
+
+        <!-- Sound Alert Test -->
+        <button onclick="playOrderBell()" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-volume-high text-orange-600"></i> Probar Timbre
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="px-6 border-b border-slate-800 bg-slate-800/40 flex gap-6 text-sm font-semibold overflow-x-auto">
+    <button onclick="switchTab('kanban')" id="tab-btn-kanban" class="py-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 cursor-pointer whitespace-nowrap">
+      <i class="fa-solid fa-fire-burner"></i> Comandas & Cocina en Vivo
+    </button>
+    <button onclick="switchTab('catalog')" id="tab-btn-catalog" class="py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 cursor-pointer whitespace-nowrap">
+      <i class="fa-solid fa-book-open"></i> Menú & Productos
+    </button>
+    <button onclick="switchTab('wallet')" id="tab-btn-wallet" class="py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 cursor-pointer whitespace-nowrap">
+      <i class="fa-solid fa-wallet text-emerald-400"></i> Billetera & Liquidaciones
+    </button>
+    <button onclick="switchTab('reputation')" id="tab-btn-reputation" class="py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 cursor-pointer whitespace-nowrap">
+      <i class="fa-solid fa-star text-amber-400"></i> Reputación & Críticas
+    </button>
+  </div>
+
+  <!-- Content Sections -->
+  <main class="flex-1 p-6">
+    
+    <!-- Tab 1: Kitchen Kanban -->
+    <div id="tab-kanban" class="space-y-6">
+      
+      <!-- Metrics Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs text-slate-400">En Preparación</span>
+          <span id="metric-prep" class="text-lg font-black text-amber-400">0</span>
+        </div>
+        <div class="bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Listos p/ Domiciliario</span>
+          <span id="metric-ready" class="text-lg font-black text-orange-600 dark:text-orange-400">0</span>
+        </div>
+        <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs text-slate-400">Ventas Hoy</span>
+          <span id="metric-sales" class="text-lg font-black text-emerald-400">$0</span>
+        </div>
+        <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs text-slate-400">Calificación</span>
+          <span id="metric-rating" class="text-lg font-black text-yellow-400">★ 4.9</span>
+        </div>
+      </div>
+
+      <!-- Kanban 4 Columns Responsive -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+        
+        <!-- Col 1: Nuevos por Confirmar -->
+        <div class="bg-slate-800/50 border border-amber-500/30 rounded-2xl p-4 flex flex-col min-h-[280px] sm:min-h-[480px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700/60">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-bell animate-bounce"></i> 1. Nuevos Pedidos
+            </span>
+            <span id="count-col-new" class="px-2 py-0.5 bg-amber-500/20 text-amber-400 text-xs font-bold rounded-full">0</span>
+          </div>
+          <div id="col-new" class="space-y-3 flex-1 overflow-y-auto max-h-[600px]"></div>
+        </div>
+
+        <!-- Col 2: En Cocina / Preparando -->
+        <div class="bg-white dark:bg-slate-800/50 border border-orange-500/30 rounded-2xl p-4 flex flex-col min-h-[280px] sm:min-h-[480px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-700/60">
+            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-fire"></i> 2. En Cocina
+            </span>
+            <span id="count-col-prep" class="px-2 py-0.5 bg-orange-500/20 text-orange-600 dark:text-orange-400 text-xs font-bold rounded-full">0</span>
+          </div>
+          <div id="col-prep" class="space-y-3 flex-1 overflow-y-auto max-h-[600px]"></div>
+        </div>
+
+        <!-- Col 3: Listo / Esperando Repartidor -->
+        <div class="bg-white dark:bg-slate-800/50 border border-emerald-500/30 rounded-2xl p-4 flex flex-col min-h-[280px] sm:min-h-[480px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-700/60">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-box-archive"></i> 3. Listo / Despacho
+            </span>
+            <span id="count-col-ready" class="px-2 py-0.5 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold rounded-full">0</span>
+          </div>
+          <div id="col-ready" class="space-y-3 flex-1 overflow-y-auto max-h-[600px]"></div>
+        </div>
+
+        <!-- Col 4: En Ruta / Entregados -->
+        <div class="bg-slate-800/50 border border-emerald-500/30 rounded-2xl p-4 flex flex-col min-h-[280px] sm:min-h-[480px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700/60">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check"></i> 4. En Ruta / Finalizado
+            </span>
+            <span id="count-col-done" class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-full">0</span>
+          </div>
+          <div id="col-done" class="space-y-3 flex-1 overflow-y-auto max-h-[600px]"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Tab 2: Catalog & Dishes -->
+    <div id="tab-catalog" class="hidden space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-boxes-stacked text-orange-600"></i> Catálogo & Productos
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Administra disponibilidad, precios y agrega nuevos productos al instante</p>
+        </div>
+        <button onclick="openCreateProductModal()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-500 text-white font-black text-xs rounded-xl shadow-lg shadow-orange-600/30 flex items-center gap-2 cursor-pointer transition-all active:scale-95">
+          <i class="fa-solid fa-plus text-sm"></i> Crear Nuevo Producto / Plato
+        </button>
+      </div>
+      <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+
+    <!-- Tab 3: Billetera & Liquidaciones para Comercios -->
+    <div id="tab-wallet" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-wallet text-emerald-500"></i> Billetera del Comercio & Liquidaciones
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Control de ventas diarias, deducción de comisión (12%) y transferencias a Nequi / Banco</p>
+        </div>
+      </div>
+
+      <!-- Financial KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 space-y-1">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Ventas Brutas de Hoy</span>
+          <p id="mch-gross-sales" class="text-2xl font-black text-slate-900 dark:text-white">$0 COP</p>
+          <span class="text-[10px] text-slate-400">Total recaudado por pedidos finalizados</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 space-y-1">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Comisión Plataforma (12%)</span>
+          <p id="mch-platform-fee" class="text-2xl font-black text-orange-600 dark:text-orange-400">$0 COP</p>
+          <span class="text-[10px] text-slate-400">Tarifa operativa LUPIN Express</span>
+        </div>
+
+        <div class="bg-gradient-to-tr from-emerald-950/40 to-slate-900 border border-emerald-500/40 rounded-2xl p-5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider block">Saldo Neto Disponible</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[9px] font-black">Transferible</span>
+          </div>
+          <p id="mch-net-payout" class="text-2xl font-black text-emerald-400">$0 COP</p>
+          <span class="text-[10px] text-emerald-200/60">Dinero listo para transferir a tu cuenta</span>
+        </div>
+      </div>
+
+      <!-- Withdrawal Form -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 max-w-xl">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-money-bill-transfer text-emerald-500"></i> Solicitar Transferencia Inmediata
+        </h3>
+
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Cuenta de Destino (Nequi / Bancolombia / Bre-B):</label>
+            <input type="text" id="mch-payout-account" placeholder="Ej: Nequi 3123456781 o Cta Ahorros Bancolombia" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white">
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Monto a Liquidar (COP):</label>
+            <input type="number" id="mch-payout-amount" placeholder="Monto a transferir" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-emerald-600 dark:text-emerald-400">
+          </div>
+
+          <button onclick="requestMerchantPayout()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-lg shadow-emerald-600/20 transition-all cursor-pointer">
+            <i class="fa-solid fa-bolt"></i> Liquidar y Transferir a Mi Cuenta
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Reputation & Constructive Reviews -->
+    <div id="tab-reputation" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 dark:text-white">Reputación y Opiniones de Clientes</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Puntaje estadístico Bayesiano y retroalimentación constructiva</p>
+        </div>
+      </div>
+
+      <!-- Bayesian KPI Box -->
+      <div id="merchant-rep-kpi" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Injected dynamically -->
+      </div>
+
+      <!-- Reviews and Replies List -->
+      <div id="merchant-reviews-container" class="space-y-4">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+
+    <!-- Modal: Crear / Editar Producto Rápido -->
+    <div id="modal-create-product" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg p-6 shadow-2xl space-y-4 modal-anim-content max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center">
+              <i class="fa-solid fa-utensils text-sm"></i>
+            </div>
+            <div>
+              <h3 id="modal-product-title" class="text-base font-black text-slate-900 dark:text-white">Nuevo Producto / Plato</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Publica un producto en tu menú de Yopal en 30 segundos</p>
+            </div>
+          </div>
+          <button onclick="closeCreateProductModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center cursor-pointer transition-all">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <form id="form-create-product" onsubmit="saveProductForm(event)" class="space-y-4">
+          <input type="hidden" id="prod-id" value="">
+          
+          <div>
+            <label class="block text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Nombre del Producto / Plato *</label>
+            <input type="text" id="prod-name" required placeholder="Ej: Mamona Especial Llanera (500g)" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-orange-500">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Precio en Pesos ($COP) *</label>
+              <input type="number" id="prod-price" required min="1000" step="500" placeholder="Ej: 35000" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Categoría / Tipo</label>
+              <select id="prod-category" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-orange-500">
+                <option value="Platos Fuertes">Platos Fuertes / Carnes</option>
+                <option value="Comidas Rápidas">Comidas Rápidas / Burgers</option>
+                <option value="Bebidas">Bebidas / Jugos Naturales</option>
+                <option value="Acompañamientos">Acompañamientos / Porciones</option>
+                <option value="Postres">Postres & Dulces</option>
+                <option value="Farmacia & Salud">Farmacia & Medicamentos</option>
+                <option value="Ferretería">Ferretería & Hogar</option>
+                <option value="Mascotas">Mascotas & PetShop</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Descripción / Ingredientes</label>
+            <textarea id="prod-desc" rows="2" placeholder="Ej: Acompañado de yuca al vapor, plátano asado con queso y ají criollo llanero." class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-orange-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">URL de Imagen / Foto HD</label>
+            <div class="flex gap-2">
+              <input type="url" id="prod-img" placeholder="https://images.unsplash.com/..." class="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-orange-500">
+              <button type="button" onclick="setPresetProductImage()" class="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
+                📷 Foto Demo
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-3">
+            <button type="button" onclick="closeCreateProductModal()" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" id="btn-save-prod" class="px-5 py-2.5 bg-orange-600 hover:bg-orange-500 text-white font-black text-xs rounded-xl shadow-lg shadow-orange-600/30 flex items-center gap-2 cursor-pointer transition-all active:scale-95">
+              <i class="fa-solid fa-check"></i> Guardar Producto
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500 bg-slate-900/60 mt-auto">
+    <p>LUPIN Express © 2026 • Desarrollado por <strong>Ing. Jeisson Alberto Sarmiento</strong> • Yopal, Casanare, Colombia.</p>
+  </footer>
+
+  <script src="/merchant/app.js"></script>
+<a href="/pruebas.html" style="position:fixed;bottom:3px;left:5px;z-index:9999;background:#20251b;color:#ffcf96;font:600 11px sans-serif;padding:5px 10px;border-radius:14px">← Pruebas · Sin cobros</a>
+</body>
+</html>

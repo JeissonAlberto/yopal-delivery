@@ -1,11 +1,10 @@
 const express = require('express');
 const http = require('http');
 const socketIo = require('socket.io');
-const cors = require('cors');
+
 const compression = require('compression');
 const path = require('path');
 const config = require('./config');
-const { initDatabase } = require('./db/database');
 const { seedData } = require('./db/seed');
 const { setupSocketIO } = require('./services/socket');
 const { startAutomationScheduler } = require('./services/automation');
@@ -13,11 +12,15 @@ const { startAutomationScheduler } = require('./services/automation');
 // Iniciar aplicación Express
 const app = express();
 const server = http.createServer(app);
-const io = socketIo(server, {
-  cors: {
-    origin: '*',
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
-  }
+const pilotOnly = process.env.NODE_ENV === "production" || process.env.PILOT_ONLY === "1";
+// Las cuatro vistas de laboratorio se reservan al equipo que ejecuta el proceso.
+function localRequest(req) {
+  const host = req.headers.host;
+  return /^(localhost|127\.0\.0\.1|10\.0\.2\.2)(:[0-9]{1,5})?$/.test(host || '') &&
+    (!req.headers.origin || req.headers.origin === 'http://' + host);
+}
+const io = pilotOnly ? null : socketIo(server, {
+  allowRequest: (req, done) => done(null, localRequest(req))
 });
 
 // Guardar instancia de io en app para su uso en rutas
@@ -25,7 +28,10 @@ app.set('io', io);
 
 // Middlewares de Alto Rendimiento & Seguridad
 app.use(compression()); // Compresión Gzip/Deflate para reducir uso de red 75%
-app.use(cors());
+if (!pilotOnly) app.use((req,res,next) => {
+  if (!localRequest(req)) return res.sendStatus(403);
+  next();
+});
 
 // Cabeceras HTTP de Seguridad
 app.use((req, res, next) => {
@@ -70,38 +76,32 @@ app.use('/api/auth/login', (req, res, next) => {
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-// Servir archivos estáticos del frontend con caché optimizado
-app.use(express.static(path.join(__dirname, '..', 'public'), {
-  maxAge: '1d',
-  etag: true
-}));
+// Piloto sin pagos, registros ni acceso a las API internas.
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, '../public/piloto/index.html')));
+app.get('/piloto/comercios.json', (req,res) => res.sendFile(path.join(__dirname,'../lupin-vps/data/comercios.json')));
+app.use('/piloto', express.static(path.join(__dirname, '../public/piloto'), {maxAge: 0}));
+app.use('/api/piloto', require('./routes/pilot'));
+if (!pilotOnly) {
+  app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: 0, etag: true }));
+  setupSocketIO(io);
+  // Rutas de API
+  app.use('/api/auth', require('./routes/auth'));
+  app.use('/api/merchants', require('./routes/merchants'));
+  app.use('/api/products', require('./routes/products'));
+  app.use('/api/zones', require('./routes/zones'));
+  app.use('/api/orders', require('./routes/orders'));
+  app.use('/api/drivers', require('./routes/drivers'));
+  app.use('/api/admin', require('./routes/admin'));
+  app.use('/api/errands', require('./routes/errands'));
+  app.use('/api/coupons', require('./routes/coupons'));
+  app.use('/api/reviews', require('./routes/reviews'));
+  app.use('/api/subscriptions', require('./routes/subscriptions'));
+  app.use('/api/search', require('./routes/search'));
+  app.use('/api/promotions', require('./routes/promotions'));
+  app.use('/api/payments', require('./routes/payments'));
+  app.use('/api/favorites', require('./routes/favorites'));
 
-// Inicializar base de datos y seed data
-initDatabase();
-seedData().catch(console.error);
-
-// Configurar WebSockets
-setupSocketIO(io);
-
-// Rutas de API
-app.use('/api/auth', require('./routes/auth'));
-app.use('/api/merchants', require('./routes/merchants'));
-app.use('/api/products', require('./routes/products'));
-app.use('/api/zones', require('./routes/zones'));
-app.use('/api/orders', require('./routes/orders'));
-app.use('/api/drivers', require('./routes/drivers'));
-app.use('/api/admin', require('./routes/admin'));
-app.use('/api/errands', require('./routes/errands'));
-app.use('/api/coupons', require('./routes/coupons'));
-app.use('/api/reviews', require('./routes/reviews'));
-app.use('/api/subscriptions', require('./routes/subscriptions'));
-app.use('/api/search', require('./routes/search'));
-app.use('/api/promotions', require('./routes/promotions'));
-app.use('/api/payments', require('./routes/payments'));
-app.use('/api/favorites', require('./routes/favorites'));
-
-// Iniciar programador de tareas automáticas
-startAutomationScheduler();
+}
 
 // Fallback de salud
 app.get('/api/health', (req, res) => {
@@ -109,6 +109,7 @@ app.get('/api/health', (req, res) => {
     status: 'online',
     app: 'LUPIN Express Backend',
     city: 'Yopal, Casanare, Colombia',
+    cities: ['Yopal','Saravena','Arauca','Puerto Carreño'],
     version: '2.0.0',
     timestamp: new Date().toISOString()
   });
@@ -118,23 +119,22 @@ app.get('/api/health', (req, res) => {
 app.use((err, req, res, next) => {
   console.error('⚠️ Error no controlado:', err.stack || err.message);
   res.status(err.status || 500).json({
-    error: err.message || 'Error interno del servidor',
+    error: pilotOnly ? 'Solicitud incorrecta' : err.message || 'Error interno del servidor',
     timestamp: new Date().toISOString()
   });
 });
 
-// Iniciar servidor HTTP
-server.listen(config.PORT, () => {
-  console.log(`=======================================================`);
-  console.log(`🚀 LUPIN EXPRESS - PLATAFORMA DE DELIVERY INTEGRAL`);
-  console.log(`📍 Ciudad: Yopal, Casanare, Colombia`);
-  console.log(`🌐 Servidor activo en: http://localhost:${config.PORT}`);
-  console.log(`📱 Portal Switcher: http://localhost:${config.PORT}/index.html`);
-  console.log(`🍔 App Cliente: http://localhost:${config.PORT}/client/`);
-  console.log(`🏬 Portal Comercio: http://localhost:${config.PORT}/merchant/`);
-  console.log(`🛵 App Repartidor: http://localhost:${config.PORT}/driver/`);
-  console.log(`🛡️ Torre de Control Admin: http://localhost:${config.PORT}/admin/`);
-  console.log(`=======================================================`);
+// La primera petición encuentra el catálogo completo, también en una instalación nueva.
+const ready = seedData().then(() => new Promise((resolve, reject) => {
+  if (!pilotOnly && process.env.NODE_ENV!=='test') startAutomationScheduler();
+  server.once('error', reject);
+  server.listen(config.PORT, pilotOnly && process.env.BIND_HOST || '127.0.0.1', () => {
+    console.log('LUPIN Express en el puerto', server.address().port, pilotOnly ? '· Piloto aislado' : '· Laboratorio local');
+    resolve(server);
+  });
+}));
+ready.catch(error => {
+  console.error('No se pudo iniciar LUPIN Express:', error.message);
+  process.exit(1);
 });
-
-module.exports = { app, server };
+module.exports = { app, server, ready };

@@ -6,7 +6,7 @@ const { calculateDistanceKm, calculateDeliveryFare, detectYopalZone } = require(
 const { autoDispatchOrder } = require('../services/dispatch');
 
 // Crear un nuevo pedido
-router.post('/', (req, res) => {
+router.post(['/', '/quote'], (req, res) => {
   try {
     const {
       client_id,
@@ -52,7 +52,22 @@ router.post('/', (req, res) => {
       if (isNaN(qty) || qty <= 0) {
         return res.status(400).json({ error: `La cantidad para el producto "${product.name}" debe ser un número mayor a 0` });
       }
-      const unitPrice = product.price;
+      const choices = it.selected_options ?? [];
+      const groups = JSON.parse(product.options_json || '[]');
+      if (!Array.isArray(choices) || choices.length > groups.length) {
+        return res.status(400).json({error:'Revisa las opciones del producto.'});
+      }
+      const seen = new Set();
+      let unitPrice = product.price;
+      for (const choice of choices) {
+        const g = groups.find(o => o.name === choice?.name);
+        if (!g || seen.has(g.name) || !g.choices.includes(choice.value)) {
+          return res.status(400).json({error:'Esta opción no está disponible.'});
+        }
+        seen.add(g.name);
+        const match = choice.value.match(/\(\+\$([\d.]+)\)/);
+        if (match) unitPrice += Number(match[1].replaceAll('.', ''));
+      }
       const itemTotal = unitPrice * qty;
       subtotal += itemTotal;
 
@@ -99,6 +114,13 @@ router.post('/', (req, res) => {
 
     const totalAmount = Math.max(0, subtotal - finalDiscount) + appliedDeliveryFee + serviceFee + finalTip;
 
+    if (req.path === '/quote') {
+      return res.json({subtotal, delivery_fee:appliedDeliveryFee, service_fee:serviceFee,
+        subsidy:deliverySubsidyApplied, total_amount:totalAmount});
+    }
+    if (req.body.expected_total !== undefined && req.body.expected_total !== totalAmount) {
+      return res.status(409).json({error:'El total cambió. Revisa tu canasta antes de confirmar.'});
+    }
     // Validación de efectivo suficiente
     let changeDue = 0;
     let cashPaidFinal = totalAmount;
@@ -114,9 +136,9 @@ router.post('/', (req, res) => {
     }
 
     // Generar código OTP seguro de 4 dígitos para entrega
-    const otpCode = Math.floor(1000 + Math.random() * 9000).toString();
-    const orderId = `ord-${uuidv4().substring(0, 8)}`;
-    const orderNumber = `YPL-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-4)}`;
+    const otpCode = String(require('node:crypto').randomInt(1000,10000));
+    const orderId = 'ord-' + uuidv4();
+    const orderNumber = 'YPL-' + orderId.slice(4,17).toUpperCase();
 
     // Transacción atómica
     const createOrderTx = db.transaction(() => {
@@ -301,6 +323,8 @@ router.patch('/:id/status', (req, res) => {
       return res.status(404).json({ error: 'Pedido no encontrado' });
     }
 
+    if (status === 'delivered') return res.status(409).json({error:'Confirma la entrega con el PIN del cliente.'});
+    if (currentOrder.status === 'cancelled') return res.status(409).json({error:'El pedido fue cancelado.'});
     if (currentOrder.status === 'delivered' && status === 'cancelled') {
       return res.status(400).json({ error: 'No se puede cancelar un pedido que ya fue entregado y verificado mediante PIN OTP' });
     }
@@ -312,7 +336,6 @@ router.patch('/:id/status', (req, res) => {
     if (status === 'confirmed') timestampCol = 'confirmed_at';
     if (status === 'preparing') timestampCol = 'prepared_at';
     if (status === 'on_the_way') timestampCol = 'picked_up_at';
-    if (status === 'delivered') timestampCol = 'delivered_at';
     if (status === 'cancelled') timestampCol = 'cancelled_at';
 
     let updateQuery = `UPDATE orders SET status = ?`;
@@ -339,30 +362,8 @@ router.patch('/:id/status', (req, res) => {
       autoDispatchOrder(id, io);
     }
 
-    // Si se entrega o cancela, liberar al repartidor y asentar saldos en billetera
-    if ((status === 'delivered' || status === 'cancelled') && updatedOrder.driver_id) {
-      db.prepare('UPDATE drivers SET is_busy = 0, current_order_id = NULL WHERE id = ?').run(updatedOrder.driver_id);
-
-      if (status === 'delivered') {
-        const driverEarning = Math.round(updatedOrder.delivery_fee * 0.85); // 85% de la tarifa de envío para el domiciliario
-        db.prepare(`
-          UPDATE drivers
-          SET balance_earnings = balance_earnings + ?,
-              balance_cash_collected = balance_cash_collected + ?,
-              total_deliveries = total_deliveries + 1
-          WHERE id = ?
-        `).run(
-          driverEarning,
-          updatedOrder.payment_method === 'cash' ? updatedOrder.total_amount : 0,
-          updatedOrder.driver_id
-        );
-
-        // Registrar en libro de transacciones de billetera
-        db.prepare(`
-          INSERT INTO driver_wallet_ledger (id, driver_id, order_id, transaction_type, amount, description)
-          VALUES (?, ?, ?, 'order_earning', ?, 'Ganancia por entrega de pedido ' || ?)
-        `).run(`tx-${uuidv4().substring(0, 8)}`, updatedOrder.driver_id, id, driverEarning, updatedOrder.order_number);
-      }
+    if (status === 'cancelled' && updatedOrder.driver_id) {
+      db.prepare('UPDATE drivers SET is_busy = 0, current_order_id = NULL WHERE id = ? AND current_order_id = ?').run(updatedOrder.driver_id,id);
     }
 
     if (io) {
@@ -390,39 +391,44 @@ router.post('/:id/verify-otp', (req, res) => {
     const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
     if (!order) return res.status(404).json({ error: 'Pedido no encontrado' });
 
-    if (order.otp_code !== otp_code.trim()) {
+    if (['delivered','cancelled'].includes(order.status)) {
+      return res.status(409).json({error:'El pedido ya está cerrado.'});
+    }
+    if (typeof otp_code !== 'string' || order.otp_code !== otp_code.trim()) {
       return res.status(400).json({ error: 'Código PIN / OTP incorrecto. Solicítalo al cliente.' });
     }
 
-    // Actualizar estado a delivered
-    db.prepare(`
-      UPDATE orders
-      SET status = 'delivered', delivered_at = CURRENT_TIMESTAMP, payment_status = 'approved'
-      WHERE id = ?
-    `).run(id);
-
-    // Liberar repartidor y registrar ganancias
-    if (order.driver_id) {
-      const driverEarning = Math.round(order.delivery_fee * 0.85);
+    db.transaction(() => {
+      // Actualizar estado a delivered
       db.prepare(`
-        UPDATE drivers
-        SET is_busy = 0, current_order_id = NULL,
-            balance_earnings = balance_earnings + ?,
-            balance_cash_collected = balance_cash_collected + ?,
-            total_deliveries = total_deliveries + 1
+        UPDATE orders
+        SET status = 'delivered', delivered_at = CURRENT_TIMESTAMP, payment_status = 'approved'
         WHERE id = ?
-      `).run(
-        driverEarning,
-        order.payment_method === 'cash' ? order.total_amount : 0,
-        order.driver_id
-      );
-
-      db.prepare(`
-        INSERT INTO driver_wallet_ledger (id, driver_id, order_id, transaction_type, amount, description)
-        VALUES (?, ?, ?, 'order_earning', ?, 'Ganancia por entrega confirmada OTP orden ' || ?)
-      `).run(`tx-${uuidv4().substring(0, 8)}`, order.driver_id, id, driverEarning, order.order_number);
-    }
-
+      `).run(id);
+  
+      // Liberar repartidor y registrar ganancias
+      if (order.driver_id) {
+        const driverEarning = Math.round(order.delivery_fee * 0.85);
+        db.prepare(`
+          UPDATE drivers
+          SET is_busy = 0, current_order_id = NULL,
+              balance_earnings = balance_earnings + ?,
+              balance_cash_collected = balance_cash_collected + ?,
+              total_deliveries = total_deliveries + 1
+          WHERE id = ?
+        `).run(
+          driverEarning,
+          order.payment_method === 'cash' ? order.total_amount : 0,
+          order.driver_id
+        );
+  
+        db.prepare(`
+          INSERT INTO driver_wallet_ledger (id, driver_id, order_id, transaction_type, amount, description)
+          VALUES (?, ?, ?, 'order_earning', ?, 'Ganancia por entrega confirmada OTP orden ' || ?)
+        `).run(`tx-${uuidv4().substring(0, 8)}`, order.driver_id, id, driverEarning, order.order_number);
+      }
+  
+    })();
     const io = req.app.get('io');
     if (io) {
       io.to(`order:${id}`).emit('order:status_update', { orderId: id, status: 'delivered' });

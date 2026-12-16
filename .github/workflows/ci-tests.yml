@@ -8,21 +8,28 @@ on:
 
 jobs:
   test:
-    name: 🧪 Run Automated Test Suites (89 Tests)
+    name: 🧪 Node y Rust
     runs-on: ubuntu-latest
 
     steps:
       - name: 📥 Checkout Repository
         uses: actions/checkout@v4
 
-      - name: 🟢 Set up Node.js 20.x
+      - name: 🟢 Set up Node.js 24.x
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: 📦 Install Dependencies
-        run: npm ci || npm install
+        run: npm ci
 
-      - name: 🚀 Run All 12 Test Suites (100% Coverage)
+      - name: 🚀 Piloto regional
         run: npm test
+      - name: Comprobar el servicio Rust
+        run: cargo test --locked --manifest-path lupin-vps/Cargo.toml
+      - name: Probar pedidos con el servidor Rust
+        working-directory: lupin-vps
+        run: |
+          cargo build --locked
+          python3 tests/e2e.py target/debug/lupin

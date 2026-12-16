@@ -1,0 +1,282 @@
+use axum::{
+    extract::{DefaultBodyLimit, Form, Query, State},
+    http::{HeaderMap, StatusCode},
+    response::{Html, IntoResponse, Redirect, Response},
+    routing::{get, post},
+    Json, Router,
+};
+use rand::{rngs::OsRng, Rng, RngCore};
+use rusqlite::{params, types::ValueRef, Connection, OptionalExtension, Row};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::HashMap,
+    env,
+    sync::{Arc, Mutex},
+};
+use subtle::ConstantTimeEq;
+mod actions;
+mod panel;
+
+type Fields = HashMap<String, String>;
+type Store = Arc<Mutex<Connection>>;
+type Result<T> = std::result::Result<T, Issue>;
+#[derive(Debug)]
+struct Issue(u16, &'static str);
+impl From<rusqlite::Error> for Issue {
+    fn from(e: rusqlite::Error) -> Self {
+        eprintln!("SQLite: {e}");
+        Issue(500, "No se pudo guardar el cambio.")
+    }
+}
+impl IntoResponse for Issue {
+    fn into_response(self) -> Response {
+        (
+            StatusCode::from_u16(self.0).unwrap(),
+            Json(json!({"error":self.1})),
+        )
+            .into_response()
+    }
+}
+const CITIES: [(&str, &str); 4] = [
+    ("yopal", "Yopal"),
+    ("saravena", "Saravena"),
+    ("arauca", "Arauca"),
+    ("puerto-carreno", "Puerto Carreño"),
+];
+fn check(rule: bool, desc: &'static str) -> Result<()> {
+    if rule {
+        Ok(())
+    } else {
+        Err(Issue(409, desc))
+    }
+}
+fn auth_err() -> Issue {
+    Issue(
+        401,
+        "Acceso inválido o vencido. Solicita una clave de piloto.",
+    )
+}
+fn random(n: usize) -> String {
+    let mut bytes = vec![0; n];
+    OsRng.fill_bytes(&mut bytes);
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+fn hash(s: &str) -> String {
+    format!("{:x}", Sha256::digest(s.as_bytes()))
+}
+fn field<'a>(d: &'a Fields, k: &str) -> &'a str {
+    d.get(k).map(|s| s.trim()).unwrap_or("")
+}
+fn label<'a>(d: &'a Fields, k: &str, max: usize) -> Result<&'a str> {
+    let v = field(d, k);
+    check(
+        !v.chars().any(char::is_control) && (2..=max).contains(&v.chars().count()),
+        "Texto vacío o demasiado largo.",
+    )?;
+    Ok(v)
+}
+fn number(d: &Fields, k: &str, min: i64, max: i64) -> Result<i64> {
+    let n = field(d, k).parse::<i64>().unwrap_or(-1);
+    check((min..=max).contains(&n), "Valor fuera del rango permitido.")?;
+    Ok(n)
+}
+fn city_ok(c: &str) -> bool {
+    CITIES.iter().any(|p| p.0 == c)
+}
+#[derive(Serialize, Deserialize)]
+struct Shop {
+    id: String,
+    city: String,
+    name: String,
+    category: String,
+    address: String,
+    source: String,
+}
+#[derive(Serialize)]
+struct User {
+    id: String,
+    role: String,
+    name: String,
+    shop: String,
+    city: String,
+}
+fn user(row: &Row) -> rusqlite::Result<User> {
+    Ok(User {
+        id: row.get(0)?,
+        role: row.get(1)?,
+        name: row.get(2)?,
+        shop: row.get(3)?,
+        city: row.get(4)?,
+    })
+}
+impl User {
+    fn admin(&self) -> bool {
+        self.role == "admin"
+    }
+    fn permitted(&self, c: &str) -> bool {
+        city_ok(c) && (self.admin() || self.city == c)
+    }
+    fn manages(&self, shop: &str) -> bool {
+        self.admin() || self.role == "proveedor" && self.shop == shop
+    }
+}
+fn login(db: &Connection, secret: &str) -> Result<User> {
+    if secret.len() < 40 {
+        return Err(auth_err());
+    }
+    db.query_row(
+        "SELECT id,role,name,shop,city FROM accounts WHERE keyhash=? AND enabled=1",
+        [hash(secret)],
+        user,
+    )
+    .optional()?
+    .ok_or_else(auth_err)
+}
+fn credential(h: &HeaderMap) -> &str {
+    h.get("authorization")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "))
+        .unwrap_or("")
+}
+fn cookie(h: &HeaderMap) -> &str {
+    h.get("cookie")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.split(';').find_map(|s| s.trim().strip_prefix("lupin=")))
+        .unwrap_or("")
+}
+fn web_user(db: &Connection, h: &HeaderMap) -> Result<User> {
+    db.query_row("SELECT a.id,role,name,shop,city FROM sessions s JOIN accounts a ON a.id=s.uid WHERE s.token=? AND s.expires>unixepoch() AND enabled=1",[hash(cookie(h))],user).optional()?.ok_or_else(auth_err)
+}
+fn csrf(h: &HeaderMap) -> String {
+    hash(&format!("lupin-form-{}", cookie(h)))
+}
+fn sql(db: &Connection, s: &str, p: impl rusqlite::Params) -> Result<Value> {
+    let mut stmt = db.prepare(s)?;
+    let keys: Vec<String> = stmt.column_names().iter().map(|x| x.to_string()).collect();
+    let rows = stmt.query_map(p, |r| {
+        let mut v = json!({});
+        for (i, k) in keys.iter().enumerate() {
+            v[k] = match r.get_ref(i)? {
+                ValueRef::Integer(n) => json!(n),
+                ValueRef::Text(t) => json!(String::from_utf8_lossy(t)),
+                _ => Value::Null,
+            }
+        }
+        Ok(v)
+    })?;
+    Ok(Value::Array(rows.collect::<rusqlite::Result<Vec<_>>>()?))
+}
+fn board(db: &Connection, u: &User, city: &str) -> Result<Value> {
+    check(u.permitted(city), "Ciudad no autorizada.")?;
+    let partner = if u.role == "proveedor" {
+        u.shop.as_str()
+    } else {
+        ""
+    };
+    let shops=sql(db,"SELECT id,name,category,address,source,approved,opened AS open,fee FROM shops WHERE city=?1 AND listed=1 AND (?2='' OR id=?2) ORDER BY opened DESC,approved DESC,name COLLATE NOCASE",params![city,partner])?;
+    let products=sql(db,"SELECT p.id,p.shop,p.name,p.price,p.active FROM products p JOIN shops s ON p.shop=s.id WHERE s.city=?1 AND s.listed=1 AND (?2='' OR p.shop=?2) AND (?3=1 OR (p.active=1 AND s.approved=1 AND s.opened=1)) ORDER BY p.name",params![city,partner,u.admin()||u.role=="proveedor"])?;
+    let mut orders=sql(db,"SELECT o.id,o.shop,s.name,o.summary,CASE WHEN ?2='repartidor' AND o.stage='ready' THEN 'Se muestra al aceptar' ELSE o.dest END dest,o.stage,o.total,o.fee,COALESCE(o.driver,'') driver,COALESCE(d.name,'') driverName,CASE WHEN ?2='comprador' AND o.stage NOT IN ('done','cancelled') THEN o.pin END pin,o.placed,s.address pickup FROM orders o JOIN shops s ON s.id=o.shop LEFT JOIN accounts d ON d.id=o.driver WHERE o.city=?1 AND (?2='admin' OR (?2='proveedor' AND o.shop=?3) OR (?2='comprador' AND o.uid=?4) OR (?2='repartidor' AND (o.driver=?4 OR o.stage='ready'))) ORDER BY (o.stage IN ('done','cancelled')),o.placed DESC LIMIT 250",params![city,u.role,u.shop,u.id])?;
+    for o in orders.as_array_mut().unwrap() {
+        if o["pin"].is_null() {
+            o.as_object_mut().unwrap().remove("pin");
+        }
+    }
+    let mut out = json!({"user":u,"city":city,"shops":shops,"products":products,"orders":orders,"pilot":true});
+    if u.admin() {
+        out["accounts"] = sql(
+            db,
+            "SELECT id,name,role,shop FROM accounts WHERE city=? AND enabled=1 ORDER BY rowid DESC",
+            [city],
+        )?;
+        out["totals"]=sql(db,"SELECT city,COUNT(*) orders,SUM(stage='done') done,SUM(stage NOT IN ('done','cancelled')) pending,SUM(CASE WHEN stage='done' THEN total ELSE 0 END) volume,SUM(stage='cancelled') cancelled FROM orders GROUP BY city",[])?;
+    }
+    Ok(out)
+}
+async fn state_api(
+    State(s): State<Store>,
+    h: HeaderMap,
+    Query(q): Query<Fields>,
+) -> Result<Json<Value>> {
+    let db = s.lock().unwrap();
+    let u = login(&db, credential(&h))?;
+    let c = if u.admin() {
+        field(&q, "city")
+    } else {
+        &u.city
+    };
+    Ok(Json(board(&db, &u, c)?))
+}
+async fn change_api(
+    State(s): State<Store>,
+    h: HeaderMap,
+    Form(d): Form<Fields>,
+) -> Result<Json<Value>> {
+    let mut db = s.lock().unwrap();
+    let u = login(&db, credential(&h))?;
+    Ok(Json(actions::mutate(&mut db, &u, &d)?))
+}
+fn initialize(db: &mut Connection, key: &str, source: &str) -> Result<()> {
+    check(
+        key.len() >= 48,
+        "LUPIN_ADMIN_KEY requiere 48 caracteres o más.",
+    )?;
+    let list: Vec<Shop> =
+        serde_json::from_str(source).map_err(|_| Issue(400, "Directorio inválido."))?;
+    check(!list.is_empty(), "Directorio vacío.")?;
+    db.execute_batch(include_str!("schema.sql"))?;
+    let tx = db.transaction()?;
+    tx.execute("UPDATE shops SET listed=0", [])?;
+    for a in list {
+        check(
+            city_ok(&a.city) && a.source.starts_with("https://") && !a.id.is_empty(),
+            "Ficha incompleta.",
+        )?;
+        tx.execute("INSERT INTO shops(id,city,name,category,address,source,listed) VALUES(?,?,?,?,?,?,1) ON CONFLICT(id) DO UPDATE SET listed=1,name=excluded.name,address=excluded.address,category=excluded.category,source=excluded.source",params![a.id,a.city,a.name,a.category,a.address,a.source])?;
+    }
+    tx.execute("DELETE FROM sessions WHERE expires<=unixepoch() OR (uid='root' AND NOT EXISTS(SELECT 1 FROM accounts WHERE id='root' AND keyhash=?))",[hash(key)])?;
+    tx.execute("INSERT INTO accounts(id,role,name,city,shop,keyhash) VALUES('root','admin','Administración','','',?) ON CONFLICT(id) DO UPDATE SET keyhash=excluded.keyhash",[hash(key)])?;
+    tx.commit()?;
+    Ok(())
+}
+async fn health(State(s): State<Store>) -> StatusCode {
+    if s.lock()
+        .unwrap()
+        .query_row("SELECT 1", [], |r| r.get::<_, i64>(0))
+        .is_ok()
+    {
+        StatusCode::OK
+    } else {
+        StatusCode::SERVICE_UNAVAILABLE
+    }
+}
+#[tokio::main]
+async fn main() {
+    let mut db = Connection::open(env::var("LUPIN_DB").unwrap_or("lupin.sqlite".into()))
+        .expect("Base SQLite");
+    let key = env::var("LUPIN_ADMIN_KEY").expect("Falta LUPIN_ADMIN_KEY");
+    let catalog =
+        std::fs::read_to_string(env::var("LUPIN_CATALOG").unwrap_or("data/comercios.json".into()))
+            .expect("Falta el directorio");
+    initialize(&mut db, &key, &catalog).expect("Inicio del directorio");
+    let app=Router::new().route("/",get(panel::home)).route("/entrada",post(panel::enter)).route("/panel",post(panel::post_form))
+ .route("/salud",get(health)).route("/api/state",get(state_api)).route("/api/action",post(change_api))
+ .layer(DefaultBodyLimit::max(16384)).layer(axum::middleware::map_response(|mut response:Response|async move{
+ let h=response.headers_mut();h.insert("cache-control","private, no-store".parse().unwrap());
+ h.insert("content-security-policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'".parse().unwrap());
+ h.insert("referrer-policy","no-referrer".parse().unwrap());h.insert("x-content-type-options","nosniff".parse().unwrap());response
+ })).with_state(Arc::new(Mutex::new(db)));
+    let addr = env::var("LUPIN_BIND").unwrap_or("127.0.0.1:8080".into());
+    let listener = tokio::net::TcpListener::bind(addr).await.expect("Puerto");
+    println!(
+        "LUPIN · piloto privado en {}",
+        listener.local_addr().unwrap()
+    );
+    axum::serve(listener, app)
+        .with_graceful_shutdown(async {
+            let _ = tokio::signal::ctrl_c().await;
+        })
+        .await
+        .unwrap();
+}

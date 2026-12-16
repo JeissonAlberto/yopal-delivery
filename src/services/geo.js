@@ -56,6 +56,7 @@ function estimateDeliveryTimeMinutes(prepTimeAvg = 20, distanceKm = 2.0) {
  * Detecta la zona de Yopal según la coordenada
  */
 function detectYopalZone(lat, lng) {
+  if (lng > -72.385 && lat < 5.325) return 'Zona Aeropuerto / Vereda El Morro / Sirivana';
   if (lat > 5.345) {
     return 'Zona Norte / La Campiña / Unicentro';
   } else if (lat < 5.325) {

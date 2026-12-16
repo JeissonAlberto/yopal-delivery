@@ -1,48 +1,26 @@
-version: '3.8'
-
+# Piloto accesible por localhost o por un túnel SSH al VPS.
 services:
-  # 1. API Core & Static Frontends
   app:
     build: .
-    container_name: yopal_express_api
-    restart: always
+    restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
-      - PORT=3000
-      - NODE_ENV=production
-      - DATABASE_URL=postgres://yopal_user:yopal_secure_pass_2026@db:5432/yopal_delivery_db
-      - REDIS_URL=redis://redis:6379
-      - JWT_SECRET=yopal_express_production_secret_key_2026
-    depends_on:
-      - db
-      - redis
-
-  # 2. Base de Datos PostgreSQL + PostGIS Geoespacial
-  db:
-    image: postgis/postgis:16-3.4-alpine
-    container_name: yopal_express_postgis
-    restart: always
-    environment:
-      - POSTGRES_USER=yopal_user
-      - POSTGRES_PASSWORD=yopal_secure_pass_2026
-      - POSTGRES_DB=yopal_delivery_db
-    ports:
-      - "5432:5432"
+      NODE_ENV: production
+      PILOT_ONLY: "1"
+      DB_FILE: /data/lupin.sqlite
     volumes:
-      - postgis_data:/var/lib/postgresql/data
-      - ./schema_postgis.sql:/docker-entrypoint-initdb.d/init.sql:ro
-
-  # 3. Redis para WebSockets Pub/Sub y Caché de Telemetría GPS
-  redis:
-    image: redis:7-alpine
-    container_name: yopal_express_redis
-    restart: always
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-
+      - pilot_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/piloto').then(async r=>{if(!r.ok || !(await r.json()).products.length) process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
 volumes:
-  postgis_data:
-  redis_data:
+  pilot_data:
+

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { db } = require('../db/database');
-const { calculateDistanceKm, calculateDeliveryFare, estimateDeliveryTimeMinutes } = require('../services/geo');
+const { calculateDistanceKm, calculateDeliveryFare, estimateDeliveryTimeMinutes, detectYopalZone } = require('../services/geo');
 
 // Listar comercios en Yopal con filtros, búsqueda y cálculo de distancia
 router.get('/', (req, res) => {
@@ -38,7 +38,7 @@ router.get('/', (req, res) => {
       if (userLat != null && userLng != null) {
         distanceKm = calculateDistanceKm(userLat, userLng, m.lat, m.lng);
       }
-      const deliveryFee = calculateDeliveryFare(distanceKm, m.zone_name);
+      const deliveryFee = calculateDeliveryFare(distanceKm, userLat != null && userLng != null ? detectYopalZone(userLat, userLng) : m.zone_name);
       const estimatedTime = estimateDeliveryTimeMinutes(m.prep_time_avg, distanceKm);
 
       return {
@@ -87,7 +87,7 @@ router.get('/:idOrSlug', (req, res) => {
     if (lat && lng) {
       distanceKm = calculateDistanceKm(parseFloat(lat), parseFloat(lng), merchant.lat, merchant.lng);
     }
-    const deliveryFee = calculateDeliveryFare(distanceKm, merchant.zone_name);
+    const deliveryFee = calculateDeliveryFare(distanceKm, lat && lng ? detectYopalZone(Number(lat), Number(lng)) : merchant.zone_name);
     const estimatedTime = estimateDeliveryTimeMinutes(merchant.prep_time_avg, distanceKm);
 
     res.json({

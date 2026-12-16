@@ -40,8 +40,9 @@ async function seedData(force = false) {
     db.prepare('DELETE FROM delivery_zones').run();
   }
 
-  const passwordHash = await bcrypt.hash('yopal2026', 10);
-  const adminPasswordHash = await bcrypt.hash('admin123', 10);
+  const isolated = process.env.NODE_ENV === 'production' || process.env.PILOT_ONLY === '1';
+  const passwordHash = isolated ? 'disabled' : await bcrypt.hash('yopal2026', 10);
+  const adminPasswordHash = isolated ? 'disabled' : await bcrypt.hash('admin123', 10);
 
   // 1. Zonas de Entrega de Yopal con Polígonos de Cobertura
   const zones = [
@@ -693,7 +694,7 @@ async function seedData(force = false) {
   ensureCoupons();
   ensureSubscriptionPlans();
   ensureReviewsAndResponses();
-  console.log('✅ Base de datos sembrada con 6 comercios icónicos, menú auténtico de Yopal, planes de suscripción y reseñas constructivas.');
+  console.log('✅ Base de datos sembrada con comercios de prueba y menú de ejemplo de Yopal, planes de suscripción y reseñas constructivas.');
 }
 
 function ensureSubscriptionPlans() {
