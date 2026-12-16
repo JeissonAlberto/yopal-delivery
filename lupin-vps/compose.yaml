@@ -1,0 +1,48 @@
+name: lupin
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      LUPIN_BIND: "0.0.0.0:8080"
+      LUPIN_DB: /var/lib/lupin/piloto.sqlite
+      LUPIN_ADMIN_KEY: "${LUPIN_ADMIN_KEY:?Falta la clave del administrador}"
+    volumes:
+      - pedidos:/var/lib/lupin
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/salud"]
+      interval: 15s
+      timeout: 5s
+      start_period: 12s
+      retries: 5
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: &log
+      driver: json-file
+      options:
+        max-size: 8m
+        max-file: "3"
+  proxy:
+    image: caddy:2-alpine
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      LUPIN_DOMAIN: "${LUPIN_DOMAIN:?Falta el dominio}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+      - config_proxy:/config
+    logging: *log
+volumes:
+  pedidos:
+  certificados:
+  config_proxy:

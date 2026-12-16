@@ -280,3 +280,6 @@ async fn main() {
         .await
         .unwrap();
 }
+
+#[cfg(test)]
+mod checks;

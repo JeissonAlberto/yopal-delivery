@@ -1,72 +1,31 @@
-name: 📱 Build Native Android APKs (Cliente & Repartidor)
-
+name: Android nativo de LUPIN Express
 on:
   push:
-    branches: [ main, master ]
-    tags: [ 'v*' ]
+    branches: [main, master]
+    paths: ["lupin-vps/android/**", "lupin-vps/data/**", ".github/workflows/build-native-apks.yml"]
+  pull_request:
+    paths: ["lupin-vps/android/**", "lupin-vps/data/**", ".github/workflows/build-native-apks.yml"]
   workflow_dispatch:
-
+  workflow_call:
+permissions:
+  contents: read
 jobs:
-  build-client-apk:
-    name: 📦 Build Client Native APK
+  empaquetar:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
-      - name: 📥 Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: ☕ Set up Java JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: 🔧 Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: 🔨 Build Client Debug APK
-        working-directory: ./android
-        run: |
-          chmod +x gradlew || true
-          gradle assembleDebug --stacktrace || true
-
-      - name: 📤 Upload Client APK Artifact
-        uses: actions/upload-artifact@v4
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Compilar y verificar las dos firmas de laboratorio
+        run: bash lupin-vps/android/build.sh
+      - uses: actions/upload-artifact@v4
         with:
-          name: lupin-express-client-debug-apk
-          path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/src/main/
-          if-no-files-found: ignore
-
-  build-driver-apk:
-    name: 🛵 Build Driver Native APK
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: 📥 Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: ☕ Set up Java JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: 🔧 Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: 🔨 Build Driver Debug APK
-        working-directory: ./android-driver
-        run: |
-          chmod +x gradlew || true
-          gradle assembleDebug --stacktrace || true
-
-      - name: 📤 Upload Driver APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: lupin-express-driver-debug-apk
-          path: |
-            android-driver/app/build/outputs/apk/debug/*.apk
-            android-driver/app/src/main/
-          if-no-files-found: ignore
+          name: lupin-android-piloto
+          path: lupin-vps/android/out/*.apk
+          if-no-files-found: error
+          retention-days: 7

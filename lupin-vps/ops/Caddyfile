@@ -1,0 +1,14 @@
+{$LUPIN_DOMAIN} {
+	encode gzip zstd
+	header {
+		-Server
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+	request_body {
+		max_size 32KB
+	}
+	reverse_proxy app:8080
+}

@@ -1,59 +1,50 @@
-# 🛵 LUPIN Express — Plataforma de Delivery Integral para Yopal, Casanare
+# LUPIN Express
 
-> **Desarrollador & Diseñador de Arquitectura:** Ing. Jeisson Alberto Sarmiento  
-> **Empresa:** LUPIN Express © 2026 • Yopal, Casanare, Colombia.  
-> **Versión:** 2.0 Pro Enterprise (UI/UX Pro Max Edition)  
+Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca capital y Puerto Carreño, Vichada.
 
-Sistema integral de comercio electrónico, logística y entrega a domicilio estilo **Rappi / Uber Eats**, adaptado a las características geográficas, comerciales y de pago del municipio de **Yopal, Casanare, Colombia**.
+## Android y VPS
 
----
+**[Instalación en Hostinger y guía de operación](lupin-vps/README.md)**. El servicio de [Rust](lupin-vps/src/main.rs) sirve la API de pedidos y los paneles de administración y proveedor. Las [dos aplicaciones Android](lupin-vps/android/src/co/lupin/app/MainActivity.java) usan controles nativos y se conectan por HTTPS. El directorio funciona sin iniciar sesión. Cada cuenta operativa se limita a su perfil y ciudad.
 
-## 📚 Índice de Documentación Técnica
+El [directorio](lupin-vps/data/comercios.json) contiene 1.051 fichas públicas en 29 categorías. Se incluye la procedencia de cada ficha. Ninguna se habilita para ventas por aparecer en el listado.
 
-* 🏗️ [**Arquitectura del Sistema & WebSockets (docs/ARCHITECTURE.md)**](docs/ARCHITECTURE.md): Diagrama general, protocolo Socket.io, motor geoespacial Haversine y modelo entidad-relación.
-* 📡 [**Referencia de API REST (docs/API_REFERENCE.md)**](docs/API_REFERENCE.md): Especificación de todos los endpoints, payloads JSON, códigos HTTP y autenticación JWT.
-* 💰 [**Modelo de Negocio & Unit Economics (docs/BUSINESS_MODEL_YOPAL.md)**](docs/BUSINESS_MODEL_YOPAL.md): Comisiones de aliados, tarifas por zonas en Yopal, control de caja de efectivo y liquidaciones Nequi.
-* 🌐 [**Guía de Selección y Despliegue en VPS (docs/VPS_SETUP_GUIDE.md)**](docs/VPS_SETUP_GUIDE.md): Comparativa de los mejores VPS para Colombia (Hetzner, Oracle, DigitalOcean), script de 1 clic y SSL.
-* 🚀 [**Guía de Despliegue en Producción (docs/DEPLOYMENT_GUIDE.md)**](docs/DEPLOYMENT_GUIDE.md): Despliegue con Docker Compose, PostgreSQL 16 + PostGIS, Redis y Nginx SSL con Let's Encrypt.
-* 📖 [**Manual de Operación y Usuario (docs/USER_MANUAL.md)**](docs/USER_MANUAL.md): Guía paso a paso para Clientes, Cocinas, Repartidores y Administradores.
+| Ciudad | Departamento | Fichas |
+|---|---|---:|
+| Yopal | Casanare | 436 |
+| Saravena | Arauca | 201 |
+| Arauca | Arauca | 219 |
+| Puerto Carreño | Vichada | 195 |
 
----
-
-## 🌐 Portales y Aplicaciones en Vivo
-
-Una vez iniciado el servidor (`npm start` o `node src/server.js`), accede a:
-
-| Aplicación / Portal | URL Local | Descripción |
-| :--- | :--- | :--- |
-| 🎛️ **Hub Central de Portales** | [http://localhost:3000](http://localhost:3000) | Portada principal y selector de acceso rápido. |
-| 🔐 **Login & Registro Multirrol** | [http://localhost:3000/auth/](http://localhost:3000/auth/) | Autenticación para Clientes, Repartidores y Admins. |
-| 📱 **App Cliente (PWA Mobile)** | [http://localhost:3000/client/](http://localhost:3000/client/) | Catálogo de carnes llaneras, pin en mapa, checkout y tracking vivo con chat. |
-| 🏬 **Portal Comercio / Cocina (KDS)** | [http://localhost:3000/merchant/](http://localhost:3000/merchant/) | Alerta sonora de comandas, Kanban de cocina y control de menú. |
-| 🛵 **App Repartidor / Domiciliario** | [http://localhost:3000/driver/](http://localhost:3000/driver/) | Radar de ofertas, GPS en vivo, entrega con PIN OTP y control de caja. |
-| 🛡️ **Torre de Control & NOC Super Admin** | [http://localhost:3000/admin/](http://localhost:3000/admin/) | Mapa satelital en vivo de Yopal, despacho manual y unit economics. |
-
----
-
-## 🧪 Pruebas Automatizadas
-
-El proyecto cuenta con 3 suites de pruebas automatizadas:
+Para instalar en un VPS con Docker Compose v2, apunta un subdominio nuevo al servidor. Conserva el dominio de tu hosting si tienes otro sitio web. Sustituye el ejemplo por tu subdominio antes de ejecutar el instalador.
 
 ```bash
-# 1. Probar Autenticación y JWT (13 pruebas)
-node test_auth_full.js
-
-# 2. Probar Ciclo de Vida de Pedidos y OTP (14 pruebas)
-node test_order_lifecycle.js
-
-# 3. Probar Suite Integral E2E con Cupones y Mandados (8 pruebas)
-node test_e2e_flow.js
+git clone https://github.com/JeissonAlberto/yopal-delivery.git lupin
+cd lupin
+bash deploy_vps.sh pedidos.tudominio.co
 ```
 
----
+Las APK se generan con `bash lupin-vps/android/build.sh` y requieren Android 8 o posterior. No hay pasarela de pago ni despacho real. Para una prueba limpia no habilites negocios sin autorización. La suite del servidor usa registros ficticios temporales.
 
-## 🐳 Despliegue Rápido con Docker Compose
+## Laboratorio web independiente
+
+El simulador Node permite recorrer los perfiles con negocios ficticios, probar el presupuesto, cambiar precios y disponibilidad y comparar ofertas. Se ejecuta en el propio equipo y usa su propia base. Las cuentas y pedidos de ese simulador no se sincronizan con el servicio Android. El objetivo es mantener los pedidos simulados fuera de las cuentas de operación.
+
+Instala Node.js 24. En la raíz del repositorio ejecuta lo siguiente.
 
 ```bash
-docker compose up -d --build
+npm ci
+npm test
+npm start
 ```
-Levanta el backend Node.js 22, PostgreSQL 16 con PostGIS y Redis 7 de forma autónoma.
+
+| Perfil | Acceso local | Funciones |
+|---|---|---|
+| Comprador | [Cliente](http://127.0.0.1:3000/client/) | Catálogo, favoritos, bolsa, presupuesto, seguimiento y PIN |
+| Proveedor | [Comercio](http://127.0.0.1:3000/merchant/) | Aceptación, cocina, precios, agotados y horarios de apertura |
+| Repartidor | [Entregas](http://127.0.0.1:3000/driver/) | Disponibilidad, recogida, entrega con PIN y ganancias simuladas |
+| Administrador | [Panel](http://127.0.0.1:3000/admin/) | Indicadores regionales, asignación, cancelaciones, negocios y CSV |
+| Directorio | [Fichas locales](http://127.0.0.1:3000/piloto/directorio.html) | Consulta por municipio, actividad, texto y procedencia |
+
+En el laboratorio local deja `PILOT_ONLY=0`. Las entradas anteriores siguen disponibles como `clasico.html` dentro de cada carpeta de perfil. El entorno Node en modo producción y los archivos Docker Compose de la raíz sirven únicamente el simulador individual aislado. Para el VPS que recibe las APK usa [lupin-vps/compose.yaml](lupin-vps/compose.yaml).
+
+Las guías históricas de la carpeta `docs` y las carpetas Android de Capacitor describen prototipos anteriores basados en Yopal. La compilación nativa actual y su despliegue están en `lupin-vps`.
