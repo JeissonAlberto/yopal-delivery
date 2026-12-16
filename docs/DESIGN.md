@@ -1,6 +1,6 @@
 ---
 version: alpha
-name: LUPIN Express Design System
+name: Lupin Expres Design System
 description: Sistema de diseño estricto de 2 colores, física elástica y tipografía Plus Jakarta Sans de alto contraste WCAG AAA para comercio hiperlocal en Casanare.
 colors:
   primary: "#EA580C"
@@ -83,7 +83,7 @@ components:
 
 ## 1. Overview (Brand & Style)
 
-**LUPIN Express** es la plataforma de comercio hiperlocal, reputación bayesiana y logística de última milla para Yopal, Casanare, Colombia. Diseñada bajo la filosofía **UI/UX Pro Max**: máxima simplicidad para el comensal, velocidad y resistencia para el motorizado, y control contable para el aliado.
+**Lupin Expres** es la plataforma de comercio hiperlocal, reputación bayesiana y logística de última milla para Yopal, Casanare, Colombia. Diseñada bajo la filosofía **UI/UX Pro Max**: máxima simplicidad para el comensal, velocidad y resistencia para el motorizado, y control contable para el aliado.
 
 ---
 

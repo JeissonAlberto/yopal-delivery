@@ -1,4 +1,4 @@
-# 💰 Modelo de Negocio & Unit Economics — LUPIN Express (Yopal, Casanare)
+# 💰 Modelo de Negocio & Unit Economics — Lupin Expres (Yopal, Casanare)
 
 > **Diseñado para la realidad económica de ciudades intermedias en Colombia**  
 > **Autor:** Ing. Jeisson Alberto Sarmiento  
@@ -7,7 +7,7 @@
 
 ## 1. Estructura de Ingresos & Comisiones (Take Rates)
 
-A diferencia de las grandes aplicaciones multinacionales que cobran entre el **25% y 30%** (haciendo inviable el margen para los restaurantes locales de Yopal), **LUPIN Express** opera bajo un modelo competitivo y sostenible:
+Las comisiones y tarifas de este documento son **hipótesis del piloto**, no estadísticas verificadas ni compromisos con comercios:
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -38,14 +38,14 @@ Supongamos un pedido típico en **Mamona & Tradición Llanera** en Yopal:
    * `$60.000 - $7.200 (12%)` = **`$52.800 COP`** *(A liquidar vía transferencia bancaria o Nequi)*.
 2. **Para el Domiciliario en Moto:**
    * `85% del Envío ($3.825) + 100% Propina ($2.000)` = **`$5.825 COP`** netos por un trayecto de 15 minutos en Yopal.
-3. **Para la Plataforma LUPIN Express:**
-   * `Comisión ($7.200) + Tarifa Servicio ($1.000) + Margen Envío ($675)` = **`$8.875 COP`** de ganancia bruta por pedido (~13.1% take rate efectivo).
+3. **Para la Plataforma Lupin Expres:**
+   * `Comisión ($7.200) + Tarifa Servicio ($1.000) + Margen Envío ($675)` = **`$8.875 COP`** de ingreso bruto por pedido (~13,1 % del total pagado). No es utilidad: faltan cobros, devoluciones, descuentos, soporte y pérdidas de caja.
 
 ---
 
 ## 3. Gestión de Caja y Efectivo contra Entrega (Cash Flow)
 
-En Yopal, el **65% - 75%** de las transacciones cotidianas se realizan en **Efectivo (Cash on Delivery)**. El sistema gestiona este flujo de la siguiente manera:
+El pago contra entrega es un escenario por evaluar; no hay una participación de efectivo verificada. El siguiente flujo es una propuesta:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐

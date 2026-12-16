@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>LUPIN Express | Pide Comida, Farmacia y Domicilios en Yopal</title>
+  <title>Lupin Expres | Domicilios</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#ea580c">
   <link rel="icon" type="image/png" href="/assets/logo.png">
@@ -43,7 +43,7 @@
           <i class="fa-solid fa-arrow-left"></i> Portales
         </a>
         <div class="h-4 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
-        <img src="/assets/logo.png" alt="LUPIN Express" class="w-9 h-9 rounded-xl object-cover shadow-sm border border-orange-500/40">
+        <img src="/assets/logo.png" alt="Lupin Expres" class="w-9 h-9 rounded-xl object-cover shadow-sm border border-orange-500/40">
         <button onclick="openLocationModal()" class="flex items-center gap-2 text-left hover:opacity-80 transition-opacity cursor-pointer">
           <div class="w-8 h-8 rounded-full bg-orange-500/10 text-orange-600 flex items-center justify-center font-bold text-sm shadow-sm">
             <i class="fa-solid fa-location-dot"></i>
@@ -478,7 +478,7 @@
             <a id="track-driver-whatsapp" target="_blank" href="https://wa.me/573123456781" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all cursor-pointer">
               <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
             </a>
-            <a id="track-driver-call" href="tel:3123456781" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
+            <a id="track-driver-call" href="#" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
               <i class="fa-solid fa-phone text-xs text-emerald-600"></i> Llamar
             </a>
           </div>
@@ -638,7 +638,7 @@
           <span class="font-bold text-slate-800 dark:text-white">$1.000</span>
         </div>
         <div class="flex justify-between text-sm font-black text-slate-900 dark:text-white pt-2 border-t border-slate-100 dark:border-slate-800">
-          <span>Total a Pagar:</span>
+          <span>Total de prueba:</span>
           <span id="cart-total" class="text-orange-600 text-base font-black">$0</span>
         </div>
 
@@ -661,157 +661,26 @@
       <div class="space-y-2">
         <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Tus Datos de Contacto</label>
         <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="chk-name" value="Ana María Gómez" placeholder="Tu Nombre" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-orange-600">
-          <input type="tel" id="chk-phone" value="3157890123" placeholder="Teléfono Móvil" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-orange-600">
+          <input type="text" id="chk-name" placeholder="Tu Nombre" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-orange-600">
+          <input type="tel" id="chk-phone" placeholder="Teléfono Móvil" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-orange-600">
         </div>
       </div>
 
       <!-- Delivery Reference -->
       <div class="space-y-1">
         <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Referencia de entrega en Yopal (Obligatorio)</label>
-        <input type="text" id="chk-reference" value="Casa esquinera de dos pisos, reja blanca al lado de la panadería" placeholder="Ej: Frente al parque de La Campiña, portón blanco..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-orange-600">
+        <input type="text" id="chk-reference" placeholder="Ej: Frente al parque de La Campiña, portón blanco..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-orange-600">
       </div>
 
-      <!-- Payment Method Selection (Bre-B, Nequi, Cash, PSE) -->
-      <div class="space-y-2">
-        <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
-          <span>Método de Pago:</span>
-          <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">⚡ Bre-B Sin Comisiones</span>
-        </label>
-        
-        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-          <!-- Option 1: Bre-B Llave Interoperable -->
-          <label class="pay-method-pill p-3 border-2 border-orange-600 bg-orange-50 dark:bg-orange-950/40 text-orange-600 rounded-2xl flex items-center gap-2.5 cursor-pointer">
-            <input type="radio" name="pay-method" value="bre_b" checked onchange="handlePaymentMethodChange()" class="hidden">
-            <div class="w-8 h-8 rounded-xl bg-orange-600 text-white flex items-center justify-center text-sm shadow-sm flex-shrink-0">
-              <i class="fa-solid fa-bolt"></i>
-            </div>
-            <div class="text-left">
-              <span class="block font-black leading-tight text-xs">Llave Bre-B</span>
-              <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">$0 Comisión</span>
-            </div>
-          </label>
-
-          <!-- Option 2: Cash -->
-          <label class="pay-method-pill p-3 border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl flex items-center gap-2.5 cursor-pointer">
-            <input type="radio" name="pay-method" value="cash" onchange="handlePaymentMethodChange()" class="hidden">
-            <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm shadow-sm flex-shrink-0">
-              <i class="fa-solid fa-money-bill-wave"></i>
-            </div>
-            <div class="text-left">
-              <span class="block font-black leading-tight text-xs">Efectivo</span>
-              <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Contra Entrega</span>
-            </div>
-          </label>
-
-          <!-- Option 3: Nequi Directo -->
-          <label class="pay-method-pill p-3 border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl flex items-center gap-2.5 cursor-pointer">
-            <input type="radio" name="pay-method" value="nequi" onchange="handlePaymentMethodChange()" class="hidden">
-            <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm shadow-sm flex-shrink-0">
-              <i class="fa-solid fa-qrcode"></i>
-            </div>
-            <div class="text-left">
-              <span class="block font-black leading-tight text-xs">Nequi / QR</span>
-              <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Directo Móvil</span>
-            </div>
-          </label>
-
-          <!-- Option 4: Wompi / PSE -->
-          <label class="pay-method-pill p-3 border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl flex items-center gap-2.5 cursor-pointer">
-            <input type="radio" name="pay-method" value="wompi_pse" onchange="handlePaymentMethodChange()" class="hidden">
-            <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm shadow-sm flex-shrink-0">
-              <i class="fa-regular fa-credit-card"></i>
-            </div>
-            <div class="text-left">
-              <span class="block font-black leading-tight text-xs">PSE / Tarjeta</span>
-              <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Wompi Digital</span>
-            </div>
-          </label>
-        </div>
+      <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs">
+        <span class="font-bold">Pedido de prueba · sin cobro</span>
+        <p>No envíes dinero ni ingreses datos bancarios.</p>
+        <label class="pay-method-pill hidden"><input type="radio" name="pay-method" value="cash" checked></label>
       </div>
+      <div id="bre-b-info-box" class="hidden"></div>
+      <div id="pse-bank-box" class="hidden"></div>
 
-      <!-- Bre-B Instructions Box (When Bre-B is Selected) -->
-      <div id="bre-b-info-box" class="p-3.5 bg-gradient-to-r from-orange-500/10 to-amber-500/10 rounded-2xl border border-orange-500/20 text-xs space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="font-extrabold text-orange-700 dark:text-orange-400 flex items-center gap-1.5">
-            <i class="fa-solid fa-bolt"></i> Llave Bre-B Oficial LUPIN
-          </span>
-          <span class="text-[10px] font-black text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">Interoperable 24/7</span>
-        </div>
-        
-        <div class="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1">
-          <div class="flex justify-between items-center text-slate-700 dark:text-slate-300">
-            <span>📱 Llave Celular:</span>
-            <strong class="text-orange-600 font-black tracking-wider select-all cursor-pointer" onclick="navigator.clipboard.writeText('3123456781'); alert('¡Llave copiada al portapapeles!');">312 345 6781 📋</strong>
-          </div>
-          <div class="flex justify-between items-center text-slate-700 dark:text-slate-300">
-            <span>🏢 Llave Comercio:</span>
-            <strong class="text-slate-900 dark:text-white font-black select-all">LUPIN-YOPAL-01</strong>
-          </div>
-        </div>
-        <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-          Envía desde <strong>Nequi, Daviplata, Bancolombia, Nu, Davivienda</strong> o cualquier banco sin costo de transferencia.
-        </p>
-      </div>
-
-      <!-- PSE Bank Selection Box (When PSE is Selected) -->
-      <div id="pse-bank-box" class="hidden p-3.5 bg-blue-50 dark:bg-blue-950/40 rounded-2xl border border-blue-200 dark:border-blue-800 text-xs space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="font-extrabold text-blue-800 dark:text-blue-300 flex items-center gap-1.5">
-            <i class="fa-solid fa-building-columns"></i> Pagos Seguros en Línea (PSE)
-          </span>
-          <span class="text-[10px] font-black text-blue-600 bg-blue-100 dark:bg-blue-900/60 px-2 py-0.5 rounded-full">ACH Colombia</span>
-        </div>
-
-        <div class="space-y-2">
-          <div>
-            <label class="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Selecciona tu Banco:</label>
-            <select id="pse-bank-select" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="bancolombia">🟡 Bancolombia / A la mano</option>
-              <option value="nequi">🟣 Nequi</option>
-              <option value="davivienda">🔴 Davivienda</option>
-              <option value="daviplata">🔴 Daviplata</option>
-              <option value="banco_bogota">🔵 Banco de Bogotá</option>
-              <option value="bbva">🔵 BBVA Colombia</option>
-              <option value="nu">💜 Nu Colombia</option>
-              <option value="lulo">🟢 Lulo Bank</option>
-              <option value="occidente">🔵 Banco de Occidente</option>
-              <option value="scotiabank">🔴 Scotiabank Colpatria</option>
-              <option value="popular">🟢 Banco Popular</option>
-              <option value="av_villas">🔵 Banco AV Villas</option>
-              <option value="dale">🟠 Dale!</option>
-              <option value="caja_social">🔵 Banco Caja Social</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] font-bold text-slate-600 dark:text-slate-400 block mb-0.5">Tipo Persona:</label>
-              <select id="pse-person-type" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white">
-                <option value="natural">Natural</option>
-                <option value="juridica">Jurídica</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[10px] font-bold text-slate-600 dark:text-slate-400 block mb-0.5">Documento (CC/NIT):</label>
-              <input type="text" id="pse-doc-number" placeholder="Ej: 1057590000" value="1057590000" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white">
-            </div>
-          </div>
-        </div>
-        <p class="text-[10px] text-blue-700 dark:text-blue-300 leading-tight">
-          🔒 Serás redirigido a la pasarela segura de tu banco con débito automático inmediato.
-        </p>
-      </div>
-
-      <!-- Cash Change Input if Cash -->
-      <div id="cash-change-box" class="hidden p-3 bg-orange-500/10 rounded-2xl border border-orange-500/20 space-y-1">
-        <label class="text-xs font-bold text-orange-900 dark:text-orange-200">¿Con cuánto vas a pagar en efectivo?</label>
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-slate-400">$</span>
-          <input type="number" id="chk-cash-amount" value="50000" step="5000" class="flex-1 px-3 py-1.5 bg-white dark:bg-slate-800 border border-orange-500/30 rounded-xl text-xs font-black text-slate-900 dark:text-white">
-        </div>
-        <p class="text-[11px] text-orange-700 dark:text-orange-300">El domiciliario llevará las vueltas exactas preparadas.</p>
-      </div>
+      <div id="cash-change-box" class="hidden"><input type="hidden" id="chk-cash-amount" value=""></div>
 
       <button onclick="submitOrder()" id="btn-submit-order" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-2xl shadow-xl shadow-emerald-600/25 transition-all cursor-pointer">
         ¡Confirmar y Enviar Pedido!
@@ -931,11 +800,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">📍 Punto de Recogida en Yopal</label>
-            <input type="text" id="erd-pickup" value="Centro Comercial Unicentro Yopal" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-900 dark:text-white">
+            <input type="text" id="erd-pickup" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-900 dark:text-white">
           </div>
           <div>
             <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">🏁 Punto de Entrega en Yopal</label>
-            <input type="text" id="erd-dropoff" value="Calle 30 # 21-50, Llano Lindo" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-900 dark:text-white">
+            <input type="text" id="erd-dropoff" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-900 dark:text-white">
           </div>
         </div>
 
@@ -965,7 +834,7 @@
       </div>
     </div>
     <span class="text-xs font-black flex items-center gap-1.5 bg-white/20 hover:bg-white/30 px-3.5 py-2 rounded-xl transition-all">
-      Ver y Pagar <i class="fa-solid fa-arrow-right text-[10px]"></i>
+      Ver pedido <i class="fa-solid fa-arrow-right text-[10px]"></i>
     </span>
   </div>
 
@@ -1021,7 +890,7 @@
 
   <!-- Footer -->
   <footer class="text-center py-6 text-xs text-slate-500 dark:text-slate-500 border-t border-slate-200 dark:border-slate-800 mt-12 bg-white dark:bg-slate-950">
-    <p>LUPIN Express © 2026 • Desarrollado por <strong>Ing. Jeisson Alberto Sarmiento</strong> • Yopal, Casanare, Colombia.</p>
+    <p>Lupin Expres © 2026 • Desarrollado por <strong>Ing. Jeisson Alberto Sarmiento</strong>.</p>
   </footer>
 
   <script src="/client/app.js"></script>

@@ -1,7 +1,7 @@
 {
-  "name": "LUPIN Express - Yopal",
-  "short_name": "LUPIN Express",
-  "description": "Plataforma de Delivery y Mandados para Yopal, Casanare",
+  "name": "Lupin Expres",
+  "short_name": "Lupin Expres",
+  "description": "Domicilios y mandados de proximidad",
   "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#0f172a",

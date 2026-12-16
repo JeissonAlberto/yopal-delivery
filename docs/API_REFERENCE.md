@@ -1,4 +1,4 @@
-# 📡 Referencia de API REST — LUPIN Express
+# 📡 Referencia de API REST — Lupin Expres
 
 > **Host Local:** `http://localhost:3000`  
 > **Headers Globales:** `Content-Type: application/json`  

@@ -1,6 +1,6 @@
 {
   "appId": "com.lupinexpress.driver",
-  "appName": "LUPIN Repartidor",
+  "appName": "Lupin Expres Repartidor",
   "webDir": "public",
   "bundledWebRuntime": false,
   "server": {

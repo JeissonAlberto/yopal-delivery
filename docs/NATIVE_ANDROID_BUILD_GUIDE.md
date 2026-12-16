@@ -1,17 +1,17 @@
 # 📱 GUÍA DE COMPILACIÓN NATIVA DE APKS ANDROID (STUDIO & CLI)
-## LUPIN Express & LUPIN Repartidor • Yopal, Casanare, Colombia
+## Lupin Expres & Lupin Expres Repartidor • Yopal, Casanare, Colombia
 
 El repositorio cuenta con **2 proyectos nativos completos de Android Studio**:
 
-1. 🍔 **`android/`** -> **LUPIN Express (App del Cliente)** — `com.lupinexpress.client`
-2. 🛵 **`android-driver/`** -> **LUPIN Repartidor (App del Motorizado)** — `com.lupinexpress.driver`
+1. 🍔 **`android/`** -> **Lupin Expres (App del Cliente)** — `com.lupinexpress.client`
+2. 🛵 **`android-driver/`** -> **Lupin Expres Repartidor (App del Motorizado)** — `com.lupinexpress.driver`
 
 ---
 
 ### 🛠️ Estructura de Proyectos Nativos
 
 ```
-yopal-delivery/
+lupin-expres/
 ├── android/                   <--- Proyecto Android Nativo App Cliente
 │   ├── build.gradle
 │   ├── settings.gradle
@@ -50,7 +50,7 @@ yopal-delivery/
 El repositorio compila los binarios automáticamente con cada cambio:
 
 1. Entra a tu repositorio:  
-   👉 **[https://github.com/JeissonAlberto/yopal-delivery/actions](https://github.com/JeissonAlberto/yopal-delivery/actions)**
+   En GitHub, abre la pestaña **Actions** del repositorio.
 2. Selecciona **"Build Native Android APKs (Cliente & Repartidor)"**.
 3. Haz clic en **"Run workflow"**.
 4. Descarga los paquetes generados en la sección **Artifacts**.

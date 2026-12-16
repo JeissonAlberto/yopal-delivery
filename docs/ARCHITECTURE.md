@@ -1,4 +1,6 @@
-# 🏗️ Arquitectura Técnica del Sistema — LUPIN Express
+# 🏗️ Arquitectura Técnica del Sistema — Lupin Expres
+
+> Documento de diseño. PostgreSQL/PostGIS, Redis e infraestructura distribuida son propuestas, no pruebas de que este piloto las use. El backend actual persiste en SQLite.
 
 > **Plataforma de Logística, Comercio Electrónico y Domicilios en Tiempo Real**  
 > **Ubicación:** Yopal, Casanare, Colombia  

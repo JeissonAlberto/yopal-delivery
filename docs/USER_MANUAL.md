@@ -1,4 +1,4 @@
-# 📖 Manual de Operación y Usuario — LUPIN Express
+# 📖 Manual de Operación y Usuario — Lupin Expres
 
 > **Guía práctica para Clientes, Restaurantes, Domiciliarios y Administradores**  
 > **Ciudad:** Yopal, Casanare, Colombia  
