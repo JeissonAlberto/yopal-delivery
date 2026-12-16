@@ -1,4 +1,4 @@
-# LUPIN Express · VPS y Android
+# Lupin Expres · VPS y Android
 
 Este paquete prepara el piloto privado para un VPS Linux con Docker Engine y el complemento Compose v2. Incluye un servidor Rust, SQLite, dos APK compilables con Android SDK y el panel web de administración y proveedores. El servicio no procesa dinero, no contacta a comercios y no publica aplicaciones en Google Play.
 
@@ -59,9 +59,11 @@ Conserva el puerto de la aplicación privado. Compose habilita `LUPIN_CADDY=1` p
 
 ## 3. Origen y mantenimiento de los datos
 
-El archivo `data/comercios.json` reúne 1.051 fichas de 29 categorías. Yopal aporta 436, Saravena 201, Arauca 219 y Puerto Carreño 195. Hay 698 referencias a fichas locales de Google Maps consultadas el 15 de diciembre de 2026 y 353 referencias al [Registro Nacional de Turismo](https://www.datos.gov.co/d/thwd-ivmp) con corte de octubre de 2026. Las fichas no constituyen un censo, una lista de aliados ni una certificación de actividad actual. Pueden existir sucursales, nombres alternativos, ubicaciones parciales y establecimientos que hayan cerrado. Faltan puestos informales sin presencia pública. No se importaron teléfonos particulares, documentos ni correos.
+El servidor arranca con catálogo vacío. El proyecto, las APK y la imagen Docker no incluyen catálogos importados. Las apps consultan el servicio por HTTPS al iniciar sesión.
 
-Cada registro tiene identificador estable, ciudad, nombre, categoría, dirección pública de referencia, enlace de procedencia, origen y periodo. Para corregirlo verifica primero la fuente, conserva el identificador y actualiza los campos. Al reiniciar, el servidor actualiza el directorio y mantiene autorizaciones y precios de identificadores existentes. Retirar una ficha del archivo la excluye del catálogo activo sin borrar pedidos históricos. No reutilices identificadores para otros negocios. Vuelve a compilar las APK para actualizar la copia sin conexión. La versión conectada consulta la base del VPS.
+Para incorporar un único comercio que confirme su participación, prepara un JSON privado con los campos `id`, `city`, `name`, `category`, `address`, `source` (HTTPS del comercio o fuente autorizada) y `merchant_authorized: true`. No subas el archivo a Git ni incluyas información personal. Guarda evidencia de autorización fuera de la aplicación. Usa el ID estable y el código de ciudad que corresponda. La ficha inicia cerrada y sin aprobar. Actívala con la cuenta de administración solo después de verificar datos, horario, catálogo y tarifas. No hay cobros.
+
+En ejecución directa, pasa la ruta privada con `LUPIN_CATALOG`. En Docker, usa una sobreescritura local de Compose (fuera de Git) que monte solo ese archivo de lectura y configure `LUPIN_CATALOG` con la ruta interna. Autoriza al UID 10001 del servicio a leerlo. Sin archivo, las fichas previas dejan de aparecer, pero no se borran pedidos ni registros históricos. No elimines datos ni restaures copias antiguas para limpiar un catálogo sin validar primero tus respaldos y sus permisos.
 
 ## 4. Operación, respaldo y recuperación
 

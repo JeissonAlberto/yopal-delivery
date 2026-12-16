@@ -95,6 +95,8 @@ struct Shop {
     category: String,
     address: String,
     source: String,
+    #[serde(default)]
+    merchant_authorized: bool,
 }
 #[derive(Serialize)]
 struct User {
@@ -250,16 +252,15 @@ fn initialize(db: &mut Connection, key: &str, source: &str) -> Result<()> {
     )?;
     let list: Vec<Shop> =
         serde_json::from_str(source).map_err(|_| Issue(400, "Directorio inválido."))?;
-    check(!list.is_empty(), "Directorio vacío.")?;
     db.execute_batch(include_str!("schema.sql"))?;
     let tx = db.transaction()?;
     tx.execute("UPDATE shops SET listed=0", [])?;
     for a in list {
         check(
-            city_ok(&a.city) && a.source.starts_with("https://") && !a.id.is_empty(),
+            a.merchant_authorized && city_ok(&a.city) && a.source.starts_with("https://") && !a.id.is_empty(),
             "Ficha incompleta.",
         )?;
-        tx.execute("INSERT INTO shops(id,city,name,category,address,source,listed) VALUES(?,?,?,?,?,?,1) ON CONFLICT(id) DO UPDATE SET listed=1,name=excluded.name,address=excluded.address,category=excluded.category,source=excluded.source",params![a.id,a.city,a.name,a.category,a.address,a.source])?;
+        tx.execute("INSERT INTO shops(id,city,name,category,address,source,listed) VALUES(?,?,?,?,?,?,1) ON CONFLICT(id) DO UPDATE SET listed=1,name=excluded.name,address=excluded.address,category=excluded.category,source=excluded.source WHERE shops.city=excluded.city",params![a.id,a.city,a.name,a.category,a.address,a.source])?;
     }
     tx.execute("DELETE FROM sessions WHERE expires<=unixepoch() OR (uid='root' AND NOT EXISTS(SELECT 1 FROM accounts WHERE id='root' AND keyhash=?))",[hash(key)])?;
     tx.execute("INSERT INTO accounts(id,role,name,city,shop,keyhash) VALUES('root','admin','Administración','','',?) ON CONFLICT(id) DO UPDATE SET keyhash=excluded.keyhash",[hash(key)])?;
@@ -282,9 +283,10 @@ async fn main() {
     let mut db = Connection::open(env::var("LUPIN_DB").unwrap_or("lupin.sqlite".into()))
         .expect("Base SQLite");
     let key = env::var("LUPIN_ADMIN_KEY").expect("Falta LUPIN_ADMIN_KEY");
-    let catalog =
-        std::fs::read_to_string(env::var("LUPIN_CATALOG").unwrap_or("data/comercios.json".into()))
-            .expect("Falta el directorio");
+    let catalog = match env::var_os("LUPIN_CATALOG") {
+        None => "[]".to_owned(),
+        Some(path) => std::fs::read_to_string(path).expect("No se pudo leer el catálogo privado"),
+    };
     initialize(&mut db, &key, &catalog).expect("Inicio del directorio");
     let app=Router::new().route("/",get(panel::home)).route("/entrada",post(panel::enter)).route("/panel",post(panel::post_form))
  .route("/salud",get(health)).route("/api/state",get(state_api)).route("/api/action",post(change_api))

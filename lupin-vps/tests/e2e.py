@@ -6,13 +6,8 @@ from pathlib import Path
 def test(path):
  with tempfile.TemporaryDirectory() as tmp:
   key=secrets.token_hex(32)
-  dataset=json.loads(Path('data/comercios.json').read_text())
-  assert len({s['id'] for s in dataset})==len(dataset) and len(dataset)>1000
-  assert all(s['source'].startswith('https://') for s in dataset)
-  cities=sorted(set(x['city'] for x in dataset))
-  assert len(cities)==4
-  # Keep the published listings inactive.
-  dataset.extend(dict(id='f0'+str(i),city=c,name='Ejemplo de prueba',category='Control',address='Lugar ficticio',source='https://example.org') for i,c in enumerate(cities))
+  cities=['arauca','puerto-carreno','saravena','yopal']
+  dataset=[dict(id='f0'+str(i),city=c,name='Ejemplo de prueba',category='Control',address='Lugar ficticio',source='https://example.org',merchant_authorized=True) for i,c in enumerate(cities)]
   f=Path(tmp,'test.json');f.write_text(json.dumps(dataset))
   db=Path(tmp,'lab.sqlite')
   env=dict(os.environ,LUPIN_ADMIN_KEY=key,LUPIN_DB=str(db),LUPIN_LOCAL_HTTP='1',LUPIN_BIND='127.0.0.1:0',LUPIN_CATALOG=str(f))

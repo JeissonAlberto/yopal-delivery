@@ -1,23 +1,19 @@
 use super::*;
 #[test]
-fn imported_catalog_is_consistent_and_not_enabled() {
+fn clean_start_and_explicit_merchant_consent() {
     let mut db = Connection::open_in_memory().unwrap();
-    let list = include_str!("../data/comercios.json");
-    let items: Vec<Shop> = serde_json::from_str(list).unwrap();
     let key = random(32);
-    initialize(&mut db, &key, list).unwrap();
-    initialize(&mut db, &key, list).unwrap();
-    let u = login(&db, &key).unwrap();
-    assert!(u.admin());
-    let mut count = 0;
-    for (city, _) in CITIES {
-        let view = board(&db, &u, city).unwrap();
-        let arr = view["shops"].as_array().unwrap();
-        assert!(!arr.is_empty());
-        count += arr.len();
-        assert!(arr.iter().all(|s| s["approved"] == 0 && s["open"] == 0));
-    }
-    assert_eq!(items.len(), count);
+    initialize(&mut db, &key, "[]").unwrap();
+    let user = login(&db, &key).unwrap();
+    assert_eq!(board(&db, &user, "arauca").unwrap()["shops"], json!([]));
+    let fixture = r#"[{"id":"test","name":"Comercio ficticio","city":"arauca","category":"Prueba","address":"Sitio ficticio","source":"https://example.org","merchant_authorized":true}]"#;
+    initialize(&mut db, &key, fixture).unwrap();
+    let view = board(&db, &user, "arauca").unwrap();
+    assert_eq!(view["shops"][0]["approved"], 0);
+    assert_eq!(view["shops"][0]["open"], 0);
+    assert!(initialize(&mut db, &key, &fixture.replace("true", "false")).is_err());
+    initialize(&mut db, &key, "[]").unwrap();
+    assert_eq!(board(&db, &user, "arauca").unwrap()["shops"], json!([]));
 }
 #[test]
 fn city_and_role_isolation() {

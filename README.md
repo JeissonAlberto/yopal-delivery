@@ -1,4 +1,4 @@
-# LUPIN Express
+# Lupin Expres
 
 Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca capital y Puerto Carreño, Vichada.
 
@@ -12,16 +12,9 @@ En el laboratorio web, completa una entrega de prueba y abre **Mis pedidos**. Ca
 
 [Instalación en Oracle Cloud Always Free](lupin-vps/ORACLE.md) · [Pruebas del VPS para x86 y ARM](.github/workflows/vps.yml)
 
-**[Instalación en Hostinger y guía de operación](lupin-vps/README.md)**. El servicio de [Rust](lupin-vps/src/main.rs) sirve la API de pedidos y los paneles de administración y proveedor. Las [dos aplicaciones Android](lupin-vps/android/src/co/lupin/app/MainActivity.java) usan controles nativos y se conectan por HTTPS. El directorio funciona sin iniciar sesión. Cada cuenta operativa se limita a su perfil y ciudad.
+**[Instalación en Hostinger y guía de operación](lupin-vps/README.md)**. El servicio de [Rust](lupin-vps/src/main.rs) sirve la API de pedidos y los paneles de administración y proveedor. Las [dos aplicaciones Android](lupin-vps/android/src/co/lupin/app/MainActivity.java) usan controles nativos y se conectan por HTTPS. El catálogo requiere acceso al servicio. Las APK no traen fichas preinstaladas. Cada cuenta operativa se limita a su perfil y ciudad.
 
-El [directorio](lupin-vps/data/comercios.json) contiene 1.051 fichas públicas en 29 categorías. Se incluye la procedencia de cada ficha. Ninguna se habilita para ventas por aparecer en el listado.
-
-| Ciudad | Departamento | Fichas |
-|---|---|---:|
-| Yopal | Casanare | 436 |
-| Saravena | Arauca | 201 |
-| Arauca | Arauca | 219 |
-| Puerto Carreño | Vichada | 195 |
+El piloto arranca con catálogo vacío. Solo carga comercios que hayan autorizado participar. El simulador Node es independiente y no sirve el directorio importado.
 
 Para instalar en un VPS con Docker Compose v2, apunta un subdominio nuevo al servidor. Conserva el dominio de tu hosting si tienes otro sitio web. Sustituye el ejemplo por tu subdominio antes de ejecutar el instalador.
 
@@ -51,7 +44,6 @@ npm start
 | Proveedor | [Comercio](http://127.0.0.1:3000/merchant/) | Aceptación, cocina, precios, agotados y horarios de apertura |
 | Repartidor | [Entregas](http://127.0.0.1:3000/driver/) | Disponibilidad, recogida, entrega con PIN y ganancias simuladas |
 | Administrador | [Panel](http://127.0.0.1:3000/admin/) | Indicadores regionales, asignación, cancelaciones, negocios y CSV |
-| Directorio | [Fichas locales](http://127.0.0.1:3000/piloto/directorio.html) | Consulta por municipio, actividad, texto y procedencia |
 
 En el laboratorio local deja `PILOT_ONLY=0`. Las entradas anteriores siguen disponibles como `clasico.html` dentro de cada carpeta de perfil. El entorno Node en modo producción y los archivos Docker Compose de la raíz sirven únicamente el simulador individual aislado. Para el VPS que recibe las APK usa [lupin-vps/compose.yaml](lupin-vps/compose.yaml).
 

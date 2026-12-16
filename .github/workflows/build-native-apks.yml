@@ -1,7 +1,7 @@
-name: Android nativo de LUPIN Express
+name: Android nativo de Lupin Expres
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'fix/lupin-expres-rust-pilot']
     paths: ["lupin-vps/android/**", "lupin-vps/data/**", ".github/workflows/build-native-apks.yml"]
   pull_request:
     paths: ["lupin-vps/android/**", "lupin-vps/data/**", ".github/workflows/build-native-apks.yml"]
@@ -27,9 +27,3 @@ jobs:
           fi
       - name: Compilar y verificar las dos firmas de laboratorio
         run: bash lupin-vps/android/build.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lupin-android-piloto
-          path: lupin-vps/android/out/*.apk
-          if-no-files-found: error
-          retention-days: 7

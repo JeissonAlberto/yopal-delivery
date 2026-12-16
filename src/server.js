@@ -78,7 +78,7 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Piloto sin pagos, registros ni acceso a las API internas.
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, '../public/piloto/index.html')));
-app.get('/piloto/comercios.json', (req,res) => res.sendFile(path.join(__dirname,'../lupin-vps/data/comercios.json')));
+app.get('/piloto/comercios.json', (req,res) => res.set('Cache-Control','no-store').json([]));
 app.use('/piloto', express.static(path.join(__dirname, '../public/piloto'), {maxAge: 0}));
 app.use('/api/piloto', require('./routes/pilot'));
 if (!pilotOnly) {
@@ -129,7 +129,7 @@ const ready = seedData().then(() => new Promise((resolve, reject) => {
   if (!pilotOnly && process.env.NODE_ENV!=='test') startAutomationScheduler();
   server.once('error', reject);
   server.listen(config.PORT, pilotOnly && process.env.BIND_HOST || '127.0.0.1', () => {
-    console.log('LUPIN Express en el puerto', server.address().port, pilotOnly ? '· Piloto aislado' : '· Laboratorio local');
+    console.log('Lupin Expres en el puerto', server.address().port, pilotOnly ? '· Piloto aislado' : '· Laboratorio local');
     resolve(server);
   });
 }));

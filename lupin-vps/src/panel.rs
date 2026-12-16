@@ -14,7 +14,7 @@ fn arr<'a>(a: &'a Value, k: &str) -> &'a [Value] {
     a[k].as_array().map(Vec::as_slice).unwrap_or(&[])
 }
 fn page(title: &str, body: &str) -> Response {
-    Html(format!(r#"<!doctype html><html lang="es-CO"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LUPIN Express · {title}</title><style>{}</style><main><header><b>LUPIN <i>express</i></b><small>Operación privada · COP</small></header>{body}<footer>Piloto privado · Pedidos sin cobros. La presencia en el directorio no acredita un convenio.</footer></main></html>"#,include_str!("panel.css"))).into_response()
+    Html(format!(r#"<!doctype html><html lang="es-CO"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lupin Expres · {title}</title><style>{}</style><main><header><b>Lupin <i>Expres</i></b><small>Operación privada · COP</small></header>{body}<footer>Piloto privado · Pedidos sin cobros. La presencia en el directorio no acredita un convenio.</footer></main></html>"#,include_str!("panel.css"))).into_response()
 }
 fn login_page(msg: &str) -> Response {
     page(

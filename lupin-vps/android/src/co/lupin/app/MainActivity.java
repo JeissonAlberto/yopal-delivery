@@ -30,7 +30,7 @@ public final class MainActivity extends Activity {
  boolean rider,busy=false,resumed=false;
  String role,base="",token="",city="yopal",term="",category="",tab="home",bagShop="",bagTitle="",draft="",point="",notice="";
  int fee,limit=24,version=0;
- JSONArray offline=new JSONArray(),shops=new JSONArray(),products=new JSONArray(),orders=new JSONArray();
+ JSONArray shops=new JSONArray(),products=new JSONArray(),orders=new JSONArray();
  SharedPreferences prefs;
  LinearLayout page,content,results;
  ScrollView scrolling;
@@ -55,10 +55,6 @@ public final class MainActivity extends Activity {
   page.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets.consumeSystemWindowInsets();});
   setContentView(page);
   draw();
-  executor.execute(()->{try(InputStream s=getAssets().open("comercios.json")){
-   final JSONArray data=new JSONArray(read(s));
-   runOnUiThread(()->{offline=data;if(account==null){local();if(tab.equals("home"))draw();}});
-  }catch(Exception e){runOnUiThread(()->message("El directorio no está disponible."));}});
  }
  @Override protected void onResume(){super.onResume();resumed=true;handler.postDelayed(tick,15000);}
  @Override protected void onPause(){resumed=false;handler.removeCallbacks(tick);super.onPause();}
@@ -104,14 +100,14 @@ public final class MainActivity extends Activity {
    public void onNothingSelected(AdapterView<?> x){}
   });put(p,v,3);
  }
- void local(){index.clear();shops=new JSONArray();for(int i=0;i<offline.length();i++){JSONObject a=offline.optJSONObject(i);if(a.optString("city").equals(city))shops.put(a);}}
+ void local(){index.clear();shops=new JSONArray();}
  void go(String dest){handler.removeCallbacks(searchLater);tab=dest;notice="";draw();if(account!=null&&dest.equals("orders"))refresh(false);}
  void message(String s){notice=s;if(alert!=null){alert.setText(s);alert.setVisibility(s.isEmpty()?View.GONE:View.VISIBLE);alert.announceForAccessibility(s);}}
  void draw(){
   if(isDestroyed())return;page.removeAllViews();
   LinearLayout head=group(page,false,0);head.setBackgroundColor(INK);space(head,18,12);
-  text(head,"LUPIN express   /   "+(rider?"Repartidor":"Comprador"),20,WHITE,true);
-  text(head,(account==null?"Directorio local":account.optString("name"))+"   ·   "+title(),13,0xffffac7f,true);
+  text(head,"Lupin Expres   /   "+(rider?"Repartidor":"Comprador"),20,WHITE,true);
+  text(head,(account==null?"Piloto privado":account.optString("name"))+"   ·   "+title(),13,0xffffac7f,true);
   LinearLayout tabs=group(page,true,0);space(tabs,8,3);
   btn(tabs,"Locales",tab.equals("home"),()->go("home"));
   if(!rider)btn(tabs,"Bolsa"+(quantities.isEmpty()?"":" ("+count()+")"),tab.equals("bag"),()->go("bag"));
@@ -161,13 +157,11 @@ public final class MainActivity extends Activity {
     if(rating==null)note(c,"Sin calificaciones aún");
     else btn(c,score(rating)+"  ·  Ver reseñas",false,()->opinions(o));
    }
-   String link=o.optString("source");String source=link.contains("datos.gov.co")?"Registro de Turismo":"Google Maps";
-   btn(c,"Fuente · "+source,false,()->external(link));
    if(!rider&&opened)btn(c,"Ver productos · Envío "+pesos(o.optInt("fee")),true,()->products(o));
   }
   amount.setText(n+" resultados en "+title().split(" · ")[0]);
   if(n>limit)btn(results,"Mostrar más",false,()->{limit+=24;list();});
-  if(n==0)note(results,"Cambia el filtro o revisa otra ciudad.");
+  if(n==0)note(results,account==null?"Conéctate a tu servidor e inicia sesión para consultar comercios.":"No hay comercios o coincidencias disponibles en esta ciudad.");
  }
  void external(String link){
   if(!link.startsWith("https://"))return;
