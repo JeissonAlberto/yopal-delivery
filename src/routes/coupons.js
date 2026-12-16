@@ -1,11 +1,13 @@
 const express = require('express');
 const router = express.Router();
+const { authenticated, roles } = require('../middleware/access');
 const { db } = require('../db/database');
 
 // Validar cupón de descuento
 router.post('/validate', (req, res) => {
   try {
-    const { code, subtotal } = req.body;
+    const { code, subtotal } = req.body || {};
+    if (typeof code !== 'string' || code.length > 40 || !Number.isFinite(subtotal)) return res.status(400).json({ error: 'Cupón o subtotal inválido.' });
     if (!code) {
       return res.status(400).json({ error: 'Ingresa un código de cupón' });
     }
@@ -38,7 +40,7 @@ router.post('/validate', (req, res) => {
 });
 
 // Listar cupones disponibles
-router.get('/', (req, res) => {
+router.get('/', authenticated, roles('superadmin'), (req, res) => {
   try {
     const coupons = db.prepare('SELECT * FROM coupons WHERE is_active = 1 ORDER BY created_at DESC').all();
     res.json({ coupons });
@@ -48,7 +50,7 @@ router.get('/', (req, res) => {
 });
 
 // Crear nuevo cupón (Comercio / Admin)
-router.post('/create', (req, res) => {
+router.post('/create', authenticated, roles('superadmin'), (req, res) => {
   try {
     const { code, discount_percent, max_discount, min_order_amount, description } = req.body;
     if (!code || !discount_percent) {

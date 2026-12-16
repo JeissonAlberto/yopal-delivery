@@ -1,112 +1,77 @@
+const { randomUUID } = require('node:crypto');
 const { db } = require('../db/database');
-
-// Throttle map para evitar saturación de I/O en ráfagas de GPS
-const lastDriverDbUpdate = new Map();
+const { actorForToken, orderFor, merchantFor, driverFor } = require('../middleware/access');
+const { coordinates } = require('./coverage');
 
 function setupSocketIO(io) {
-  io.on('connection', (socket) => {
-    // Unirse a salas de seguimiento
-    socket.on('join:order', (orderId) => {
-      socket.join(`order:${orderId}`);
+  io.use((socket, next) => {
+    const actor = actorForToken(socket.handshake.auth?.token);
+    if (!actor) return next(new Error('Inicia sesión para acceder al seguimiento.'));
+    socket.data.token = socket.handshake.auth.token;
+    next();
+  });
+  io.on('connection', socket => {
+    let lastLocationAt = 0;
+    let lastChatAt = 0;
+    let adminJoined = false;
+    let orderRoom = null;
+    socket.use((packet, next) => {
+      const actor = actorForToken(socket.data.token);
+      if (!actor) { socket.disconnect(true); return; }
+      socket.data.actor = actor;
+      next();
     });
-
-    socket.on('join:merchant', (merchantId) => {
-      socket.join(`merchant:${merchantId}`);
+    socket.on('join:order', id => {
+      if (typeof id !== 'string') return;
+      const order = orderFor(socket.data.actor, id);
+      if (!order || ['delivered', 'cancelled'].includes(order.status)) return;
+      if (orderRoom) socket.leave(orderRoom);
+      orderRoom = `order:${order.id}`;
+      socket.join(orderRoom);
     });
-
-    socket.on('join:driver', (driverId) => {
-      socket.join(`driver:${driverId}`);
+    socket.on('join:merchant', id => {
+      if (typeof id === 'string' && merchantFor(socket.data.actor, id)) socket.join(`merchant:${id}`);
     });
-
+    socket.on('join:driver', id => {
+      if (typeof id !== 'string') return;
+      const driver = driverFor(socket.data.actor, id);
+      if (driver) socket.join(`driver:${driver.id}`);
+    });
     socket.on('join:admin', () => {
-      socket.join('admin_channel');
-    });
-
-    // Actualización de ubicación GPS del Repartidor en tiempo real (Throttled DB write)
-    socket.on('driver:update_location', (data) => {
-      const { driverId, orderId, lat, lng, heading, speed } = data;
-      if (!driverId || lat == null || lng == null) return;
-
-      const pLat = parseFloat(lat);
-      const pLng = parseFloat(lng);
-      if (isNaN(pLat) || isNaN(pLng)) return;
-
-      try {
-        const now = Date.now();
-        const lastUpdate = lastDriverDbUpdate.get(driverId) || 0;
-
-        // Persistir en DB cada 1.5 segundos por repartidor para alto rendimiento
-        if (now - lastUpdate > 1500) {
-          lastDriverDbUpdate.set(driverId, now);
-          db.prepare(`
-            UPDATE drivers
-            SET lat = ?, lng = ?, heading = ?, speed = ?, last_ping_at = datetime('now')
-            WHERE id = ?
-          `).run(pLat, pLng, heading || 0, speed || 0, driverId);
-
-          db.prepare(`
-            INSERT INTO driver_telemetry_history (driver_id, order_id, lat, lng, heading, speed_kmh)
-            VALUES (?, ?, ?, ?, ?, ?)
-          `).run(driverId, orderId || null, pLat, pLng, heading || 0, speed || 0);
-        }
-
-        // Retransmisión en tiempo real en memoria por WebSockets a 60fps (sin latencia)
-        if (orderId) {
-          io.to(`order:${orderId}`).emit('driver:location_changed', {
-            driverId,
-            lat: pLat,
-            lng: pLng,
-            heading: heading || 0,
-            speed: speed || 0
-          });
-        }
-
-        io.to('admin_channel').emit('admin:driver_moved', {
-          driverId,
-          lat: pLat,
-          lng: pLng,
-          heading: heading || 0,
-          speed: speed || 0
-        });
-      } catch (err) {
-        console.error('Error procesando telemetría de repartidor:', err);
+      if (!adminJoined && socket.data.actor.role === 'superadmin') {
+        socket.join('admin_channel');
+        adminJoined = true;
       }
     });
-
-    // Envío de mensajes de chat en vivo del pedido
-    socket.on('chat:send_message', (data) => {
-      const { orderId, senderId, senderRole, message } = data;
-      if (!orderId || !message) return;
-
-      try {
-        const msgId = `msg-${Date.now()}`;
-        db.prepare(`
-          INSERT INTO order_chat_messages (id, order_id, sender_id, sender_role, message)
-          VALUES (?, ?, ?, ?, ?)
-        `).run(msgId, orderId, senderId || 'anon', senderRole || 'client', message);
-
-        const newMsg = {
-          id: msgId,
-          orderId,
-          senderId,
-          senderRole,
-          message,
-          createdAt: new Date().toISOString()
-        };
-
-        // Emitir a la sala del pedido
-        io.to(`order:${orderId}`).emit('chat:new_message', newMsg);
-      } catch (err) {
-        console.error('Error guardando mensaje de chat:', err);
-      }
+    socket.on('driver:update_location', data => {
+      if (socket.data.actor.role !== 'driver' || !data || Date.now() - lastLocationAt < 1500) return;
+      const driver = driverFor(socket.data.actor, socket.data.actor.id);
+      if (!driver?.current_order_id || !coordinates(data.lat, data.lng)) return;
+      const order = orderFor(socket.data.actor, driver.current_order_id);
+      if (!order || order.status !== 'on_the_way') return;
+      const heading = Number.isFinite(data.heading) && data.heading >= 0 && data.heading <= 360 ? data.heading : 0;
+      const speed = Number.isFinite(data.speed) && data.speed >= 0 && data.speed <= 160 ? data.speed : 0;
+      lastLocationAt = Date.now();
+      db.prepare('UPDATE drivers SET lat = ?, lng = ?, heading = ?, speed = ?, last_ping_at = CURRENT_TIMESTAMP WHERE id = ?')
+        .run(data.lat, data.lng, heading, speed, driver.id);
+      const update = { driverId: driver.id, lat: data.lat, lng: data.lng, heading, speed };
+      io.to(`order:${order.id}`).emit('driver:location_changed', update);
+      io.to('admin_channel').emit('admin:driver_moved', update);
     });
-
-    socket.on('disconnect', () => {
-      // console.log(`🔌 Cliente desconectado: ${socket.id}`);
+    socket.on('chat:send_message', data => {
+      if (!data || typeof data.message !== 'string' || typeof data.orderId !== 'string' || Date.now() - lastChatAt < 700) return;
+      const actor = socket.data.actor;
+      const order = orderFor(actor, data.orderId);
+      const message = data.message.trim();
+      if (!order || ['delivered', 'cancelled'].includes(order.status) || !message || message.length > 600) return;
+      lastChatAt = Date.now();
+      const id = randomUUID();
+      db.prepare(`INSERT INTO order_chat_messages (id, order_id, sender_id, sender_role, message)
+        VALUES (?, ?, ?, ?, ?)`).run(id, order.id, actor.id, actor.role, message);
+      io.to(`order:${order.id}`).emit('chat:new_message', { id, orderId: order.id, senderId: actor.id, senderRole: actor.role,
+        sender_id: actor.id, sender_role: actor.role, message, createdAt: new Date().toISOString() });
     });
   });
 }
 
-module.exports = {
-  setupSocketIO
-};
+module.exports = { setupSocketIO };

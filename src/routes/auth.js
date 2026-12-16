@@ -9,9 +9,11 @@ const config = require('../config');
 // Registro de usuario
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, phone, password, role = 'client', vehicle_type, plate_number } = req.body;
+    if (!config.PILOT_REGISTER) return res.status(403).json({ error: 'El registro del piloto está cerrado.' });
+    const { name, email, phone, password } = req.body;
+    const role = 'client';
 
-    if (!name || !email || !phone || !password) {
+    if (typeof name !== 'string' || !name.trim() || name.length > 100 || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 254 || typeof phone !== 'string' || !/^\+?[0-9]{10,15}$/.test(phone.trim()) || typeof password !== 'string' || password.length < 12 || Buffer.byteLength(password) > 72) {
       return res.status(400).json({ error: 'Todos los campos básicos son obligatorios' });
     }
 
@@ -31,16 +33,7 @@ router.post('/register', async (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(userId, name.trim(), cleanEmail, cleanPhone, passwordHash, role);
 
-    // Si es repartidor, registrar en tabla drivers
-    if (role === 'driver') {
-      const driverId = `drv-${uuidv4().substring(0, 8)}`;
-      db.prepare(`
-        INSERT INTO drivers (id, user_id, name, phone, vehicle_type, plate_number, lat, lng, is_online)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
-      `).run(driverId, userId, name.trim(), cleanPhone, vehicle_type || 'moto', plate_number || '', config.YOPAL_CENTER.lat, config.YOPAL_CENTER.lng);
-    }
-
-    const token = jwt.sign({ id: userId, email: cleanEmail, role, name: name.trim() }, config.JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: userId, email: cleanEmail, role, name: name.trim() }, config.JWT_SECRET, { expiresIn: '8h' });
 
     res.status(201).json({
       message: 'Usuario registrado exitosamente',
@@ -58,7 +51,7 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || !email || email.length > 254 || typeof password !== 'string' || !password || Buffer.byteLength(password) > 72) {
       return res.status(400).json({ error: 'Correo y contraseña requeridos' });
     }
 
@@ -85,7 +78,7 @@ router.post('/login', async (req, res) => {
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role, name: user.name },
       config.JWT_SECRET,
-      { expiresIn: '7d' }
+      { expiresIn: '8h' }
     );
 
     res.json({

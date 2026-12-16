@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const config = require('../config');
 const { db } = require('../db/database');
 const { calculateDistanceKm, detectYopalZone, calculateDeliveryFare } = require('../services/geo');
 
@@ -91,7 +92,7 @@ router.get('/', (req, res) => {
         : parseFloat(R.toFixed(2));
 
       const dist = Math.round((merchant.distance_km || 1.0) * 100) / 100;
-      const zone = detectYopalZone(merchant.lat, merchant.lng);
+      const zone = config.COVERAGE.city === 'yopal' ? detectYopalZone(userLat, userLng) : config.COVERAGE.label;
       const deliveryFee = calculateDeliveryFare(dist, zone);
 
       return {

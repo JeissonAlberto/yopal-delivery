@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { authenticated, merchantFor, guard } = require('../middleware/access');
 const { v4: uuidv4 } = require('uuid');
 const { db } = require('../db/database');
 
@@ -39,7 +40,7 @@ router.get('/', (req, res) => {
 // ==============================================================================
 // 2. CREAR NUEVA PROMOCIÓN O CAMPAÑA FLASH
 // ==============================================================================
-router.post('/', (req, res) => {
+router.post('/', authenticated, guard(req => merchantFor(req.actor, req.body.merchant_id)), (req, res) => {
   try {
     const {
       merchant_id,

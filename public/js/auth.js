@@ -74,10 +74,10 @@ function lupinRenderUserBadge(containerId, role = 'client') {
   el.innerHTML = `
     <div class="flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-xl ${roleColors[role] || 'bg-slate-500'} text-white flex items-center justify-center font-black text-xs shadow-md">
-        ${initials}
+        ${lupinText(initials)}
       </div>
       <div class="hidden sm:block">
-        <p class="text-xs font-bold text-white leading-none">${name}</p>
+        <p class="text-xs font-bold text-white leading-none">${lupinText(name)}</p>
         <p class="text-[10px] text-slate-400">${role === 'superadmin' ? 'Administrador' : role === 'driver' ? 'Repartidor' : role === 'merchant_admin' ? 'Aliado' : 'Cliente'}</p>
       </div>
       <button onclick="lupinLogout()" class="ml-1 px-2 py-1 bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 text-[10px] font-bold rounded-lg transition-all" title="Cerrar Sesión">
@@ -85,4 +85,16 @@ function lupinRenderUserBadge(containerId, role = 'client') {
       </button>
     </div>
   `;
+}
+
+function lupinFetch(input, init = {}) {
+  const url = new URL(input, location.href);
+  if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) return fetch(input, init);
+  const headers = new Headers(init.headers);
+  const token = localStorage.getItem('lupin_token');
+  if (token) headers.set('Authorization', 'Bearer ' + token);
+  return fetch(input, { ...init, headers });
+}
+function lupinText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }

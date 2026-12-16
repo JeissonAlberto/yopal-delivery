@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { authenticated, roles, guard, merchantFor } = require('../middleware/access');
 const { v4: uuidv4 } = require('uuid');
 const { db } = require('../db/database');
 
@@ -67,11 +68,10 @@ router.get('/merchant/:merchantId', (req, res) => {
 // ==============================================================================
 // 2. CREAR CRÍTICA CONSTRUCTIVA (CON VERIFICACIÓN DE COMPRA Y PUNTOS)
 // ==============================================================================
-router.post('/', (req, res) => {
+router.post('/', authenticated, roles('client'), (req, res) => {
   try {
     const {
       business_id,
-      user_id,
       user_name,
       order_id,
       rating,
@@ -80,7 +80,8 @@ router.post('/', (req, res) => {
       recommendation
     } = req.body;
 
-    if (!business_id || !user_id || !rating) {
+    const user_id = req.actor.id;
+    if (!business_id || !order_id || !Number.isInteger(rating) || rating < 1 || rating > 5) {
       return res.status(400).json({ error: 'Comercio, usuario y calificación son obligatorios' });
     }
 
@@ -103,12 +104,14 @@ router.post('/', (req, res) => {
         WHERE id = ? AND merchant_id = ? AND status = 'delivered'
       `).get(order_id, business_id);
 
-      if (order && (order.client_id === user_id || user_id === 'usr-client-01')) {
+      if (order && order.client_id === user_id) {
         isVerifiedPurchase = 1;
       }
     }
 
     // Verificar si ya existe una reseña para este pedido
+    if (!isVerifiedPurchase) return res.status(403).json({ error: 'Solo se admiten reseñas del titular de un pedido entregado.' });
+
     if (order_id) {
       const existing = db.prepare('SELECT id FROM business_reviews WHERE order_id = ? AND user_id = ?').get(order_id, user_id);
       if (existing) {
@@ -177,7 +180,7 @@ router.post('/', (req, res) => {
 // ==============================================================================
 // 3. RESPUESTA OFICIAL DEL COMERCIO A UNA RESEÑA
 // ==============================================================================
-router.post('/:id/reply', (req, res) => {
+router.post('/:id/reply', authenticated, guard(req => { const row = db.prepare('SELECT business_id FROM business_reviews WHERE id = ?').get(req.params.id); return row && merchantFor(req.actor, row.business_id); }), (req, res) => {
   try {
     const { id } = req.params;
     const { official_reply, responder_name, merchant_id } = req.body;
@@ -221,10 +224,11 @@ router.post('/:id/reply', (req, res) => {
 // ==============================================================================
 // 4. REPORTAR RESEÑA ABUSIVA / SPAM (MODERACIÓN ANTIFRAUDE)
 // ==============================================================================
-router.post('/:id/report', (req, res) => {
+router.post('/:id/report', authenticated, (req, res) => {
   try {
     const { id } = req.params;
-    const { reported_by, reason, details } = req.body;
+    const { reason, details } = req.body;
+    const reported_by = req.actor.id;
 
     const validReasons = ['offensive', 'spam', 'competitor_abuse', 'defamation', 'false_info'];
     if (!reason || !validReasons.includes(reason)) {
@@ -263,7 +267,7 @@ router.post('/:id/report', (req, res) => {
 // ==============================================================================
 // 5. VOTAR RESEÑA COMO ÚTIL
 // ==============================================================================
-router.post('/:id/vote', (req, res) => {
+router.post('/:id/vote', authenticated, (req, res) => {
   try {
     const { id } = req.params;
     const result = db.prepare(`
@@ -287,7 +291,7 @@ router.post('/:id/vote', (req, res) => {
 // ==============================================================================
 // 6. MODERACIÓN SUPERADMIN: LISTAR REPORTES Y TOMAR ACCIÓN
 // ==============================================================================
-router.get('/moderation/flagged', (req, res) => {
+router.get('/moderation/flagged', authenticated, roles('superadmin'), (req, res) => {
   try {
     const flagged = db.prepare(`
       SELECT 
@@ -309,7 +313,7 @@ router.get('/moderation/flagged', (req, res) => {
   }
 });
 
-router.patch('/moderation/:id', (req, res) => {
+router.patch('/moderation/:id', authenticated, roles('superadmin'), (req, res) => {
   try {
     const { id } = req.params;
     const { action } = req.body; // 'approve' (restore published) o 'hide' (hidden)

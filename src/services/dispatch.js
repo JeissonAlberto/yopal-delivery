@@ -29,7 +29,7 @@ function autoDispatchOrder(orderId, io) {
     WHERE o.id = ?
   `).get(orderId);
 
-  if (!order) return { success: false, message: 'Pedido no encontrado' };
+  if (!order || order.status !== 'ready_for_pickup') return { success: false, message: 'Pedido no listo para despacho' };
 
   if (order.driver_id) {
     return { success: true, message: 'El pedido ya tiene repartidor asignado', driver_id: order.driver_id };
@@ -45,19 +45,18 @@ function autoDispatchOrder(orderId, io) {
 
   const selectedDriver = availableDrivers[0];
 
-  // Asignar al repartidor
-  db.prepare(`
-    UPDATE orders
-    SET driver_id = ?, driver_name = ?, driver_phone = ?, status = 'driver_assigned'
-    WHERE id = ?
-  `).run(selectedDriver.id, selectedDriver.name, selectedDriver.phone, orderId);
-
-  db.prepare(`
-    UPDATE drivers
-    SET is_busy = 1, current_order_id = ?
-    WHERE id = ?
-  `).run(orderId, selectedDriver.id);
-
+  const assign = db.transaction(() => {
+    const placed = db.prepare(`UPDATE orders SET driver_id = ?, driver_name = ?, driver_phone = ?, status = 'driver_assigned'
+      WHERE id = ? AND status = 'ready_for_pickup' AND driver_id IS NULL`)
+      .run(selectedDriver.id, selectedDriver.name, selectedDriver.phone, orderId);
+    if (!placed.changes) throw new Error('El pedido ya está asignado.');
+    const claimed = db.prepare(`UPDATE drivers SET is_busy = 1, current_order_id = ?
+      WHERE id = ? AND is_busy = 0 AND is_online = 1 AND current_order_id IS NULL`).run(orderId, selectedDriver.id);
+    if (!claimed.changes) throw new Error('Repartidor no disponible.');
+  });
+  try { assign.immediate(); }
+  catch { return { success: false, message: 'No se pudo asignar el repartidor.' }; }
+  
   console.log(`🛵 Pedido ${order.order_number} asignado exitosamente al repartidor ${selectedDriver.name} (${selectedDriver.distance_km} km)`);
 
   // Notificar por WebSocket
@@ -96,7 +95,7 @@ function autoDispatchOrder(orderId, io) {
     });
 
     // A la torre de control Super Admin
-    io.emit('admin:order_updated', { orderId: order.id, status: 'driver_assigned', driverId: selectedDriver.id });
+    io.to('admin_channel').emit('admin:order_updated', { orderId: order.id, status: 'driver_assigned', driverId: selectedDriver.id });
   }
 
   return { success: true, driver: selectedDriver };

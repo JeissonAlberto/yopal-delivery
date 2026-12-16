@@ -1,9 +1,11 @@
 const express = require('express');
 const router = express.Router();
+const { authenticated, roles, driverFor, guard, pilotDisabled } = require('../middleware/access');
 const { db } = require('../db/database');
 
 // Listar repartidores activos y online (para Torre de Control y Despacho)
-router.get('/active', (req, res) => {
+router.use(authenticated);
+router.get('/active', roles('superadmin'), (req, res) => {
   try {
     const drivers = db.prepare(`
       SELECT id, user_id, name, phone, vehicle_type, plate_number, lat, lng, heading, speed,
@@ -19,7 +21,8 @@ router.get('/active', (req, res) => {
 });
 
 // Detalle de un repartidor
-router.get('/:id', (req, res) => {
+const ownDriver = guard(req => driverFor(req.actor, req.params.id));
+router.get('/:id', ownDriver, (req, res) => {
   try {
     const { id } = req.params;
     const driver = db.prepare('SELECT * FROM drivers WHERE id = ? OR user_id = ?').get(id, id);
@@ -32,7 +35,7 @@ router.get('/:id', (req, res) => {
     let currentOrder = null;
     if (driver.current_order_id) {
       currentOrder = db.prepare(`
-        SELECT o.*, m.name as merchant_name, m.address as merchant_address, m.lat as merchant_lat, m.lng as merchant_lng, m.phone as merchant_phone
+        SELECT o.id, o.order_number, o.client_name, o.client_phone, o.delivery_lat, o.delivery_lng, o.delivery_address, o.delivery_reference, o.status, m.name as merchant_name, m.address as merchant_address, m.lat as merchant_lat, m.lng as merchant_lng, m.phone as merchant_phone
         FROM orders o
         JOIN merchants m ON o.merchant_id = m.id
         WHERE o.id = ?
@@ -46,7 +49,7 @@ router.get('/:id', (req, res) => {
 });
 
 // Cambiar estado Online / Offline
-router.patch('/:id/toggle-online', (req, res) => {
+router.patch('/:id/toggle-online', ownDriver, (req, res) => {
   try {
     const { id } = req.params;
     const driver = db.prepare('SELECT is_online FROM drivers WHERE id = ? OR user_id = ?').get(id, id);
@@ -57,7 +60,7 @@ router.patch('/:id/toggle-online', (req, res) => {
 
     const io = req.app.get('io');
     if (io) {
-      io.emit('admin:driver_status_changed', { driverId: id, is_online: newStatus });
+      io.to('admin_channel').emit('admin:driver_status_changed', { driverId: id, is_online: newStatus });
     }
 
     res.json({ success: true, is_online: newStatus });
@@ -67,7 +70,7 @@ router.patch('/:id/toggle-online', (req, res) => {
 });
 
 // Actualizar coordenadas GPS
-router.post('/:id/location', (req, res) => {
+router.post('/:id/location', ownDriver, roles('driver'), (req, res) => {
   try {
     const { id } = req.params;
     const { lat, lng, heading = 0, speed = 0, order_id } = req.body;
@@ -87,7 +90,8 @@ router.post('/:id/location', (req, res) => {
 
     const driver = db.prepare('SELECT id, current_order_id FROM drivers WHERE id = ? OR user_id = ?').get(id, id);
 
-    const activeOrderId = order_id || driver.current_order_id;
+    const activeOrder = driver.current_order_id && db.prepare('SELECT status FROM orders WHERE id = ? AND driver_id = ?').get(driver.current_order_id, driver.id);
+    const activeOrderId = activeOrder?.status === 'on_the_way' ? driver.current_order_id : null;
     const io = req.app.get('io');
     if (io) {
       if (activeOrderId) {
@@ -99,7 +103,7 @@ router.post('/:id/location', (req, res) => {
           speed
         });
       }
-      io.emit('admin:driver_moved', {
+      io.to('admin_channel').emit('admin:driver_moved', {
         driverId: driver.id,
         lat,
         lng,
@@ -117,60 +121,6 @@ router.post('/:id/location', (req, res) => {
 // ==============================================================================
 // SOLICITUD DE RETIRO DE GANANCIAS A NEQUI / BRE-B
 // ==============================================================================
-router.post('/:id/withdraw', (req, res) => {
-  try {
-    const { id } = req.params;
-    const { amount_cop, bre_b_key, account_type = 'nequi' } = req.body;
-
-    const amount = parseInt(amount_cop);
-    if (!amount || isNaN(amount) || amount <= 0) {
-      return res.status(400).json({ error: 'Monto de retiro inválido' });
-    }
-
-    if (!bre_b_key) {
-      return res.status(400).json({ error: 'Se requiere el número de cuenta Nequi o Llave Bre-B para la transferencia' });
-    }
-
-    const driver = db.prepare('SELECT id, name, balance_earnings FROM drivers WHERE id = ? OR user_id = ?').get(id, id);
-    if (!driver) {
-      return res.status(404).json({ error: 'Repartidor no encontrado' });
-    }
-
-    if (amount > driver.balance_earnings) {
-      return res.status(400).json({
-        error: `Saldo insuficiente. Tu saldo disponible para retiro es de $${driver.balance_earnings.toLocaleString('es-CO')} COP`
-      });
-    }
-
-    const txId = `tx-wdr-${Date.now().toString().slice(-6)}`;
-
-    // Transacción atómica de retiro
-    const withdrawTx = db.transaction(() => {
-      db.prepare(`
-        UPDATE drivers
-        SET balance_earnings = balance_earnings - ?
-        WHERE id = ?
-      `).run(amount, driver.id);
-
-      db.prepare(`
-        INSERT INTO driver_wallet_ledger (id, driver_id, transaction_type, amount, description)
-        VALUES (?, ?, 'withdrawal_payout', ?, ?)
-      `).run(txId, driver.id, -amount, `Transferencia exitosa a ${account_type.toUpperCase()} / Bre-B: ${bre_b_key}`);
-    });
-
-    withdrawTx();
-
-    const updatedDriver = db.prepare('SELECT balance_earnings, balance_cash_collected FROM drivers WHERE id = ?').get(driver.id);
-
-    res.json({
-      message: `¡Transferencia de $${amount.toLocaleString('es-CO')} COP enviada exitosamente a ${bre_b_key}!`,
-      transaction_id: txId,
-      new_balance: updatedDriver.balance_earnings
-    });
-  } catch (err) {
-    console.error('Error procesando retiro:', err);
-    res.status(500).json({ error: 'Error al procesar el retiro' });
-  }
-});
+router.post('/:id/withdraw', ownDriver, pilotDisabled);
 
 module.exports = router;

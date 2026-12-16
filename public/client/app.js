@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initSocket() {
-  socket = io();
+  socket = io({ auth: { token: localStorage.getItem('lupin_token') || '' } });
 
   socket.on('connect', () => {
     if (activeOrderId) socket.emit('join:order', activeOrderId);
@@ -156,7 +156,7 @@ function playSuccessChime() {
 async function loadMerchants() {
   try {
     if (currentCategory === 'Favoritos') {
-      const res = await fetch(`/api/favorites?user_id=${currentUser.id}`);
+      const res = await lupinFetch(`/api/favorites?user_id=${currentUser.id}`);
       const data = await res.json();
       allMerchants = (data.favorites || []).map(m => ({
         ...m,
@@ -169,7 +169,7 @@ async function loadMerchants() {
     }
 
     const url = `/api/merchants?lat=${userLocation.lat}&lng=${userLocation.lng}${currentCategory !== 'Todos' ? `&category=${encodeURIComponent(currentCategory)}` : ''}${searchQuery ? `&search=${encodeURIComponent(searchQuery)}` : ''}`;
-    const res = await fetch(url);
+    const res = await lupinFetch(url);
     const data = await res.json();
     allMerchants = data.merchants;
     renderMerchants();
@@ -247,7 +247,7 @@ function renderMerchantsOnMap() {
     const popupContent = `
       <div style="font-family:'Plus Jakarta Sans',sans-serif; min-width:180px;">
         <span style="color:#ea580c; font-size:10px; font-weight:800; text-transform:uppercase;">${m.category}</span>
-        <h4 style="margin:2px 0; font-size:13px; font-weight:800; color:#0f172a;">${m.name}</h4>
+        <h4 style="margin:2px 0; font-size:13px; font-weight:800; color:#0f172a;">${lupinText(m.name)}</h4>
         <p style="margin:2px 0 6px; font-size:11px; color:#64748b;">${m.address}</p>
         <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:8px;">
           <span>⭐ ${m.rating}</span>
@@ -283,7 +283,7 @@ function renderMerchants() {
     <div onclick="openMerchantDetail('${m.id}')" class="card-luxury overflow-hidden cursor-pointer group flex flex-col justify-between">
       <div>
         <div class="h-44 relative overflow-hidden bg-slate-100 dark:bg-slate-800">
-          <img src="${m.banner_url || m.logo_url}" alt="${m.name}" onerror="this.src='https://images.unsplash.com/photo-1544025162-d76694265947?w=500'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="${m.banner_url || m.logo_url}" alt="${lupinText(m.name)}" onerror="this.src='https://images.unsplash.com/photo-1544025162-d76694265947?w=500'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none"></div>
           
           <!-- Top Left: Rating Bayesiano & Destacado -->
@@ -313,8 +313,8 @@ function renderMerchants() {
         </div>
 
         <div class="p-4 space-y-1.5">
-          <h3 class="font-black text-slate-900 dark:text-white text-base group-hover:text-orange-600 transition-colors leading-snug">${m.name}</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">${m.description}</p>
+          <h3 class="font-black text-slate-900 dark:text-white text-base group-hover:text-orange-600 transition-colors leading-snug">${lupinText(m.name)}</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">${lupinText(m.description)}</p>
         </div>
       </div>
 
@@ -375,7 +375,7 @@ function clearSearch() {
 // --------------------------------------------------------------------------
 async function openMerchantDetail(merchantId) {
   try {
-    const res = await fetch(`/api/merchants/${merchantId}?lat=${userLocation.lat}&lng=${userLocation.lng}`);
+    const res = await lupinFetch(`/api/merchants/${merchantId}?lat=${userLocation.lat}&lng=${userLocation.lng}`);
     const data = await res.json();
     currentMerchant = data.merchant;
     currentProducts = data.products;
@@ -393,8 +393,8 @@ async function openMerchantDetail(merchantId) {
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex justify-between gap-3 card-hover-lift">
         <div class="flex-1 flex flex-col justify-between">
           <div>
-            <h4 class="font-bold text-slate-900 dark:text-white text-sm">${p.name}</h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${p.description}</p>
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">${lupinText(p.name)}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${lupinText(p.description)}</p>
           </div>
           <div class="mt-3 flex items-center justify-between">
             <span class="font-black text-slate-900 dark:text-white text-sm">${formatCOP(p.price)}</span>
@@ -404,7 +404,7 @@ async function openMerchantDetail(merchantId) {
           </div>
         </div>
         <div class="w-24 h-24 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 flex-shrink-0">
-          <img src="${p.image_url}" alt="${p.name}" class="w-full h-full object-cover">
+          <img src="${p.image_url}" alt="${lupinText(p.name)}" class="w-full h-full object-cover">
         </div>
       </div>
     `).join('');
@@ -432,7 +432,7 @@ let selectedReviewRating = 5;
 
 async function loadMerchantReviews(merchantId) {
   try {
-    const res = await fetch(`/api/reviews/merchant/${merchantId}`);
+    const res = await lupinFetch(`/api/reviews/merchant/${merchantId}`);
     const data = await res.json();
 
     const summaryBox = document.getElementById('m-reviews-summary');
@@ -478,7 +478,7 @@ async function loadMerchantReviews(merchantId) {
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5 shadow-sm">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span class="font-extrabold text-slate-900 dark:text-white text-xs">${r.user_name}</span>
+            <span class="font-extrabold text-slate-900 dark:text-white text-xs">${lupinText(r.user_name)}</span>
             ${r.is_verified_purchase ? `
               <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-[9px] font-black border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
                 <i class="fa-solid fa-circle-check"></i> Compra Verificada
@@ -594,7 +594,7 @@ async function submitReview() {
   const userName = user.name || 'Cliente de Yopal';
 
   try {
-    const res = await fetch('/api/reviews', {
+    const res = await lupinFetch('/api/reviews', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -624,7 +624,7 @@ async function submitReview() {
 
 async function voteReviewHelpful(reviewId) {
   try {
-    const res = await fetch(`/api/reviews/${reviewId}/vote`, { method: 'POST' });
+    const res = await lupinFetch(`/api/reviews/${reviewId}/vote`, { method: 'POST' });
     if (res.ok && currentMerchant) {
       loadMerchantReviews(currentMerchant.id);
     }
@@ -667,7 +667,7 @@ function openCustomizer(productId) {
   } else {
     container.innerHTML = options.map((opt, oIdx) => `
       <div class="space-y-1.5">
-        <span class="font-bold text-slate-800 dark:text-slate-200 block">${opt.name}</span>
+        <span class="font-bold text-slate-800 dark:text-slate-200 block">${lupinText(opt.name)}</span>
         <div class="space-y-1">
           ${opt.choices.map((choice, cIdx) => `
             <label class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 cursor-pointer">
@@ -838,7 +838,7 @@ function renderCartItems() {
     <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
       <div class="flex items-center justify-between">
         <div>
-          <h5 class="font-bold text-xs text-slate-900 dark:text-white">${i.name}</h5>
+          <h5 class="font-bold text-xs text-slate-900 dark:text-white">${lupinText(i.name)}</h5>
           <span class="text-[11px] font-black text-orange-600">${formatCOP(i.price)}</span>
         </div>
         <div class="flex items-center gap-2">
@@ -904,7 +904,7 @@ async function applyCoupon() {
 
   const subtotal = cart.reduce((acc, i) => acc + (i.price * i.quantity), 0);
   try {
-    const res = await fetch('/api/coupons/validate', {
+    const res = await lupinFetch('/api/coupons/validate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code, subtotal })
@@ -981,7 +981,7 @@ async function submitErrand() {
   btn.textContent = 'Asignando repartidor en Yopal...';
 
   try {
-    const res = await fetch('/api/errands', {
+    const res = await lupinFetch('/api/errands', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1076,61 +1076,54 @@ function handlePaymentMethodChange() {
 
 async function submitOrder() {
   const btn = document.getElementById('btn-submit-order');
+  if (btn.disabled) return;
+  if (!lupinAuthCheck(['client'])) return;
+  if (!currentMerchant) return alert('Selecciona un comercio.');
   btn.disabled = true;
-  btn.textContent = 'Procesando en Yopal...';
-
-  const name = document.getElementById('chk-name').value.trim();
-  const phone = document.getElementById('chk-phone').value.trim();
-  const reference = document.getElementById('chk-reference').value.trim();
-  const paymentMethod = document.querySelector('input[name="pay-method"]:checked').value;
-  const cashAmount = parseFloat(document.getElementById('chk-cash-amount').value) || 0;
-
-  const user = JSON.parse(localStorage.getItem('lupin_user') || '{}');
-  const orderPayload = {
-    client_id: user.id || 'usr-client-01',
-    client_name: name || user.name || 'Ana María Gómez',
-    client_phone: phone || user.phone || '3157890123',
-    merchant_id: currentMerchant ? currentMerchant.id : 'mch-01',
-    items: cart.map(i => ({
-      product_id: i.product_id,
-      quantity: i.quantity,
-      selected_options: i.selected_options || []
-    })),
-    payment_method: paymentMethod,
-    cash_amount_to_pay_with: paymentMethod === 'cash' ? cashAmount : null,
+  btn.textContent = 'Preparando cotización…';
+  const payload = {
+    merchant_id: currentMerchant.id,
+    items: cart.map(i => ({ product_id: i.product_id, quantity: i.quantity, selected_options: i.selected_options || [] })),
+    payment_method: 'cash',
+    cash_amount_to_pay_with: Number(document.getElementById('chk-cash-amount')?.value) || null,
     delivery_address: userLocation.address,
-    delivery_reference: reference,
-    delivery_lat: userLocation.lat,
-    delivery_lng: userLocation.lng,
+    delivery_reference: document.getElementById('chk-reference').value.trim(),
+    delivery_lat: Number(userLocation.lat),
+    delivery_lng: Number(userLocation.lng),
     tip_amount: selectedTipAmount || 0,
-    discount_amount: appliedCoupon ? appliedCoupon.discount_amount : 0
+    coupon_code: appliedCoupon ? document.getElementById('coupon-input')?.value || appliedCoupon.code || '' : ''
   };
-
+  const body = JSON.stringify(payload);
+  const pendingKey = 'lupin_checkout_retry';
   try {
-    const res = await fetch('/api/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(orderPayload)
+    const previous = JSON.parse(sessionStorage.getItem(pendingKey) || 'null');
+    const quote = await lupinFetch('/api/orders/quote', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body
+    });
+    const quoted = await quote.json();
+    if (!quote.ok) return alert(quoted.error || 'No pudimos cotizar el pedido.');
+    if (!confirm('Total simulado: ' + formatCOP(quoted.total_amount) + ' COP. No se hará ningún cobro. ¿Confirmas?')) return;
+    const checkout_key = previous && previous.body === body ? previous.key : crypto.randomUUID();
+    sessionStorage.setItem(pendingKey, JSON.stringify({ body, key: checkout_key }));
+    const res = await lupinFetch('/api/orders', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payload, checkout_key, quote_token: quoted.quote_token })
     });
     const data = await res.json();
-
-    if (res.ok) {
-      activeOrderId = data.order.id;
-      playSuccessChime();
-      cart = [];
-      updateCartBadge();
-      closeCheckoutModal();
-      showTrackingView();
-      listenToOrderSocket(activeOrderId);
-    } else {
-      alert(data.error || 'Error al procesar pedido');
-    }
+    if (!res.ok) return alert(data.error || 'No pudimos confirmar el pedido.');
+    sessionStorage.removeItem(pendingKey);
+    activeOrderId = data.order.id;
+    playSuccessChime();
+    cart = [];
+    updateCartBadge();
+    closeCheckoutModal();
+    showTrackingView();
+    listenToOrderSocket(activeOrderId);
   } catch (err) {
-    console.error(err);
-    alert('Error de conexión');
+    alert('Se interrumpió la conexión. Si reintentas sin cambiar el pedido no se duplicará.');
   } finally {
     btn.disabled = false;
-    btn.textContent = '¡Confirmar y Enviar Pedido!';
+    btn.textContent = 'Confirmar pedido de prueba';
   }
 }
 
@@ -1147,7 +1140,7 @@ async function checkActiveOrder() {
   if (!activeOrderId) return;
   listenToOrderSocket(activeOrderId);
   try {
-    const res = await fetch(`/api/orders/${activeOrderId}`);
+    const res = await lupinFetch(`/api/orders/${activeOrderId}`);
     const data = await res.json();
     if (data.order && data.order.status !== 'delivered' && data.order.status !== 'cancelled') {
       document.getElementById('active-order-banner').classList.remove('hidden');
@@ -1166,12 +1159,12 @@ function showTrackingView() {
 
 async function loadOrderTrackingData() {
   try {
-    const res = await fetch(`/api/orders/${activeOrderId}`);
+    const res = await lupinFetch(`/api/orders/${activeOrderId}`);
     const data = await res.json();
     const o = data.order;
 
     document.getElementById('track-order-number').textContent = `#${o.order_number}`;
-    document.getElementById('track-otp-code').textContent = o.otp_code || '4892';
+    document.getElementById('track-otp-code').textContent = o.otp_code || '—';
     
     if (o.driver_name) {
       document.getElementById('track-driver-name').textContent = o.driver_name;
@@ -1227,7 +1220,7 @@ function initTrackingMap(order) {
     iconSize: [36, 36],
     iconAnchor: [18, 18]
   });
-  L.marker([order.merchant_lat, order.merchant_lng], { icon: mIcon }).addTo(trackingMap).bindPopup(`<b>${order.merchant_name}</b><br>Punto de Preparación`);
+  L.marker([order.merchant_lat, order.merchant_lng], { icon: mIcon }).addTo(trackingMap).bindPopup(`<b>${lupinText(order.merchant_name)}</b><br>Punto de Preparación`);
 
   // Marcador Cliente Destino (Verde Esmeralda)
   const cIcon = L.divIcon({
@@ -1236,7 +1229,7 @@ function initTrackingMap(order) {
     iconSize: [36, 36],
     iconAnchor: [18, 18]
   });
-  L.marker([order.delivery_lat, order.delivery_lng], { icon: cIcon }).addTo(trackingMap).bindPopup(`<b>Tu Ubicación de Entrega</b><br>${order.delivery_address}`);
+  L.marker([order.delivery_lat, order.delivery_lng], { icon: cIcon }).addTo(trackingMap).bindPopup(`<b>Tu Ubicación de Entrega</b><br>${lupinText(order.delivery_address)}`);
 
   // Marcador Repartidor Móvil (Naranja con pulso y rotación)
   const driverLat = order.driver_lat || order.merchant_lat;
@@ -1334,7 +1327,7 @@ function renderChatMessages(messages) {
     <div class="flex ${m.sender_role === 'client' ? 'justify-end' : 'justify-start'}">
       <div class="max-w-[80%] rounded-2xl px-3 py-1.5 ${m.sender_role === 'client' ? 'bg-orange-600 text-white rounded-tr-none' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-tl-none shadow-sm'}">
         <span class="text-[9px] block opacity-75 font-semibold">${m.sender_role === 'client' ? 'Tú' : 'Repartidor'}</span>
-        <p class="text-xs font-medium">${m.message}</p>
+        <p class="text-xs font-medium">${lupinText(m.message)}</p>
       </div>
     </div>
   `).join('');
@@ -1348,7 +1341,7 @@ function appendChatMessage(msg) {
   div.innerHTML = `
     <div class="max-w-[80%] rounded-2xl px-3 py-1.5 ${msg.senderRole === 'client' ? 'bg-orange-600 text-white rounded-tr-none' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-tl-none shadow-sm'}">
       <span class="text-[9px] block opacity-75 font-semibold">${msg.senderRole === 'client' ? 'Tú' : 'Repartidor'}</span>
-      <p class="text-xs font-medium">${msg.message}</p>
+      <p class="text-xs font-medium">${lupinText(msg.message)}</p>
     </div>
   `;
   box.appendChild(div);
@@ -1440,7 +1433,7 @@ function confirmLocation() {
 // --------------------------------------------------------------------------
 async function checkCurrentMerchantFavorite(merchantId) {
   try {
-    const res = await fetch(`/api/favorites/check/${merchantId}?user_id=${currentUser.id}`);
+    const res = await lupinFetch(`/api/favorites/check/${merchantId}?user_id=${currentUser.id}`);
     const data = await res.json();
     const btn = document.getElementById('btn-fav-toggle');
     if (!btn) return;
@@ -1457,13 +1450,13 @@ async function checkCurrentMerchantFavorite(merchantId) {
 async function toggleFavoriteCurrentMerchant() {
   if (!currentMerchant) return;
   try {
-    const resCheck = await fetch(`/api/favorites/check/${currentMerchant.id}?user_id=${currentUser.id}`);
+    const resCheck = await lupinFetch(`/api/favorites/check/${currentMerchant.id}?user_id=${currentUser.id}`);
     const checkData = await resCheck.json();
     
     if (checkData.is_favorite) {
-      await fetch(`/api/favorites/${currentMerchant.id}?user_id=${currentUser.id}`, { method: 'DELETE' });
+      await lupinFetch(`/api/favorites/${currentMerchant.id}?user_id=${currentUser.id}`, { method: 'DELETE' });
     } else {
-      await fetch('/api/favorites', {
+      await lupinFetch('/api/favorites', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: currentUser.id, merchant_id: currentMerchant.id })
@@ -1493,7 +1486,7 @@ async function loadOrderHistory() {
   container.innerHTML = `<div class="py-6 text-center text-slate-400 text-xs">Cargando tus pedidos anteriores...</div>`;
   
   try {
-    const res = await fetch(`/api/orders/user/${currentUser.id}`);
+    const res = await lupinFetch(`/api/orders`);
     const data = await res.json();
     const orders = data.orders || [];
 
@@ -1507,7 +1500,7 @@ async function loadOrderHistory() {
         <div class="flex items-center justify-between">
           <div>
             <span class="text-[10px] font-black uppercase text-orange-600 tracking-wider">#${o.order_number}</span>
-            <h4 class="text-sm font-bold text-slate-900 dark:text-white">${o.merchant_name}</h4>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">${lupinText(o.merchant_name)}</h4>
             <span class="text-[10px] text-slate-400">${new Date(o.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
           </div>
           <div class="text-right">
@@ -1521,7 +1514,7 @@ async function loadOrderHistory() {
         <div class="text-xs text-slate-600 dark:text-slate-300 py-1.5 border-t border-b border-slate-200/50 dark:border-slate-700/50 space-y-1">
           ${(o.items || []).map(it => `
             <div class="flex justify-between">
-              <span>${it.quantity}x ${it.name}</span>
+              <span>${it.quantity}x ${lupinText(it.name)}</span>
               <span class="font-semibold">${formatCOP(it.price * it.quantity)}</span>
             </div>
           `).join('')}
@@ -1541,7 +1534,7 @@ async function loadOrderHistory() {
 
 async function reorderPastOrder(orderId) {
   try {
-    const res = await fetch(`/api/orders/${orderId}`);
+    const res = await lupinFetch(`/api/orders/${orderId}`);
     const data = await res.json();
     const order = data.order;
     if (!order) return;

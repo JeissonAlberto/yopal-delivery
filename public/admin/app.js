@@ -58,7 +58,7 @@ function initMap() {
 }
 
 function initSocket() {
-  socket = io();
+  socket = io({ auth: { token: localStorage.getItem('lupin_token') || '' } });
   socket.emit('join:admin');
 
   socket.on('admin:driver_moved', (data) => {
@@ -89,7 +89,7 @@ async function refreshData() {
 
 async function fetchMetrics() {
   try {
-    const res = await fetch('/api/admin/metrics');
+    const res = await lupinFetch('/api/admin/metrics');
     const data = await res.json();
     const m = data.metrics;
 
@@ -106,7 +106,7 @@ async function fetchMetrics() {
 
 async function fetchMerchants() {
   try {
-    const res = await fetch('/api/merchants');
+    const res = await lupinFetch('/api/merchants');
     const data = await res.json();
 
     data.merchants.forEach(m => {
@@ -118,7 +118,7 @@ async function fetchMerchants() {
         `;
         const icon = L.divIcon({ html: iconHtml, className: '', iconSize: [30, 30], iconAnchor: [15, 15] });
         const marker = L.marker([m.lat, m.lng], { icon }).addTo(map);
-        marker.bindPopup(`<b>${m.name}</b><br>${m.category}<br>${m.address}`);
+        marker.bindPopup(`<b>${lupinText(m.name)}</b><br>${m.category}<br>${m.address}`);
         merchantMarkers[m.id] = marker;
       }
     });
@@ -129,7 +129,7 @@ async function fetchMerchants() {
 
 async function fetchDrivers() {
   try {
-    const res = await fetch('/api/drivers/active');
+    const res = await lupinFetch('/api/drivers/active');
     const data = await res.json();
     currentDrivers = data.drivers;
 
@@ -168,7 +168,7 @@ function updateDriverOnMap(driverId, lat, lng, heading = 0, driverObj = null) {
 
 async function fetchOrders() {
   try {
-    const res = await fetch('/api/orders');
+    const res = await lupinFetch('/api/orders');
     const data = await res.json();
     renderOrders(data.orders);
   } catch (err) {
@@ -213,19 +213,19 @@ function renderOrders(orders) {
       <div class="text-xs text-slate-300 space-y-1 mb-3">
         <div class="flex items-center gap-1.5">
           <i class="fa-solid fa-utensils text-purple-400 w-4"></i>
-          <span class="font-semibold text-white">${o.merchant_name}</span>
+          <span class="font-semibold text-white">${lupinText(o.merchant_name)}</span>
         </div>
         <div class="flex items-center gap-1.5">
           <i class="fa-solid fa-user text-slate-400 w-4"></i>
-          <span>${o.client_name} • ${o.client_phone}</span>
+          <span>${lupinText(o.client_name)} • ${lupinText(o.client_phone)}</span>
         </div>
         <div class="flex items-center gap-1.5 text-slate-400">
           <i class="fa-solid fa-location-dot text-rose-400 w-4"></i>
-          <span class="truncate">${o.delivery_address}</span>
+          <span class="truncate">${lupinText(o.delivery_address)}</span>
         </div>
         <div class="flex items-center gap-1.5">
           <i class="fa-solid fa-motorcycle text-amber-400 w-4"></i>
-          <span>${o.driver_name ? `${o.driver_name} (${o.driver_phone})` : '<span class="text-orange-400 italic">Sin repartidor asignado</span>'}</span>
+          <span>${o.driver_name ? `${lupinText(o.driver_name)} (${o.driver_phone})` : '<span class="text-orange-400 italic">Sin repartidor asignado</span>'}</span>
         </div>
       </div>
 
@@ -265,7 +265,7 @@ function openDispatchModal(orderId, orderNumber) {
             <i class="fa-solid fa-motorcycle"></i>
           </div>
           <div>
-            <p class="text-xs font-bold text-white">${d.name}</p>
+            <p class="text-xs font-bold text-white">${lupinText(d.name)}</p>
             <p class="text-[10px] text-slate-400">${d.phone} • Placa: ${d.plate_number || 'N/A'}</p>
           </div>
         </div>
@@ -285,7 +285,7 @@ function closeDispatchModal() {
 
 async function assignDriverManual(orderId, driverId) {
   try {
-    const res = await fetch('/api/admin/dispatch-manual', {
+    const res = await lupinFetch('/api/admin/dispatch-manual', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ order_id: orderId, driver_id: driverId })
@@ -347,7 +347,7 @@ function switchAdminTab(tab) {
 
 async function loadWebhooks() {
   try {
-    const res = await fetch('/api/admin/webhooks');
+    const res = await lupinFetch('/api/admin/webhooks');
     const data = await res.json();
     const webhooks = data.webhooks || [];
     
@@ -370,7 +370,7 @@ async function loadWebhooks() {
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full ${w.is_active ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
-            <span class="font-black text-sm text-slate-900 dark:text-white">${w.name}</span>
+            <span class="font-black text-sm text-slate-900 dark:text-white">${lupinText(w.name)}</span>
             <span class="px-2 py-0.5 bg-orange-500/10 text-orange-600 text-[10px] font-bold rounded-md">HTTP POST</span>
           </div>
           <p class="text-xs font-mono text-slate-500 dark:text-slate-400 break-all">${w.target_url}</p>
@@ -409,7 +409,7 @@ async function saveWebhookForm(e) {
   const secret = document.getElementById('whk-secret').value.trim();
 
   try {
-    const res = await fetch('/api/admin/webhooks', {
+    const res = await lupinFetch('/api/admin/webhooks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -434,9 +434,9 @@ async function saveWebhookForm(e) {
 
 async function testWebhookPing(webhookId) {
   try {
-    const res = await fetch(`/api/admin/webhooks/${webhookId}/test`, { method: 'POST' });
+    const res = await lupinFetch(`/api/admin/webhooks/${webhookId}/test`, { method: 'POST' });
     const data = await res.json();
-    alert(`📡 ${data.message}\n\nEvento: test.ping (HTTP 200 OK simulado)`);
+    alert(`📡 ${lupinText(data.message)}\n\nEvento: test.ping (HTTP 200 OK simulado)`);
   } catch (err) {
     alert('❌ Error en test ping.');
   }
@@ -445,7 +445,7 @@ async function testWebhookPing(webhookId) {
 async function deleteWebhookItem(webhookId) {
   if (!confirm('¿Seguro de eliminar este webhook?')) return;
   try {
-    await fetch(`/api/admin/webhooks/${webhookId}`, { method: 'DELETE' });
+    await lupinFetch(`/api/admin/webhooks/${webhookId}`, { method: 'DELETE' });
     loadWebhooks();
   } catch (err) {
     console.error(err);
@@ -457,7 +457,7 @@ async function deleteWebhookItem(webhookId) {
 // ==============================================================================
 async function simulateBurstOrders(count = 1) {
   try {
-    const res = await fetch('/api/admin/simulate/burst', {
+    const res = await lupinFetch('/api/admin/simulate/burst', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ count })
@@ -465,7 +465,7 @@ async function simulateBurstOrders(count = 1) {
     const data = await res.json();
     if (res.ok) {
       playChime();
-      alert(`⚡ ${data.message}\n\nOrden generada: ${data.orders[0].orderNumber} (${data.orders[0].merchant})`);
+      alert(`⚡ ${lupinText(data.message)}\n\nOrden generada: ${data.orders[0].orderNumber} (${data.orders[0].merchant})`);
       refreshData();
     }
   } catch (err) {

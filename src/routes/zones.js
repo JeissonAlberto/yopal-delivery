@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const config = require('../config');
 const { db } = require('../db/database');
 const { calculateDistanceKm, calculateDeliveryFare, detectYopalZone, estimateDeliveryTimeMinutes } = require('../services/geo');
 
@@ -7,7 +8,7 @@ const { calculateDistanceKm, calculateDeliveryFare, detectYopalZone, estimateDel
 router.get('/', (req, res) => {
   try {
     const zones = db.prepare('SELECT * FROM delivery_zones WHERE is_active = 1').all();
-    res.json({ zones });
+    res.json({ city: config.COVERAGE.city, coverage: config.COVERAGE.bounds, zones: config.COVERAGE.city === 'yopal' ? zones : [] });
   } catch (err) {
     res.status(500).json({ error: 'Error consultando zonas' });
   }
@@ -22,8 +23,9 @@ router.post('/calculate-fare', (req, res) => {
       return res.status(400).json({ error: 'Coordenadas de origen y destino son requeridas' });
     }
 
+    if (!config.COVERAGE.contains(originLat, originLng) || !config.COVERAGE.contains(destLat, destLng)) return res.status(422).json({ error: 'Fuera de la cobertura piloto.' });
     const distanceKm = calculateDistanceKm(originLat, originLng, destLat, destLng);
-    const zoneName = detectYopalZone(destLat, destLng);
+    const zoneName = config.COVERAGE.city === 'yopal' ? detectYopalZone(destLat, destLng) : config.COVERAGE.label;
     const deliveryFare = calculateDeliveryFare(distanceKm, zoneName);
     const estimatedMinutes = estimateDeliveryTimeMinutes(20, distanceKm);
 
@@ -32,7 +34,7 @@ router.post('/calculate-fare', (req, res) => {
       zoneName,
       deliveryFare,
       estimatedMinutes,
-      serviceFee: 1000,
+      serviceFee: config.PRICING.SERVICE_FEE,
       currency: 'COP'
     });
   } catch (err) {

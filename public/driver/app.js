@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initSocket() {
-  socket = io();
+  socket = io({ auth: { token: localStorage.getItem('lupin_token') || '' } });
 
   socket.on('connect', () => {
     if (currentDriverId) socket.emit('join:driver', currentDriverId);
@@ -75,14 +75,14 @@ function joinDriverRoom(id) {
 
 async function loadDrivers() {
   try {
-    const res = await fetch('/api/drivers/active');
+    const res = await lupinFetch('/api/drivers/active');
     const data = await res.json();
     allDrivers = data.drivers || [];
 
     const select = document.getElementById('driver-selector');
     if (select) {
       select.innerHTML = allDrivers.map(d => `
-        <option value="${d.id}" ${d.id === currentDriverId ? 'selected' : ''}>${d.name}</option>
+        <option value="${d.id}" ${d.id === currentDriverId ? 'selected' : ''}>${lupinText(d.name)}</option>
       `).join('');
     }
 
@@ -98,7 +98,7 @@ async function changeDriver() {
   joinDriverRoom(currentDriverId);
 
   try {
-    const res = await fetch(`/api/drivers/${currentDriverId}`);
+    const res = await lupinFetch(`/api/drivers/${currentDriverId}`);
     const data = await res.json();
     const d = data.driver;
 
@@ -145,7 +145,7 @@ function updateOnlineButton(isOnline) {
 
 async function toggleOnlineStatus() {
   try {
-    const res = await fetch(`/api/drivers/${currentDriverId}/toggle-online`, { method: 'PATCH' });
+    const res = await lupinFetch(`/api/drivers/${currentDriverId}/toggle-online`, { method: 'PATCH' });
     const data = await res.json();
     updateOnlineButton(data.is_online);
   } catch (e) {
@@ -192,7 +192,7 @@ function showActiveOrderView() {
 
   document.getElementById('active-client-name').textContent = currentOrder.client_name;
   document.getElementById('active-client-address').textContent = currentOrder.delivery_address;
-  document.getElementById('active-client-ref').textContent = currentOrder.delivery_reference ? `Ref: ${currentOrder.delivery_reference}` : '';
+  document.getElementById('active-client-ref').textContent = currentOrder.delivery_reference ? `Ref: ${lupinText(currentOrder.delivery_reference)}` : '';
 
   const callBtn = document.getElementById('btn-call-client');
   if (callBtn) callBtn.href = `tel:${currentOrder.client_phone || '3123456781'}`;
@@ -260,7 +260,7 @@ function renderActiveOrderFlow() {
 
 async function advanceOrderStatus(newStatus) {
   try {
-    const res = await fetch(`/api/orders/${currentOrder.id}/status`, {
+    const res = await lupinFetch(`/api/orders/${currentOrder.id}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: newStatus, driver_id: currentDriverId })
@@ -404,7 +404,7 @@ function showOfferModal(offer) {
 async function acceptPendingOffer() {
   if (!pendingOffer) return;
   try {
-    const res = await fetch(`/api/orders/${pendingOffer.id}/accept-driver`, {
+    const res = await lupinFetch(`/api/orders/${pendingOffer.id}/accept-driver`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ driver_id: currentDriverId })
@@ -475,7 +475,7 @@ async function confirmOtpDelivery() {
   }
 
   try {
-    const res = await fetch(`/api/orders/${currentOrder.id}/confirm-otp`, {
+    const res = await lupinFetch(`/api/orders/${currentOrder.id}/confirm-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ otp: otpInputValue, driver_id: currentDriverId })
@@ -539,7 +539,7 @@ async function submitWithdraw() {
   btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Procesando transferencia...`;
 
   try {
-    const res = await fetch(`/api/drivers/${currentDriverId}/withdraw`, {
+    const res = await lupinFetch(`/api/drivers/${currentDriverId}/withdraw`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ amount_cop: amount, bre_b_key: key, account_type: 'nequi' })

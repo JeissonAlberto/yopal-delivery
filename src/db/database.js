@@ -1,6 +1,9 @@
 const Database = require('better-sqlite3');
 const config = require('../config');
 
+const fs = require('node:fs');
+const path = require('node:path');
+fs.mkdirSync(path.dirname(config.DB_FILE), { recursive: true, mode: 0o700 });
 const db = new Database(config.DB_FILE);
 
 // High-performance Pragmas for Maximum Concurrency & Low Latency
@@ -166,6 +169,19 @@ function initDatabase() {
       picked_up_at DATETIME,
       delivered_at DATETIME,
       cancelled_at DATETIME
+    );
+
+    CREATE TABLE IF NOT EXISTS checkout_requests (
+      client_id TEXT NOT NULL REFERENCES users(id),
+      request_key TEXT NOT NULL,
+      fingerprint TEXT NOT NULL,
+      order_id TEXT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+      PRIMARY KEY (client_id, request_key)
+    );
+
+    CREATE TABLE IF NOT EXISTS order_pin_attempts (
+      order_id TEXT PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE,
+      attempts INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS order_items (

@@ -94,7 +94,7 @@ router.post('/dispatch-manual', (req, res) => {
     if (io) {
       io.to(`order:${order_id}`).emit('order:status_update', { orderId: order_id, status: 'driver_assigned', driver });
       io.to(`driver:${driver.id}`).emit('order:assigned', { orderId: order_id });
-      io.emit('admin:order_updated', { orderId: order_id, status: 'driver_assigned', driverId: driver.id });
+      io.to('admin_channel').emit('admin:order_updated', { orderId: order_id, status: 'driver_assigned', driverId: driver.id });
     }
 
     res.json({ success: true, message: `Pedido asignado a ${driver.name}` });
@@ -275,7 +275,7 @@ router.post('/simulate/burst', (req, res) => {
       // Emitir WebSocket para actualizar en vivo los 4 portales
       const io = req.app.get('io');
       if (io) {
-        io.emit('admin:order_created', { orderId, orderNumber, merchantName: merchant.name, total: totalAmount });
+        io.to('admin_channel').emit('admin:order_created', { orderId, orderNumber, merchantName: merchant.name, total: totalAmount });
         io.to(`merchant:${merchant.id}`).emit('merchant:new_order', { orderId, orderNumber, total: totalAmount });
       }
     }

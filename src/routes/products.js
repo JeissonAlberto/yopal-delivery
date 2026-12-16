@@ -1,10 +1,12 @@
 const express = require('express');
 const router = express.Router();
+const { authenticated, merchantFor, guard } = require('../middleware/access');
 const { db } = require('../db/database');
 const { v4: uuidv4 } = require('uuid');
 
 // Crear producto
-router.post('/', (req, res) => {
+router.use(authenticated);
+router.post('/', guard(req => merchantFor(req.actor, req.body.merchant_id)), (req, res) => {
   try {
     const { merchant_id, name, description, price, image_url, options } = req.body;
     if (!merchant_id || !name || !price) {
@@ -25,7 +27,8 @@ router.post('/', (req, res) => {
 });
 
 // Actualizar producto
-router.put('/:id', (req, res) => {
+const ownProduct = guard(req => { const product = db.prepare('SELECT merchant_id FROM products WHERE id = ?').get(req.params.id); return product && merchantFor(req.actor, product.merchant_id); });
+router.put('/:id', ownProduct, (req, res) => {
   try {
     const { id } = req.params;
     const { name, description, price, image_url, is_available, options } = req.body;
@@ -57,7 +60,7 @@ router.put('/:id', (req, res) => {
 });
 
 // Toggle disponibilidad rápida (Agotado / Disponible)
-router.patch('/:id/toggle', (req, res) => {
+router.patch('/:id/toggle', ownProduct, (req, res) => {
   try {
     const { id } = req.params;
     const product = db.prepare('SELECT is_available FROM products WHERE id = ?').get(id);
@@ -73,7 +76,7 @@ router.patch('/:id/toggle', (req, res) => {
 });
 
 // Eliminar producto
-router.delete('/:id', (req, res) => {
+router.delete('/:id', ownProduct, (req, res) => {
   try {
     const { id } = req.params;
     db.prepare('DELETE FROM products WHERE id = ?').run(id);

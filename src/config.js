@@ -1,10 +1,21 @@
 const path = require('path');
 require('dotenv').config();
 
+const secret = process.env.JWT_SECRET;
+if (typeof secret !== 'string' || !/^[a-f0-9]{64}$/i.test(secret)) {
+  throw new Error('JWT_SECRET debe contener 32 bytes aleatorios en hexadecimal. No hay valor por defecto.');
+}
+
+const coverage = require('./services/coverage').buildCoverage(process.env.LUPIN_PILOT_CITY, process.env.LUPIN_PILOT_BOUNDS);
+
 module.exports = {
-  PORT: process.env.PORT || 3000,
-  JWT_SECRET: process.env.JWT_SECRET || 'yopal_express_secret_key_casanare_2026',
-  DB_FILE: path.join(__dirname, '..', 'yopal_delivery.sqlite'),
+  COVERAGE: coverage,
+  PORT: Number(process.env.PORT || 3000),
+  HOST: process.env.HOST || '127.0.0.1',
+  PILOT_CITY: process.env.LUPIN_PILOT_CITY || 'yopal',
+  PILOT_REGISTER: process.env.LUPIN_PILOT_REGISTER === '1',
+  JWT_SECRET: secret,
+  DB_FILE: path.resolve(process.env.DB_FILE || path.join(__dirname, '..', 'data', 'lupin.sqlite')),
   
   // Coordenadas de Referencia de Yopal, Casanare
   YOPAL_CENTER: {

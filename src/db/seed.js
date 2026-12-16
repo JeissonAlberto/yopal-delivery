@@ -3,6 +3,12 @@ const { v4: uuidv4 } = require('uuid');
 const { db, initDatabase } = require('./database');
 
 async function seedData(force = false) {
+  if (process.env.NODE_ENV === 'production' || process.env.LUPIN_ENABLE_DEMO_SEED !== '1') {
+    throw new Error('Los datos demo solo se permiten en una base de laboratorio aislada.');
+  }
+  const demoPassword = process.env.LUPIN_DEMO_PASSWORD;
+  if (!demoPassword || demoPassword.length < 16 || demoPassword.length > 72) throw new Error('Configura una clave demo de 16–72 caracteres.');
+  if (force) throw new Error('El borrado masivo de datos no está disponible. Usa una base de laboratorio nueva.');
   initDatabase();
 
   const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get().count;
@@ -14,34 +20,8 @@ async function seedData(force = false) {
     return;
   }
 
-  if (force) {
-    console.log('🔄 Re-sembrando base de datos completa con datos auténticos de Yopal, Casanare...');
-    db.prepare('DELETE FROM review_reports').run();
-    db.prepare('DELETE FROM review_responses').run();
-    db.prepare('DELETE FROM business_reviews').run();
-    db.prepare('DELETE FROM promotions').run();
-    db.prepare('DELETE FROM favorites').run();
-    db.prepare('DELETE FROM audit_logs').run();
-    db.prepare('DELETE FROM loyalty_points').run();
-    db.prepare('DELETE FROM user_subscriptions').run();
-    db.prepare('DELETE FROM subscription_plans').run();
-    db.prepare('DELETE FROM order_items').run();
-    db.prepare('DELETE FROM order_chat_messages').run();
-    db.prepare('DELETE FROM driver_wallet_ledger').run();
-    db.prepare('DELETE FROM driver_telemetry_history').run();
-    db.prepare('DELETE FROM orders').run();
-    db.prepare('DELETE FROM products').run();
-    db.prepare('DELETE FROM menu_categories').run();
-    db.prepare('DELETE FROM errands').run();
-    db.prepare('DELETE FROM coupons').run();
-    db.prepare('DELETE FROM merchants').run();
-    db.prepare('DELETE FROM drivers').run();
-    db.prepare('DELETE FROM users').run();
-    db.prepare('DELETE FROM delivery_zones').run();
-  }
-
-  const passwordHash = await bcrypt.hash('yopal2026', 10);
-  const adminPasswordHash = await bcrypt.hash('admin123', 10);
+  const passwordHash = await bcrypt.hash(demoPassword, 12);
+  const adminPasswordHash = passwordHash;
 
   // 1. Zonas de Entrega de Yopal con Polígonos de Cobertura
   const zones = [

@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { authenticated, merchantFor, guard } = require('../middleware/access');
 const { db } = require('../db/database');
 const { calculateDistanceKm, calculateDeliveryFare, estimateDeliveryTimeMinutes } = require('../services/geo');
 
@@ -106,7 +107,7 @@ router.get('/:idOrSlug', (req, res) => {
 });
 
 // Toggle abrir / cerrar comercio
-router.patch('/:id/toggle-open', (req, res) => {
+router.patch('/:id/toggle-open', authenticated, guard(req => merchantFor(req.actor, req.params.id)), (req, res) => {
   try {
     const { id } = req.params;
     const merchant = db.prepare('SELECT is_open FROM merchants WHERE id = ?').get(id);

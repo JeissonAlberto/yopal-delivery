@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { authenticated, roles, guard, pilotDisabled } = require('../middleware/access');
 const { v4: uuidv4 } = require('uuid');
 const { db } = require('../db/database');
 
@@ -35,77 +36,10 @@ router.get('/plans', (req, res) => {
 // ==============================================================================
 // 2. CONTRATAR / RENOVAR MEMBRESÍA (B2C O B2B)
 // ==============================================================================
-router.post('/subscribe', (req, res) => {
-  try {
-    const { user_id, plan_id, payment_method } = req.body;
+router.post('/subscribe', authenticated, pilotDisabled);
 
-    if (!user_id || !plan_id) {
-      return res.status(400).json({ error: 'Usuario y plan son requeridos' });
-    }
-
-    const plan = db.prepare('SELECT * FROM subscription_plans WHERE id = ? AND is_active = 1').get(plan_id);
-    if (!plan) {
-      return res.status(404).json({ error: 'Plan de suscripción no encontrado o inactivo' });
-    }
-
-    const user = db.prepare('SELECT id, name, email FROM users WHERE id = ?').get(user_id);
-    if (!user) {
-      return res.status(404).json({ error: 'Usuario no encontrado' });
-    }
-
-    const subId = `sub-${uuidv4().substring(0, 8)}`;
-    const quota = plan.free_delivery_allowance || 0;
-
-    // Transacción atómica de suscripción
-    const subscribeTx = db.transaction(() => {
-      // Cancelar suscripción previa activa si existía
-      db.prepare(`
-        UPDATE user_subscriptions 
-        SET status = 'cancelled' 
-        WHERE user_id = ? AND status = 'active'
-      `).run(user_id);
-
-      // Crear nueva suscripción con vigencia de 30 días
-      db.prepare(`
-        INSERT INTO user_subscriptions (
-          id, user_id, plan_id, status, free_deliveries_quota, free_deliveries_used,
-          current_period_start, current_period_end
-        ) VALUES (
-          ?, ?, ?, 'active', ?, 0,
-          datetime('now'), datetime('now', '+30 days')
-        )
-      `).run(subId, user_id, plan_id, quota);
-
-      // Otorgar bono de bienvenida en puntos de fidelización (+100 pts)
-      db.prepare(`
-        INSERT INTO loyalty_points (id, user_id, points_change, reason, reference_id)
-        VALUES (?, ?, 100, 'subscription_bonus', ?)
-      `).run(`pts-${uuidv4().substring(0, 8)}`, user_id, subId);
-    });
-
-    subscribeTx();
-
-    const createdSub = db.prepare(`
-      SELECT s.*, p.name as plan_name, p.tier, p.price_cop, p.max_delivery_subsidy_cop, p.min_order_for_free_delivery
-      FROM user_subscriptions s
-      JOIN subscription_plans p ON s.plan_id = p.id
-      WHERE s.id = ?
-    `).get(subId);
-
-    return res.status(201).json({
-      message: `¡Membresía ${plan.name} activada exitosamente!`,
-      subscription: createdSub
-    });
-  } catch (err) {
-    console.error('Error procesando suscripción:', err);
-    return res.status(500).json({ error: 'Error al procesar la membresía' });
-  }
-});
-
-// ==============================================================================
-// 3. CONSULTAR ESTADO DE MEMBRESÍA Y CUPO DE DOMICILIOS GRATIS DEL USUARIO
-// ==============================================================================
-router.get('/my-status/:userId', (req, res) => {
+const own = guard(req => req.actor.id === req.params.userId);
+router.get('/my-status/:userId', authenticated, own, (req, res) => {
   try {
     const { userId } = req.params;
 
@@ -165,7 +99,7 @@ router.get('/my-status/:userId', (req, res) => {
 // ==============================================================================
 // 4. HISTORIAL DE PUNTOS Y RECOMPENSAS
 // ==============================================================================
-router.get('/points-history/:userId', (req, res) => {
+router.get('/points-history/:userId', authenticated, own, (req, res) => {
   try {
     const { userId } = req.params;
     const history = db.prepare(`
@@ -188,7 +122,7 @@ router.get('/points-history/:userId', (req, res) => {
 // ==============================================================================
 // 5. CANCELAR MEMBRESÍA
 // ==============================================================================
-router.post('/cancel', (req, res) => {
+router.post('/cancel', authenticated, guard(req => req.actor.id === req.body.user_id), (req, res) => {
   try {
     const { user_id } = req.body;
     if (!user_id) return res.status(400).json({ error: 'user_id es requerido' });

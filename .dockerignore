@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+.env
+.env.*
+**/*.sqlite*
+**/*.db
+backups
+data
+android
+android-client
+android-driver
+*.zip

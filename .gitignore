@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
 
 # Environment & Secrets
 .env
@@ -25,3 +24,11 @@ Thumbs.db
 # Android build outputs
 android/app/build/
 android/.gradle/
+
+# Datos y archivos WAL locales
+/data/
+/backups/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
