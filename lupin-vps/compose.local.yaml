@@ -1,0 +1,32 @@
+# Private web test on the same computer. Separate keys, volumes and ports from VPS.
+name: lupin-local
+services:
+  prueba:
+    build: .
+    ports:
+      - "127.0.0.1:3276:8080"
+    environment:
+      LUPIN_LOCAL_HTTP: "1"
+      LUPIN_BIND: "0.0.0.0:8080"
+      LUPIN_DB: /var/lib/lupin/prueba.sqlite
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        od -An -N32 -tx1 /dev/urandom | tr -d ' \n' >/tmp/clave
+        export LUPIN_ADMIN_KEY="$$(cat /tmp/clave)"
+        exec /usr/local/bin/lupin
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/salud"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - ensayo:/var/lib/lupin
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  ensayo:

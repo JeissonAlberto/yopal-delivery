@@ -13,6 +13,7 @@ def test(path):
   assert len(cities)==4
   # Keep the published listings inactive.
   dataset.extend(dict(id='f0'+str(i),city=c,name='Ejemplo de prueba',category='Control',address='Lugar ficticio',source='https://example.org') for i,c in enumerate(cities))
+  dataset.extend(dict(id='ee0'+str(i),city=c,name='Segunda tienda',category='Control',address='Lugar ficticio',source='https://example.org') for i,c in enumerate(cities))
   f=Path(tmp,'test.json');f.write_text(json.dumps(dataset))
   db=Path(tmp,'lab.sqlite')
   env=dict(os.environ,LUPIN_ADMIN_KEY=key,LUPIN_DB=str(db),LUPIN_LOCAL_HTTP='1',LUPIN_BIND='127.0.0.1:0',LUPIN_CATALOG=str(f))
@@ -39,6 +40,12 @@ def test(path):
    call('/panel',data=dict(action='exit',csrf=csrf),web=web)
    assert 'Acceso al piloto' in call('/',web=web)
    for i,city in enumerate(cities):
+    if i==2:
+     # Reopen the same DB, exercising migration and persistence without lifting rate limits.
+     app.terminate();app.wait(timeout=10)
+     app=subprocess.Popen([str(path)],env=env,stdout=subprocess.PIPE,text=True)
+     base='http://'+app.stdout.readline().split()[-1]
+     assert len(call('/api/state?city='+cities[0],key)['totals'])==2
     def board(token):return call('/api/state?city='+city,token)
     def post(token,act,code=200,**d):return call('/api/action',token,{'action':act,'city':city,**d},code)
     def account(role):return post(key,'account',role=role,name='Control '+role,shop=shop)['access']
@@ -139,8 +146,64 @@ def test(path):
     assert not board(stranger)['reviews'] and not board(key)['moderation']
     assert board(buyer)['orders'][0]['reviewReason']=='spam'
     rating()
+    # Counter and delivery contend for the same two units. Exactly one may commit.
+    def stock():
+     return board(vendor)['products'][0]['available']
+    count=dict(shop=shop,id=item['id'],qty=2,revision=0)
+    post(buyer,'inventory',403,**count)
+    post(vendor,'inventory',**count)
+    post(vendor,'inventory',409,**count)
+    assert stock()==2
+    sale=dict(shop=shop,cart=cart,total=40000,paid=50000,tag=secrets.token_hex(16))
+    for user in (buyer,first,key):
+     post(user,'sale',403,**sale)
+    for changes in (dict(total=500),dict(paid=39999),dict(cart=json.dumps(json.loads(cart)*2))):
+     post(vendor,'sale',409,**{**sale,**changes})
+     assert stock()==2
+    attempt={**b,'tag':secrets.token_hex(16),'total':44200}
+    with futures.ThreadPoolExecutor(2) as pool:
+     purchase=pool.submit(post,buyer,'order',0,**attempt)
+     counter=pool.submit(post,vendor,'sale',0,**sale)
+     result=[purchase.result(),counter.result()]
+    assert sorted(result)==[200,409] and stock()==0
+    assert not board(buyer)['products']
+    if result[0]==200:
+     oid=post(buyer,'order',**attempt)['id']
+     assert 'pin' not in board(buyer)['orders'][0]
+     post(buyer,'move',id=oid,to='cancelled',**{'from':'new'})
+     post(buyer,'move',409,id=oid,to='cancelled',**{'from':'new'})
+     assert stock()==2
+    sid=post(vendor,'sale',**sale)['id']
+    assert stock()==0 and post(vendor,'sale',**sale)['id']==sid
+    post(vendor,'sale',409,**{**sale,'paid':60000})
+    post(vendor,'sale',409,**{**sale,'tag':secrets.token_hex(16)})
+    post(vendor,'inventory',409,**{**count,'revision':1})
+    post(buyer,'void_sale',403,shop=shop,id=sid)
+    post(vendor,'void_sale',shop=shop,id=sid)
+    post(vendor,'void_sale',409,shop=shop,id=sid)
+    assert stock()==2
+    # Recheck cancellation even if the register won the race.
+    oid=post(buyer,'order',**{**attempt,'tag':secrets.token_hex(16)})['id']
+    assert stock()==0
+    post(vendor,'move',id=oid,to='cancelled',**{'from':'new'})
+    assert stock()==2
+    other='ee0'+str(i)
+    post(key,'approve',shop=other,verified='si',fee=5000)
+    outsider=post(key,'account',role='proveedor',name='Otra tienda',shop=other)['access']
+    post(outsider,'sale',403,**sale)
+    post(outsider,'sale',409,**{**sale,'shop':other})
+    post(outsider,'void_sale',403,shop=shop,id=sid)
+    post(outsider,'inventory',403,**count)
+    call('/entrada',web=web,data={'key':outsider})
+    call('/caja?ticket='+sid,web=web,code=404)
+    post(outsider,'demo',403)
+    post(key,'approve',shop=shop,fee=4200)
+    post(vendor,'sale',409,**{**sale,'tag':secrets.token_hex(16)})
+    post(key,'approve',shop=shop,verified='si',fee=4200)
+    print('OK',city,'POS, totales, aislamiento, concurrencia, anulación y existencias')
     # Replacing a vendor key closes active web sessions and invalidates the old API key.
     call('/entrada',web=web,data={'key':vendor})
+    assert 'Recibo anulado' in call('/caja?ticket='+sid,web=web)
     uid=board(vendor)['user']['id']
     post(stranger,'rotate',403,id=uid)
     replacement=post(key,'rotate',id=uid)['access']
@@ -156,9 +219,10 @@ def test(path):
     assert conn.execute("SELECT COUNT(*) FROM shops WHERE approved=1 AND category!='Control'").fetchone()[0]==0
     assert conn.execute("SELECT COUNT(*) FROM reviews").fetchone()[0]==4
     assert conn.execute("SELECT COUNT(*) FROM orders WHERE pin!=''").fetchone()[0]==0
+    assert conn.execute("SELECT COUNT(*) FROM counter_sales WHERE voided IS NOT NULL").fetchone()[0]==4
     assert conn.execute("PRAGMA foreign_key_check").fetchall()==[]
     assert conn.execute("PRAGMA integrity_check").fetchone()[0]=='ok'
-   for _ in range(11):call('/entrada',data={'key':'no'})
+   for _ in range(14):call('/entrada',data={'key':'no'})
    call('/entrada',data={'key':'no'},headers={'X-Lupin-Peer':'10.1.1.1'},code=429)
    call('/salud')
   finally:

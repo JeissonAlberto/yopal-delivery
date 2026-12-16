@@ -2,6 +2,12 @@
 
 Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca capital y Puerto Carreño, Vichada.
 
+## Arranque rápido · Versión 0.5
+
+**[Prueba en tu PC, instalación en VPS y guía por perfil](lupin-vps/INICIO.md)** · [Pruebas y criterios de calidad](lupin-vps/CALIDAD.md)
+
+El servidor Rust incluye una tienda ficticia opcional por ciudad, caja POS del proveedor, inventario compartido, cambio, recibos de ensayo y anulaciones. Las apps nativas de comprador y repartidor utilizan el mismo servidor. Para ensayar la facturación hay una exportación simulada con verificación local. El piloto no emite documentos fiscales ni cobra dinero.
+
 ## Piloto guiado de Saravena
 
 Desde la tienda privada, selecciona **Saravena → Iniciar prueba guiada** o abre [el recorrido](public/piloto/saravena.html) en la ruta `/piloto/saravena.html` del servidor de laboratorio. La prueba necesita los perfiles de la simulación habilitados. La página no crea pedidos al abrirse.

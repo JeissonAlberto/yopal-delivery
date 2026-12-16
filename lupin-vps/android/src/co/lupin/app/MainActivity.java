@@ -27,7 +27,7 @@ public final class MainActivity extends Activity {
  final Handler handler=new Handler(Looper.getMainLooper());
  final Map<String,Integer> quantities=new LinkedHashMap<>();
  final Map<String,JSONObject> selection=new LinkedHashMap<>();
- boolean rider,busy=false,resumed=false;
+ boolean onlyOpen=false,rider,busy=false,resumed=false;
  String role,base="",token="",city="yopal",term="",category="",tab="home",bagShop="",bagTitle="",draft="",point="",notice="";
  int fee,limit=24,version=0;
  JSONArray offline=new JSONArray(),shops=new JSONArray(),products=new JSONArray(),orders=new JSONArray();
@@ -54,6 +54,10 @@ public final class MainActivity extends Activity {
   page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setBackgroundColor(PAPER);
   page.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets.consumeSystemWindowInsets();});
   setContentView(page);
+  if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+   android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->{
+    if(!busy){if(tab.equals("home"))finish();else go("home");}
+   });
   draw();
   executor.execute(()->{try(InputStream s=getAssets().open("comercios.json")){
    final JSONArray data=new JSONArray(read(s));
@@ -87,12 +91,13 @@ public final class MainActivity extends Activity {
  void note(LinearLayout p,String s){text(p,s,14,MUTED,false);}
  void section(LinearLayout p,String s){text(p,s,20,INK,true);}
  Button btn(LinearLayout p,String s,boolean active,Runnable action){
-  Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(46));b.setTextSize(14);
+  Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setTextSize(14);
   b.setTypeface(Typeface.DEFAULT_BOLD);b.setTextColor(active?INK:0xff3a3a35);b.setBackground(box(active?ORANGE:0xffedece6,13));space(b,6,7);
   b.setOnClickListener(v->{if(!busy)action.run();});put(p,b,9);return b;
  }
  EditText input(LinearLayout p,String hint,String value,int flags,int max){
-  EditText v=new EditText(this);v.setSingleLine(true);v.setHint(hint);v.setContentDescription(hint);v.setTextSize(16);v.setInputType(flags);v.setTextColor(INK);v.setHintTextColor(MUTED);v.setBackground(box(0xffeeeee9,12));v.setFilters(new InputFilter[]{new InputFilter.LengthFilter(max)});v.setText(value);space(v,12,13);put(p,v,10);return v;
+  EditText v=new EditText(this);v.setSingleLine(true);v.setHint(hint);v.setMinimumHeight(dp(48));v.setId(View.generateViewId());v.setSaveEnabled(false);
+  TextView label=text(p,hint,14,INK,true);label.setLabelFor(v.getId());v.setTextSize(16);v.setInputType(flags);v.setTextColor(INK);v.setHintTextColor(MUTED);v.setBackground(box(0xffeeeee9,12));v.setFilters(new InputFilter[]{new InputFilter.LengthFilter(max)});v.setText(value);space(v,12,13);put(p,v,10);return v;
  }
  void changed(EditText e,java.util.function.Consumer<String> f){
   e.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int b,int n){}public void onTextChanged(CharSequence s,int a,int b,int n){}public void afterTextChanged(Editable s){f.accept(s.toString());}});
@@ -112,9 +117,11 @@ public final class MainActivity extends Activity {
   LinearLayout head=group(page,false,0);head.setBackgroundColor(INK);space(head,18,12);
   text(head,"LUPIN express   /   "+(rider?"Repartidor":"Comprador"),20,WHITE,true);
   text(head,(account==null?"Directorio local":account.optString("name"))+"   ·   "+title(),13,0xffffac7f,true);
+  boolean wrap=getResources().getConfiguration().screenWidthDp<370||getResources().getConfiguration().fontScale>1.2f;
   LinearLayout tabs=group(page,true,0);space(tabs,8,3);
   btn(tabs,"Locales",tab.equals("home"),()->go("home"));
   if(!rider)btn(tabs,"Bolsa"+(quantities.isEmpty()?"":" ("+count()+")"),tab.equals("bag"),()->go("bag"));
+  if(wrap&&!rider){tabs=group(page,true,0);space(tabs,8,0);}
   btn(tabs,rider?"Repartos":"Pedidos",tab.equals("orders"),()->go("orders"));
   btn(tabs,account==null?"Acceso":"Cuenta",tab.equals("login"),()->go("login"));
   alert=text(page,notice,14,0xff8b310a,true);space(alert,16,7);alert.setVisibility(notice.isEmpty()?View.GONE:View.VISIBLE);
@@ -125,6 +132,12 @@ public final class MainActivity extends Activity {
   note(content,"Piloto privado · Sin cobros reales. Usa únicamente datos de prueba.");
  }
  void home(){
+  if(account==null){
+   LinearLayout start=card(content);
+   section(start,rider?"¿Listo para repartir?":"¿Quieres hacer un pedido?");
+   note(start,"El directorio funciona sin cuenta. Para "+(rider?"aceptar entregas":"pedir")+" necesitas tu clave de prueba.");
+   btn(start,"Conectar "+role,true,()->go("login"));
+  }else if(rider)btn(content,"Ir a mis repartos",true,()->go("orders"));
   LinearLayout lead=card(content);section(lead,"Negocios y servicios");
   if(account==null)choose(lead,CITIES,Arrays.asList(CODES).indexOf(city),i->{city=CODES[i];prefs.edit().putString("city",city).apply();term=category="";local();limit=24;draw();});
   note(lead,"La ficha no implica afiliación, cupos ni disponibilidad. Consulta la fuente de cada local.");
@@ -132,7 +145,8 @@ public final class MainActivity extends Activity {
   TreeSet<String> kinds=new TreeSet<>();for(int i=0;i<shops.length();i++)kinds.add(shops.optJSONObject(i).optString("category"));
   ArrayList<String> opts=new ArrayList<>();opts.add("Todas las categorías");opts.addAll(kinds);
   if(!opts.contains(category))category="";
-  choose(lead,opts.toArray(new String[0]),Math.max(0,opts.indexOf(category)),i->{category=i==0?"":opts.get(i);limit=24;list();draw();});
+  choose(lead,opts.toArray(new String[0]),Math.max(0,opts.indexOf(category)),i->{category=i==0?"":opts.get(i);limit=24;draw();});
+  if(account!=null&&!rider)btn(lead,onlyOpen?"Ver también el directorio":"Solo abiertos para pedir",onlyOpen,()->{onlyOpen=!onlyOpen;limit=24;draw();});
   if(account!=null&&!rider&&ratingsAvailable)btn(lead,topRated?"Ordenar por disponibilidad":"Mejor calificados",topRated,()->{topRated=!topRated;limit=24;draw();});
   if(account!=null)btn(lead,"Actualizar disponibilidad",false,()->refresh(false));
   results=group(content,false,5);changed(q,s->{term=s;limit=24;handler.removeCallbacks(searchLater);handler.postDelayed(searchLater,160);});list();
@@ -150,6 +164,7 @@ public final class MainActivity extends Activity {
   });
   for(JSONObject o:display){
    String name=o.optString("name"),kind=o.optString("category"),address=o.optString("address");
+   if(onlyOpen&&(o.optInt("approved")!=1||o.optInt("open")!=1))continue;
    if(!category.isEmpty()&&!kind.equals(category))continue;
    String match=index.get(o);if(match==null){match=fold(name+" "+address+" "+kind);index.put(o,match);}boolean ok=true;for(String t:tokens)if(!match.contains(t)){ok=false;break;}
    if(!ok||++n>limit)continue;
@@ -167,23 +182,26 @@ public final class MainActivity extends Activity {
   }
   amount.setText(n+" resultados en "+title().split(" · ")[0]);
   if(n>limit)btn(results,"Mostrar más",false,()->{limit+=24;list();});
-  if(n==0)note(results,"Cambia el filtro o revisa otra ciudad.");
+  if(n==0){
+   note(results,onlyOpen?"No hay locales abiertos con estos filtros.":"No hay resultados con estos filtros.");
+   btn(results,"Limpiar filtros",false,()->{term=category="";onlyOpen=topRated=false;limit=24;draw();});
+  }
  }
  void external(String link){
   if(!link.startsWith("https://"))return;
   try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(link)));}catch(Exception e){message("No hay navegador disponible.");}
  }
  void products(JSONObject s){
-  tab="products";content.removeAllViews();scrolling.scrollTo(0,0);
+  handler.removeCallbacks(searchLater);tab="products";content.removeAllViews();scrolling.scrollTo(0,0);
   btn(content,"Volver a locales",false,()->go("home"));section(content,s.optString("name"));
   if(s.has("rating"))btn(content,score(s.optJSONObject("rating"))+"  ·  Ver reseñas",false,()->opinions(s));
   note(content,"Envío por pedido · "+pesos(s.optInt("fee")));int found=0;
   for(int i=0;i<products.length();i++){
    JSONObject p=products.optJSONObject(i);if(!p.optString("shop").equals(s.optString("id")))continue;
-   found++;LinearLayout c=card(content);section(c,p.optString("name"));note(c,pesos(p.optInt("price")));
+   found++;LinearLayout c=card(content);section(c,p.optString("name"));note(c,pesos(p.optInt("price"))+(p.isNull("available")?"":" · Disponibles "+p.optInt("available")));
    btn(c,"Agregar a la bolsa",true,()->{
     if(!bagShop.isEmpty()&&!bagShop.equals(s.optString("id"))){message("Termina o vacía la bolsa del otro negocio.");return;}
-    bagShop=s.optString("id");bagTitle=s.optString("name");fee=s.optInt("fee");adjust(p,1);go("bag");
+    bagShop=s.optString("id");bagTitle=s.optString("name");fee=s.optInt("fee");int before=count();adjust(p,1);if(count()>before)go("bag");
    });
   }
   if(found==0)note(content,"No hay productos habilitados todavía.");
@@ -192,6 +210,7 @@ public final class MainActivity extends Activity {
  void clear(){selection.clear();quantities.clear();bagShop=bagTitle=point=draft="";fee=0;}
  void adjust(JSONObject p,int inc){
   String id=p.optString("id");int n=quantities.getOrDefault(id,0)+inc;
+  if(inc>0&&!p.isNull("available")&&n>p.optInt("available")){message("Solo quedan "+p.optInt("available")+" unidades. Actualiza el catálogo.");return;}
   if(n>20||count()+inc>30){message("Máximo 20 unidades por producto y 30 en total.");return;}
   if(n<1){selection.remove(id);quantities.remove(id);}else{quantities.put(id,n);selection.put(id,p);}
   if(quantities.isEmpty())clear();draft=UUID.randomUUID().toString();
@@ -212,7 +231,11 @@ public final class MainActivity extends Activity {
    if(point.trim().length()<2){message("Indica el punto de entrega de prueba.");return;}
    submit(new Uri.Builder().appendQueryParameter("action","order").appendQueryParameter("tag",draft).appendQueryParameter("shop",bagShop).appendQueryParameter("cart",lines.toString()).appendQueryParameter("dest",point).appendQueryParameter("total",String.valueOf(total)),true);
   });
-  btn(content,"Seguir comprando",false,()->go("home"));btn(content,"Vaciar bolsa",false,()->{clear();draw();});
+  btn(content,"Seguir en este local",false,()->{
+   for(int i=0;i<shops.length();i++){JSONObject s=shops.optJSONObject(i);if(bagShop.equals(s.optString("id"))){products(s);return;}}
+   go("home");
+  });
+  btn(content,"Vaciar bolsa",false,()->new AlertDialog.Builder(this).setMessage("¿Quitar todos los productos?").setPositiveButton("Vaciar",(d,w)->{clear();draw();}).setNegativeButton("Volver",null).show());
  }
  void login(){
   LinearLayout c=card(content);
@@ -220,34 +243,43 @@ public final class MainActivity extends Activity {
    section(c,account.optString("name"));note(c,title()+" · "+role);note(c,base);
    btn(c,"Actualizar",true,()->refresh(false));btn(c,"Cerrar sesión",false,()->{logout();go("home");});return;
   }
-  section(c,"Conectar "+role);note(c,"Usa la dirección HTTPS de tu VPS de confianza y la clave individual creada por el administrador. La clave se conserva solo en memoria.");
-  EditText host=input(c,"https://tu-dominio",base,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,160);
+  section(c,"Conectar "+role);note(c,"1. Verifica el dominio con el administrador. 2. Pega tu clave personal. Solo se conserva en memoria. Nunca uses la clave de administración.");
+  EditText host=input(c,"Dominio del piloto",base,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,160);
+  host.setHint("pedidos.tudominio.co");
   EditText key=input(c,"Clave de "+role,"",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,100);
   key.setSaveEnabled(false);key.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
   key.setImeOptions(key.getImeOptions()|EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
   btn(c,"Entrar al piloto",true,()->{
    String value=host.getText().toString().trim().replaceFirst("/$","");String credential=key.getText().toString().trim();
+   if(!value.contains("://"))value="https://"+value;
    if(!value.matches("https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?")||!credential.matches("[a-f0-9]{64}")){message("Revisa el dominio HTTPS y la clave de 64 caracteres.");return;}
    base=value;token=credential;key.setText("");refresh(false);
   });
  }
- void logout(){version++;topRated=false;reviews=new JSONArray();driverStats=null;ratingsAvailable=false;orderLimit=25;account=null;token="";products=new JSONArray();orders=new JSONArray();clear();term=category="";local();}
+ void logout(){version++;onlyOpen=false;topRated=false;reviews=new JSONArray();driverStats=null;ratingsAvailable=false;orderLimit=25;account=null;token="";products=new JSONArray();orders=new JSONArray();clear();term=category="";local();}
  String stage(String s){switch(s){case "ready":return "Listo para recoger";case "new":return "Por aceptar";case "preparing":return "En preparación";case "assigned":return "Asignado";case "route":return "En camino";case "done":return "Entregado";case "cancelled":return "Cancelado";default:return "En revisión";}}
  void history(){
   if(account==null){section(content,rider?"Tus repartos":"Tus pedidos");note(content,"Inicia sesión para consultar la operación de tu ciudad.");btn(content,"Conectar cuenta",true,()->go("login"));return;}
   btn(content,"Actualizar",false,()->refresh(false));
-  if(rider&&ratingsAvailable){LinearLayout trust=card(content);section(trust,"Tus calificaciones");text(trust,score(driverStats),18,GREEN,true);note(trust,"Promedio de todas tus entregas calificadas. Se protege la identidad de quien opina.");}
+
   int done=0,active=0;long cost=0;
   for(int i=0;i<orders.length();i++){JSONObject o=orders.optJSONObject(i);String st=o.optString("stage");if(st.equals("done")){done++;cost+=o.optInt(rider?"fee":"total");}else if(!st.equals("cancelled")&&!st.equals("ready"))active++;}
-  section(content,done+" entregas · "+pesos(cost));note(content,rider?"Valor de envíos completados en los registros visibles. Sin liquidación real.":"Total entregado en los registros visibles.");
+  if(rider){
+   section(content,active>0?"Tu entrega en curso":"Entregas disponibles");
+   note(content,active>0?"Termina esta entrega antes de aceptar otra.":"Acepta una entrega para ver el destino. Actualización cada 15 segundos.");
+  }else section(content,"Mis pedidos");
   if(orders.length()==0)note(content,rider?"Los pedidos aparecerán cuando estén listos para recoger.":"Aún no tienes pedidos.");
   for(int i=0;i<Math.min(orderLimit,orders.length());i++){
    JSONObject o=orders.optJSONObject(i);String st=o.optString("stage"),name=o.optString("name");
+   if(rider&&active>0&&st.equals("ready"))continue;
    LinearLayout c=card(content);text(c,stage(st)+"  ·  "+o.optString("id"),13,GREEN,true);section(c,name);
-   if(rider){note(c,"Recoger · "+o.optString("pickup"));btn(c,"Ver punto de recogida",false,()->external("https://www.google.com/maps/search/?api=1&query="+Uri.encode(name+" "+o.optString("pickup"))));}
-   note(c,o.optString("summary"));note(c,"Entrega · "+o.optString("dest"));note(c,"Total "+pesos(o.optInt("total"))+" · Envío "+pesos(o.optInt("fee")));
+   if(rider&&!st.equals("done")&&!st.equals("cancelled")){note(c,"Recoger · "+o.optString("pickup"));btn(c,"Ver punto de recogida",false,()->external("https://www.google.com/maps/search/?api=1&query="+Uri.encode(name+" "+o.optString("pickup")+" "+title()+" Colombia")));}
+   if(!rider||st.equals("assigned")||st.equals("route")){
+    note(c,o.optString("summary"));note(c,"Entrega · "+o.optString("dest"));
+   }note(c,"Total "+pesos(o.optInt("total"))+" · Envío "+pesos(o.optInt("fee")));
    if(!rider){
-    if(o.has("pin"))section(c,"PIN de entrega · "+o.optString("pin"));
+    if(o.has("pin")&&st.equals("route")){section(c,"PIN de entrega · "+o.optString("pin"));note(c,"Comparte el PIN solo al recibir tu pedido.");}
+    else if(!st.equals("done")&&!st.equals("cancelled"))note(c,"Tu PIN aparecerá cuando el pedido esté en camino.");
     if(!o.optString("driverName").isEmpty())note(c,"Repartidor · "+o.optString("driverName"));
     if(st.equals("done")&&ratingsAvailable){
      if(o.has("shopScore")){
@@ -257,12 +289,18 @@ public final class MainActivity extends Activity {
     }
     if(st.equals("new"))btn(c,"Cancelar pedido",false,()->new AlertDialog.Builder(this).setMessage("¿Cancelar esta prueba?").setPositiveButton("Cancelar pedido",(d,w)->move(o,"cancelled","")).setNegativeButton("Volver",null).show());
    }else if(st.equals("ready")&&active==0)btn(c,"Aceptar entrega",true,()->move(o,"assigned",""));
-   else if(st.equals("assigned")){btn(c,"Confirmar recogida",true,()->move(o,"route",""));btn(c,"Liberar pedido",false,()->move(o,"ready",""));}
+   else if(st.equals("assigned")){btn(c,"Confirmar recogida",true,()->move(o,"route",""));btn(c,"Liberar pedido",false,()->new AlertDialog.Builder(this).setMessage("¿Devolver el pedido a la lista de repartos?").setPositiveButton("Liberar",(d,w)->move(o,"ready","")).setNegativeButton("Volver",null).show());}
    else if(st.equals("route")){
-    EditText pin=input(c,"PIN del comprador", "",InputType.TYPE_CLASS_NUMBER,4);
+    note(c,"Al entregar el pedido, pide al comprador el PIN que aparece en Pedidos.");
+    EditText pin=input(c,"PIN de 4 dígitos", "",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD,4);
+    pin.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
     btn(c,"Confirmar entrega",true,()->{String n=pin.getText().toString();if(n.length()!=4){message("El PIN debe tener cuatro dígitos.");return;}move(o,"done",n);});
    }
   }
+  LinearLayout summary=card(content);
+  section(summary,done+" entregas · "+pesos(cost));
+  note(summary,rider?"Valor de envíos completados en los registros visibles. Sin liquidación real.":"Total entregado en los registros visibles.");
+  if(rider&&ratingsAvailable)text(summary,"Mi calificación · "+score(driverStats),16,GREEN,true);
   if(orders.length()>orderLimit)btn(content,"Mostrar más pedidos",false,()->{int y=scrolling.getScrollY();orderLimit+=25;draw();scrolling.post(()->scrolling.scrollTo(0,y));});
  }
  String score(JSONObject stats){
@@ -405,13 +443,17 @@ public final class MainActivity extends Activity {
      }
      account=state.optJSONObject("user");city=state.optString("city");orders=state.optJSONArray("orders");
      prefs.edit().putString("url",base).putString("city",city).apply();
-     if(purchase)clear();if(entering){category=term="";limit=24;}
+     if(purchase)clear();if(entering){
+      category=term="";limit=24;onlyOpen=false;
+      if(!rider)for(int i=0;i<shops.length();i++)if(shops.optJSONObject(i).optInt("open")==1){onlyOpen=true;break;}
+     }
      if(entering||form!=null)tab=rider||form!=null?"orders":"home";
      busy=false;progress.setVisibility(View.GONE);
      if(!silent||!same){
       int y=silent?scrolling.getScrollY():0;
       notice="";draw();
       if(silent)scrolling.post(()->scrolling.scrollTo(0,y));
+      if(purchase)message("Pedido enviado. Sigue su estado aquí.");
       if(form!=null&&form.startsWith("action=review&"))message("Calificación guardada. Gracias por tu opinión.");
       if(form!=null&&form.startsWith("action=report&"))message("Reporte enviado a moderación.");
      }

@@ -49,3 +49,24 @@ CREATE INDEX IF NOT EXISTS buyer_history ON orders(uid,city,stage,placed);
 CREATE INDEX IF NOT EXISTS vendor_history ON orders(shop,city,stage,placed);
 CREATE INDEX IF NOT EXISTS active_sessions ON sessions(uid,expires);
 UPDATE orders SET pin='',tries=0,lock_until=0 WHERE stage IN ('done','cancelled') AND pin!='';
+
+-- Stock is opt-in per item. NULL (no row) means manual availability.
+CREATE TABLE IF NOT EXISTS inventory (
+ product TEXT PRIMARY KEY REFERENCES products(id),
+ available INTEGER NOT NULL CHECK(available>=0),
+ revision INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS stock_moves (
+ channel TEXT NOT NULL CHECK(channel IN ('order','sale')),
+ ref TEXT NOT NULL, product TEXT NOT NULL REFERENCES inventory(product),
+ qty INTEGER NOT NULL CHECK(qty BETWEEN 1 AND 20),
+ PRIMARY KEY(channel,ref,product)
+);
+CREATE TABLE IF NOT EXISTS counter_sales (
+ id TEXT PRIMARY KEY, shop TEXT NOT NULL REFERENCES shops(id),
+ actor TEXT NOT NULL REFERENCES accounts(id), tag TEXT NOT NULL, digest TEXT NOT NULL,
+ items TEXT NOT NULL, total INTEGER NOT NULL CHECK(total>0),
+ paid INTEGER NOT NULL CHECK(paid>=total), created INTEGER NOT NULL DEFAULT (unixepoch()),
+ voided INTEGER, void_actor TEXT REFERENCES accounts(id), UNIQUE(shop,tag)
+);
+CREATE INDEX IF NOT EXISTS shop_receipts ON counter_sales(shop,created DESC);

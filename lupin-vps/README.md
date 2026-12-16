@@ -1,4 +1,8 @@
-# LUPIN Express · VPS y Android
+# LUPIN Express · VPS y Android 0.5
+
+**[Empezar en PC o VPS, instalar las APK y probar la caja POS](INICIO.md)** · [Seguridad y validación de uso](CALIDAD.md)
+
+La caja está en el panel del proveedor. Incluye inventario opcional compartido con domicilios, cambio, recibos de prueba, resumen diario y anulaciones. No emite facturas ni documentos equivalentes ante la DIAN.
 
 Este paquete prepara el piloto privado para un VPS Linux con Docker Engine y el complemento Compose v2. Incluye un servidor Rust, SQLite, dos APK compilables con Android SDK y el panel web de administración y proveedores. El servicio no procesa dinero, no contacta a comercios y no publica aplicaciones en Google Play.
 
@@ -11,15 +15,15 @@ En Hostinger selecciona un VPS Linux con Docker y acceso SSH. La aplicación nec
 - Crea el registro A de `pedidos` hacia la IP pública del VPS en el servicio que controla el DNS. Si existe un AAAA de ese subdominio, comprueba que llegue al mismo servidor por IPv6.
 - Usa puertos TCP 80 y 443 disponibles en el VPS. Si tienes otro proxy, adapta su configuración para compartir esos puertos antes de iniciar este paquete. El servidor Rust y SQLite quedan detrás de Caddy. No expongas el 8080 en Internet.
 - Mantén el acceso SSH autorizado. El instalador conserva el cortafuegos, el DNS, las cuentas del sistema y los otros proyectos.
-- Una vez que el DNS resuelva al VPS, copia allí el archivo y entra por SSH. Los siguientes comandos suponen que el ZIP está en el directorio actual y que tienes `unzip`, `openssl`, `curl` y Docker instalados.
+- Una vez que el DNS resuelva al VPS, copia allí el archivo y entra por SSH. Los comandos siguientes requieren Git, OpenSSL, curl y Docker con Compose v2.
 
 ```bash
-unzip LUPIN_VPS_Oracle_Hostinger_v040.zip
-cd lupin-vps
+git clone https://github.com/JeissonAlberto/yopal-delivery.git lupin
+cd lupin/lupin-vps
 bash ops/instalar.sh pedidos.tudominio.co
 ```
 
-Si llegaste por Git, entra en `lupin-vps` desde la raíz del repositorio y ejecuta el mismo comando de instalación. En ambos casos reemplaza el dominio de ejemplo. El primer inicio descarga las imágenes y compila Rust. El archivo `.env` se crea en el VPS con permisos privados y una clave aleatoria. En una actualización se conservan esa clave y el volumen de datos. No subas ese archivo a Git ni lo envíes por chat.
+Sustituye el dominio de ejemplo. Si ya tienes el repositorio, haz copia con `bash ops/backup.sh` desde `lupin-vps` antes de actualizar un servicio activo. Revisa los cambios locales, actualiza con `git pull --ff-only` desde la rama principal y repite el comando de instalación en el mismo directorio. El primer inicio descarga las imágenes y compila Rust. El archivo `.env` se crea en el VPS con permisos privados y una clave aleatoria. En una actualización se conservan esa clave y el volumen de datos. No subas ese archivo a Git ni lo envíes por chat.
 
 ```bash
 docker compose ps
@@ -51,7 +55,7 @@ El piloto filtra patrones de contacto habituales, pero se requiere revisión hum
 
 ### Accesos y seguimiento
 
-El servidor decide el perfil y la ciudad desde la clave. El proveedor no recibe el destino. El repartidor solo lo recibe mientras tenga el viaje asignado o en ruta. Al finalizar o cancelar se borra el PIN de la tabla operativa. La base y los respaldos requieren protección adicional y una política de retención antes de usar datos reales.
+El PIN solo se entrega al comprador durante la etapa en camino. El servidor decide el perfil y la ciudad desde la clave. El proveedor no recibe el destino. El repartidor solo lo recibe mientras tenga el viaje asignado o en ruta. Al finalizar o cancelar se borra el PIN de la tabla operativa. La base y los respaldos requieren protección adicional y una política de retención antes de usar datos reales.
 
 En **Accesos por ciudad**, **Cambiar clave y cerrar sesiones** invalida la clave y sesiones anteriores sin interrumpir pedidos. **Revocar acceso** retira la cuenta cuando ya no tiene viajes ni pedidos pendientes. El inicio web admite cinco sesiones simultáneas por cuenta. Se comprueban origen y token de formulario, y se aplican límites de 20 inicios por minuto y 480 solicitudes restantes por IP en una ventana de un minuto por proceso. Los clientes de una misma red pueden compartir ese límite.
 

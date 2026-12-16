@@ -39,3 +39,23 @@ fn rejects_short_bootstrap_keys_and_unsafe_sources() {
     assert!(initialize(&mut db, "demo", "[]").is_err());
     assert!(initialize(&mut db,&random(32),r#"[{"id":"123","name":"Prueba","address":"Ejemplo","city":"arauca","category":"Test","source":"http://example.org"}]"#).is_err());
 }
+
+#[test]
+fn demo_survives_restart_and_repeated_setup_without_restocking() {
+    let mut db = Connection::open_in_memory().unwrap();
+    let catalog = include_str!("../data/comercios.json");
+    let key = random(32);
+    initialize(&mut db, &key, catalog).unwrap();
+    let root = login(&db, &key).unwrap();
+    let d = Fields::from([
+        ("action".into(), "demo".into()),
+        ("city".into(), "saravena".into()),
+    ]);
+    let result = actions::mutate(&mut db, &root, &d).unwrap();
+    let id = result["id"].as_str().unwrap();
+    db.execute("UPDATE inventory SET available=1", []).unwrap();
+    initialize(&mut db, &key, catalog).unwrap();
+    assert_eq!(actions::mutate(&mut db, &root, &d).unwrap(), result);
+    let count:i64=db.query_row("SELECT count(*) FROM products p JOIN shops s ON s.id=p.shop JOIN inventory i ON p.id=i.product WHERE s.listed AND s.id=? AND i.available=1",[id],|r|r.get(0)).unwrap();
+    assert_eq!(count, 2);
+}

@@ -1,10 +1,4 @@
 use super::*;
-#[derive(Deserialize)]
-struct Line {
-    id: String,
-    qty: i64,
-    price: i64,
-}
 fn order(db: &Connection, u: &User, d: &Fields) -> Result<String> {
     check(u.role == "comprador", "Solo para compradores.")?;
     let tag = label(d, "tag", 64)?;
@@ -26,39 +20,12 @@ fn order(db: &Connection, u: &User, d: &Fields) -> Result<String> {
         )
         .optional()?
         .ok_or(Issue(409, "Negocio no habilitado."))?;
-    let lines: Vec<Line> =
-        serde_json::from_str(field(d, "cart")).map_err(|_| Issue(400, "Revisa la bolsa."))?;
-    check(
-        (1..=30).contains(&lines.len()),
-        "Revisa la cantidad de productos.",
-    )?;
-    let (mut qty, mut total, mut summary) = (0, fee, Vec::new());
-    let mut seen = std::collections::HashSet::new();
-    for line in lines {
-        check(
-            seen.insert(line.id.clone()),
-            "Cada producto debe ocupar una sola línea.",
-        )?;
-        check((1..=20).contains(&line.qty), "Cantidad no permitida.")?;
-        qty += line.qty;
-        check(qty <= 30, "Máximo 30 unidades.")?;
-        let (name, price) = db
-            .query_row(
-                "SELECT name,price FROM products WHERE id=? AND shop=? AND active",
-                params![line.id, shop],
-                |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
-            )
-            .optional()?
-            .ok_or(Issue(409, "Producto no disponible."))?;
-        check(line.price == price, "El precio cambió. Revisa la bolsa.")?;
-        total += line.qty * price;
-        summary.push(format!("{} × {} (COP {})", line.qty, name, price));
-    }
-    check(
-        number(d, "total", 100, 301000000)? == total,
-        "Cambió el total. Actualiza el catálogo.",
-    )?;
     let id = random(7);
+    let (items, total) = pos::reserve(db, d, shop, "order", &id, fee)?;
+    let summary: Vec<_> = items
+        .iter()
+        .map(|item| format!("{} × {} (COP {})", item.qty, item.name, item.price))
+        .collect();
     let pin = OsRng.gen_range(1000..=9999).to_string();
     db.execute("INSERT INTO orders(id,uid,tag,shop,city,summary,dest,total,fee,stage,pin) VALUES(?,?,?,?,?,?,?,?,?,'new',?)",params![id,u.id,tag,shop,u.city,summary.join(" · "),dest,total,fee,pin])?;
     db.execute(
@@ -110,6 +77,9 @@ fn advance(db: &Connection, u: &User, d: &Fields) -> Result<String> {
         )? == 1,
         "Este pedido ya cambió.",
     )?;
+    if to == "cancelled" {
+        pos::restore(db, "order", id)?;
+    }
     if matches!(to, "done" | "cancelled") {
         db.execute(
             "UPDATE orders SET pin='',tries=0,lock_until=0 WHERE id=?",
@@ -133,7 +103,40 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
         )?;
         check(exists, "Elige un negocio de la ciudad.")?;
     }
+    // Clients before 0.5 send a toggle. The panel submits an explicit target to make retries safe.
+    let desired = if matches!(action, "hours" | "stock") && d.contains_key("desired") {
+        Some(number(d, "desired", 0, 1)?)
+    } else {
+        None
+    };
     let subject = match action {
+        "demo" if u.admin() => {
+            let idx = CITIES
+                .iter()
+                .position(|(id, _)| *id == city)
+                .ok_or(Issue(409, "Ciudad inválida."))?;
+            let id = format!("de0000000000000{idx}");
+            let name = format!("Tienda ficticia · {}", CITIES[idx].1);
+            let added=tx.execute("INSERT OR IGNORE INTO shops(id,city,name,category,address,source,approved,opened,fee)
+                VALUES(?,?,?,'Ensayo privado','Punto de prueba','https://example.org/',1,1,3500)",params![id,city,name])?;
+            if added == 1 {
+                for (title, price) in [("Café de prueba", 3000), ("Pan de prueba", 1500)] {
+                    let product = random(10);
+                    tx.execute(
+                        "INSERT INTO products(id,shop,name,price) VALUES(?,?,?,?)",
+                        params![product, id, title, price],
+                    )?;
+                    tx.execute(
+                        "INSERT INTO inventory(product,available) VALUES(?,20)",
+                        [product],
+                    )?;
+                }
+            } else {
+                let demo:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM shops WHERE id=? AND city=? AND category='Ensayo privado')",params![id,city],|r|r.get(0))?;
+                check(demo, "Identificador reservado.")?;
+            }
+            id
+        }
         "account" if u.admin() => {
             let role = field(d, "role");
             let name = label(d, "name", 54)?;
@@ -189,8 +192,8 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
         "hours" if !shop.is_empty() && u.manages(shop) => {
             check(
                 tx.execute(
-                    "UPDATE shops SET opened=1-opened WHERE id=? AND approved=1",
-                    [shop],
+                    "UPDATE shops SET opened=COALESCE(?,1-opened) WHERE id=? AND approved=1",
+                    params![desired, shop],
                 )? == 1,
                 "Primero debes validar el comercio.",
             )?;
@@ -200,19 +203,22 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
             let name = label(d, "name", 72)?;
             let price = number(d, "price", 100, 10_000_000)?;
             let id = random(10);
-            tx.execute("INSERT INTO products(id,shop,name,price,active) VALUES(?,?,?,?,1) ON CONFLICT(shop,name) DO UPDATE SET price=excluded.price,active=1",params![id,shop,name,price])?;
+            tx.execute("INSERT INTO products(id,shop,name,price,active) VALUES(?,?,?,?,1) ON CONFLICT(shop,name) DO UPDATE SET price=excluded.price",params![id,shop,name,price])?;
             shop.into()
         }
         "stock" if !shop.is_empty() && u.manages(shop) => {
             check(
                 tx.execute(
-                    "UPDATE products SET active=1-active WHERE id=? AND shop=?",
-                    params![field(d, "id"), shop],
+                    "UPDATE products SET active=COALESCE(?,1-active) WHERE id=? AND shop=?",
+                    params![desired, field(d, "id"), shop],
                 )? == 1,
                 "Producto desconocido.",
             )?;
             shop.into()
         }
+        "inventory" => pos::inventory(&tx, u, d)?,
+        "sale" => pos::sale(&tx, u, d)?,
+        "void_sale" => pos::void_sale(&tx, u, d)?,
         "review" => reviews::create(&tx, u, d)?,
         "report" => reviews::report(&tx, u, d)?,
         "moderate" if u.admin() => reviews::moderate(&tx, d)?,

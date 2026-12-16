@@ -17,8 +17,11 @@ use std::{
 };
 use subtle::ConstantTimeEq;
 mod actions;
+mod billing;
 mod guard;
 mod panel;
+mod pos;
+mod register;
 mod reviews;
 
 type Fields = HashMap<String, String>;
@@ -172,17 +175,17 @@ fn sql(db: &Connection, s: &str, p: impl rusqlite::Params) -> Result<Value> {
 }
 fn order_list(db: &Connection, u: &User, city: &str) -> Result<Value> {
     check(u.permitted(city), "Ciudad no autorizada.")?;
-    let mut orders=sql(db,"SELECT o.id,o.shop,s.name,o.summary,
+    let mut orders=sql(db,"SELECT o.id,o.shop,s.name,CASE WHEN ?2='repartidor' AND o.stage NOT IN ('assigned','route') THEN 'Detalle privado' ELSE o.summary END summary,
        CASE WHEN ?2='proveedor' OR (?2='repartidor' AND o.stage NOT IN ('assigned','route'))
          THEN 'Privado' ELSE o.dest END dest,o.stage,o.total,o.fee,
        CASE WHEN ?2='admin' THEN o.driver END driver,COALESCE(d.name,'') driverName,
-       CASE WHEN ?2='comprador' AND o.stage NOT IN ('done','cancelled') THEN o.pin END pin,
+       CASE WHEN ?2='comprador' AND o.stage='route' THEN o.pin END pin,
        o.placed,s.address pickup,r.shop_score AS shopScore,r.driver_score AS driverScore,r.state AS reviewState,r.reason AS reviewReason
        FROM orders o JOIN shops s ON s.id=o.shop LEFT JOIN accounts d ON d.id=o.driver
        LEFT JOIN reviews r ON ?2='comprador' AND r.order_id=o.id
        WHERE o.city=?1 AND (?2='admin' OR (?2='proveedor' AND o.shop=?3) OR (?2='comprador' AND o.uid=?4)
           OR (?2='repartidor' AND (o.driver=?4 OR o.stage='ready')))
-       ORDER BY (o.stage IN ('done','cancelled')),o.placed DESC,o.rowid DESC LIMIT 250",params![city,u.role,u.shop,u.id])?;
+       ORDER BY (o.stage IN ('done','cancelled')),CASE WHEN ?2='repartidor' AND o.stage IN ('assigned','route') THEN 0 ELSE 1 END,o.placed DESC,o.rowid DESC LIMIT 250",params![city,u.role,u.shop,u.id])?;
     for o in orders.as_array_mut().unwrap() {
         o.as_object_mut().unwrap().retain(|_, v| !v.is_null());
     }
@@ -196,7 +199,7 @@ fn board(db: &Connection, u: &User, city: &str) -> Result<Value> {
         ""
     };
     let shops=sql(db,"SELECT id,name,category,address,source,approved,opened AS open,fee FROM shops WHERE city=?1 AND listed=1 AND (?2='' OR id=?2) ORDER BY opened DESC,approved DESC,name COLLATE NOCASE",params![city,partner])?;
-    let products=sql(db,"SELECT p.id,p.shop,p.name,p.price,p.active FROM products p JOIN shops s ON p.shop=s.id WHERE s.city=?1 AND s.listed=1 AND (?2='' OR p.shop=?2) AND (?3=1 OR (p.active=1 AND s.approved=1 AND s.opened=1)) ORDER BY p.name",params![city,partner,u.admin()||u.role=="proveedor"])?;
+    let products=sql(db,"SELECT p.id,p.shop,p.name,p.price,p.active,i.available,CASE WHEN ?3 THEN COALESCE(i.revision,0) END revision FROM products p JOIN shops s ON p.shop=s.id LEFT JOIN inventory i ON i.product=p.id WHERE s.city=?1 AND s.listed=1 AND (?2='' OR p.shop=?2) AND (?3=1 OR (p.active=1 AND COALESCE(i.available,1)>0 AND s.approved=1 AND s.opened=1)) ORDER BY p.name",params![city,partner,u.admin()||u.role=="proveedor"])?;
     let orders = order_list(db, u, city)?;
     let mut out = json!({"user":u,"city":city,"shops":shops,"products":products,"orders":orders,"pilot":true,"reviewVersion":1});
     reviews::attach(db, u, city, &mut out)?;
@@ -253,10 +256,13 @@ fn initialize(db: &mut Connection, key: &str, source: &str) -> Result<()> {
     check(!list.is_empty(), "Directorio vacío.")?;
     db.execute_batch(include_str!("schema.sql"))?;
     let tx = db.transaction()?;
-    tx.execute("UPDATE shops SET listed=0", [])?;
+    tx.execute("UPDATE shops SET listed=0 WHERE NOT (category='Ensayo privado' AND id GLOB 'de0000000000000[0-3]')", [])?;
     for a in list {
         check(
-            city_ok(&a.city) && a.source.starts_with("https://") && !a.id.is_empty(),
+            city_ok(&a.city)
+                && !a.id.starts_with("de0000000000000")
+                && a.source.starts_with("https://")
+                && !a.id.is_empty(),
             "Ficha incompleta.",
         )?;
         tx.execute("INSERT INTO shops(id,city,name,category,address,source,listed) VALUES(?,?,?,?,?,?,1) ON CONFLICT(id) DO UPDATE SET listed=1,name=excluded.name,address=excluded.address,category=excluded.category,source=excluded.source",params![a.id,a.city,a.name,a.category,a.address,a.source])?;
@@ -287,12 +293,13 @@ async fn main() {
             .expect("Falta el directorio");
     initialize(&mut db, &key, &catalog).expect("Inicio del directorio");
     let app=Router::new().route("/",get(panel::home)).route("/entrada",post(panel::enter)).route("/panel",post(panel::post_form))
+ .route("/caja/ensayo",get(billing::download)).route("/caja",get(register::home)).route("/caja.js",get(register::script))
  .route("/salud",get(health)).route("/api/state",get(state_api)).route("/api/action",post(change_api))
  .layer(axum::middleware::from_fn_with_state(guard::Guard::new(),guard::screen))
  .layer(DefaultBodyLimit::max(16384)).layer(axum::middleware::map_response(|mut response:Response|async move{
  let h=response.headers_mut();h.insert("cache-control","private, no-store".parse().unwrap());
- h.insert("content-security-policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'".parse().unwrap());
- h.insert("referrer-policy","no-referrer".parse().unwrap());h.insert("x-content-type-options","nosniff".parse().unwrap());response
+ h.entry("content-security-policy").or_insert("default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'".parse().unwrap());
+ h.insert("referrer-policy","same-origin".parse().unwrap());h.insert("x-content-type-options","nosniff".parse().unwrap());response
  })).with_state(Arc::new(Mutex::new(db)));
     let addr = env::var("LUPIN_BIND").unwrap_or("127.0.0.1:8080".into());
     let listener = tokio::net::TcpListener::bind(addr).await.expect("Puerto");
