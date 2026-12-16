@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { db } = require('../db/database');
+const { COVERAGE } = require('../config');
 
 // Métricas de Rendimiento en Vivo para Yopal Express
 router.get('/metrics', (req, res) => {
@@ -70,34 +71,35 @@ router.get('/metrics', (req, res) => {
 // Asignación manual de pedido desde la Torre de Control
 router.post('/dispatch-manual', (req, res) => {
   try {
-    const { order_id, driver_id } = req.body;
-    if (!order_id || !driver_id) {
-      return res.status(400).json({ error: 'order_id y driver_id son requeridos' });
+    const { order_id, driver_id } = req.body || {};
+    if (typeof order_id !== 'string' || typeof driver_id !== 'string' || !order_id || !driver_id) {
+      return res.status(400).json({ error: 'Indica un pedido y un repartidor.' });
     }
 
-    const driver = db.prepare('SELECT * FROM drivers WHERE id = ?').get(driver_id);
-    if (!driver) return res.status(404).json({ error: 'Repartidor no encontrado' });
-
-    db.prepare(`
-      UPDATE orders
-      SET driver_id = ?, driver_name = ?, driver_phone = ?, status = 'driver_assigned'
-      WHERE id = ?
-    `).run(driver.id, driver.name, driver.phone, order_id);
-
-    db.prepare(`
-      UPDATE drivers
-      SET is_busy = 1, current_order_id = ?
-      WHERE id = ?
-    `).run(order_id, driver.id);
+    const reserve = db.transaction(() => {
+      const order = db.prepare('SELECT id, status, driver_id, delivery_lat, delivery_lng FROM orders WHERE id = ?').get(order_id);
+      const driver = db.prepare('SELECT id, name, phone, lat, lng, is_online, is_busy, current_order_id FROM drivers WHERE id = ?').get(driver_id);
+      if (!order || !driver) return { status: 404, error: 'Pedido o repartidor no encontrado.' };
+      if (order.status !== 'ready_for_pickup' || order.driver_id || !COVERAGE.contains(order.delivery_lat, order.delivery_lng)) {
+        return { status: 409, error: 'El pedido no está disponible para despacho en esta ciudad.' };
+      }
+      if (!driver.is_online || driver.is_busy || driver.current_order_id || !COVERAGE.contains(driver.lat, driver.lng)) {
+        return { status: 409, error: 'El repartidor no está disponible en la zona piloto.' };
+      }
+      db.prepare("UPDATE orders SET driver_id = ?, driver_name = ?, driver_phone = ?, status = 'driver_assigned' WHERE id = ?")
+        .run(driver.id, driver.name, driver.phone, order.id);
+      db.prepare('UPDATE drivers SET is_busy = 1, current_order_id = ? WHERE id = ?').run(order.id, driver.id);
+      return { driver: { id: driver.id, name: driver.name } };
+    });
+    const assigned = reserve.immediate();
+    if (assigned.error) return res.status(assigned.status).json({ error: assigned.error });
 
     const io = req.app.get('io');
-    if (io) {
-      io.to(`order:${order_id}`).emit('order:status_update', { orderId: order_id, status: 'driver_assigned', driver });
-      io.to(`driver:${driver.id}`).emit('order:assigned', { orderId: order_id });
-      io.to('admin_channel').emit('admin:order_updated', { orderId: order_id, status: 'driver_assigned', driverId: driver.id });
-    }
-
-    res.json({ success: true, message: `Pedido asignado a ${driver.name}` });
+    const update = { orderId: order_id, status: 'driver_assigned' };
+    io?.to(`order:${order_id}`).emit('order:status_update', update);
+    io?.to(`driver:${assigned.driver.id}`).emit('order:assigned', { orderId: order_id });
+    io?.to('admin_channel').emit('admin:order_updated', { ...update, driverId: assigned.driver.id });
+    res.json({ success: true, message: `Pedido asignado a ${assigned.driver.name}` });
   } catch (err) {
     res.status(500).json({ error: 'Error en despacho manual' });
   }

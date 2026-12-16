@@ -101,8 +101,8 @@ app.get('/api/health', (req, res) => {
   catch { return res.status(503).json({ status: 'database_unavailable' }); }
   res.json({
     status: 'online',
-    app: 'LUPIN Express Backend',
-    city: config.PILOT_CITY || 'Yopal',
+    app: 'Lupin Expres Backend',
+    city: config.COVERAGE.label,
     payments: 'simulation_only',
     version: '2.0.0',
     timestamp: new Date().toISOString()
@@ -121,7 +121,7 @@ app.use((err, req, res, next) => {
 // Iniciar servidor HTTP
 server.listen(config.PORT, config.HOST, () => {
   console.log(`=======================================================`);
-  console.log(`🚀 LUPIN EXPRESS - PLATAFORMA DE DELIVERY INTEGRAL`);
+  console.log(`🚀 Lupin Expres - PLATAFORMA DE DELIVERY INTEGRAL`);
   console.log(`📍 Piloto privado sin cobros`);
   console.log(`🌐 Servidor activo en: http://localhost:${config.PORT}`);
   console.log(`📱 Portal Switcher: http://localhost:${config.PORT}/index.html`);

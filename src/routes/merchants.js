@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { authenticated, merchantFor, guard } = require('../middleware/access');
 const { db } = require('../db/database');
-const { calculateDistanceKm, calculateDeliveryFare, estimateDeliveryTimeMinutes } = require('../services/geo');
+const { COVERAGE } = require('../config');
+const { calculateDistanceKm, calculateDeliveryFare, estimateDeliveryTimeMinutes, detectYopalZone } = require('../services/geo');
 
 // Listar comercios en Yopal con filtros, búsqueda y cálculo de distancia
 router.get('/', (req, res) => {
@@ -31,7 +32,7 @@ router.get('/', (req, res) => {
 
     query += ` ORDER BY is_featured DESC, is_open DESC, rating DESC`;
 
-    const merchants = db.prepare(query).all(...params);
+    const merchants = db.prepare(query).all(...params).filter(m => COVERAGE.contains(m.lat, m.lng));
 
     // Enriquecer con cálculo de distancia, tarifa de envío y tiempo estimado en Yopal
     const enriched = merchants.map(m => {
@@ -39,7 +40,9 @@ router.get('/', (req, res) => {
       if (userLat != null && userLng != null) {
         distanceKm = calculateDistanceKm(userLat, userLng, m.lat, m.lng);
       }
-      const deliveryFee = calculateDeliveryFare(distanceKm, m.zone_name);
+      const zone = COVERAGE.city === 'yopal' && COVERAGE.contains(userLat, userLng)
+        ? detectYopalZone(userLat, userLng) : COVERAGE.city === 'yopal' ? m.zone_name : COVERAGE.label;
+      const deliveryFee = calculateDeliveryFare(distanceKm, zone);
       const estimatedTime = estimateDeliveryTimeMinutes(m.prep_time_avg, distanceKm);
 
       return {
@@ -64,11 +67,12 @@ router.get('/:idOrSlug', (req, res) => {
     const { lat, lng } = req.query;
 
     const merchant = db.prepare(`
-      SELECT * FROM merchants
-      WHERE id = ? OR slug = ?
+      SELECT id, name, slug, description, category, logo_url, banner_url, address, zone_name,
+             lat, lng, is_open, is_featured, rating, prep_time_avg, phone
+      FROM merchants WHERE id = ? OR slug = ?
     `).get(idOrSlug, idOrSlug);
 
-    if (!merchant) {
+    if (!merchant || !COVERAGE.contains(merchant.lat, merchant.lng)) {
       return res.status(404).json({ error: 'Comercio no encontrado' });
     }
 
@@ -88,7 +92,10 @@ router.get('/:idOrSlug', (req, res) => {
     if (lat && lng) {
       distanceKm = calculateDistanceKm(parseFloat(lat), parseFloat(lng), merchant.lat, merchant.lng);
     }
-    const deliveryFee = calculateDeliveryFare(distanceKm, merchant.zone_name);
+    const userLat = Number(lat), userLng = Number(lng);
+    const zone = COVERAGE.city === 'yopal' && COVERAGE.contains(userLat, userLng)
+      ? detectYopalZone(userLat, userLng) : COVERAGE.city === 'yopal' ? merchant.zone_name : COVERAGE.label;
+    const deliveryFee = calculateDeliveryFare(distanceKm, zone);
     const estimatedTime = estimateDeliveryTimeMinutes(merchant.prep_time_avg, distanceKm);
 
     res.json({
