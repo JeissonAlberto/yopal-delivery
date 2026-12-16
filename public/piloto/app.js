@@ -53,6 +53,36 @@ function openPanel(title,html,view,back=''){
 }
 function closePanel(){if(!busy)$('modal').close()}
 function star(p){const on=favorites.includes(p.id);return `<button class="round fav ${on?'saved':''}" data-act="fav" data-id="${p.id}" aria-pressed="${on}" aria-label="Favorito, ${h(p.name)}">${icon('heart',19)}</button>`}
+const rating=shop=>data.feedback?.stats?.[shop];
+const average=r=>r?'★ '+r.score.toFixed(1).replace('.',',')+' · '+r.votes+(r.votes===1?' voto':' votos'):'Sin calificaciones';
+function comments(id){
+ const reviews=(data.feedback?.comments||[]).filter(r=>r.shop===id);
+ if(!rating(id))return '<small class="trustNone">Este comercio aún no tiene calificaciones de prueba.</small>';
+ return `<details class="trustBox"><summary>${average(rating(id))} · Reseñas</summary>
+ <small>Solo entregas completadas en esta simulación.</small>
+ ${reviews.map(r=>`<blockquote><b>★ ${r.stars} de 5 · Entrega verificada</b><p>${h(r.body)}</p></blockquote>`).join('')||'<p>Aún no hay comentarios publicados.</p>'}</details>`;
+}
+function feedbackForm(o){
+ if(o.status!=='delivered')return '';
+ if(o.review){
+  const r=o.review;
+  const note={published:'Comentario publicado.',hidden:'Comentario oculto. Tus estrellas siguen contando.',pending:'Comentario en revisión. Tus estrellas ya cuentan.',empty:'Se guardaron tus estrellas.',private:'Tu comentario queda en el recibo de prueba.'};
+  return `<section class="trustBox"><b>Gracias por tu opinión</b><p>★ ${r.shopScore} comercio &nbsp; · &nbsp; ★ ${r.driverScore} reparto</p><small>${h(note[r.state])}</small></section>`;
+ }
+ const line=(key,title)=>`<fieldset><legend>${title}</legend><div class="starRow">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="${key}" value="${n}" required aria-label="${n} de 5"><span aria-hidden="true">★</span></label>`).join('')}</div></fieldset>`;
+ return `<form id="rateOrder" class="trustBox"><small class="trustBadge">${icon('badge-check',16)} Entrega verificada · Prueba</small>
+ <h3>¿Cómo te fue?</h3>${line('shopScore','El comercio')}${line('driverScore','El reparto')}
+ <label class="commentField">Comentario sobre el comercio (opcional)
+ <textarea name="body" rows="3" maxlength="400" placeholder="¿Qué te gustó? ¿Qué podría mejorar?"></textarea></label>
+ <small>Un voto por entrega. Omite datos personales. ${data.operations?'El texto se revisa antes de publicarse.':'El texto se guarda solo en el recibo.'}</small>
+ <button type="submit" class="accent wide">Enviar calificación</button></form>`;
+}
+async function sendReview(form){
+ const fields=new FormData(form);
+ const saved=await api({action:'review',id:order.id,shopScore:Number(fields.get('shopScore')),driverScore:Number(fields.get('driverScore')),body:fields.get('body').trim().replace(/\s+/gu,' ')});
+ track(saved);
+ try{const latest=await api();data.feedback=latest.feedback;results()}catch{notice('Calificación guardada. Recarga para actualizar el promedio.')}
+}
 function render(){
   root.innerHTML=`
   ${data.operations?switcher(city):''}
@@ -81,7 +111,7 @@ function render(){
      <div><h2 id="heading">Para ti</h2><small id="resultCount" aria-live="polite"></small></div>
      <div class="filters"><button id="budget" data-act="budget"></button>
      <button data-act="favorites" id="onlyFav" aria-label="Mis favoritos">${icon('heart',17)}<span>Favoritos</span></button>
-     <label class="sort">${icon('arrow-up-down',17)}<select aria-label="Ordenar resultados" id="sort"><option value="main">Destacados</option><option value="low">Menor total</option><option value="fast">Más rápido</option></select></label></div>
+     <label class="sort">${icon('arrow-up-down',17)}<select aria-label="Ordenar resultados" id="sort"><option value="main">Destacados</option><option value="low">Menor total</option><option value="fast">Más rápido</option><option value="score">Mejor calificados</option></select></label></div>
    </div>
    <div id="selection"></div><section id="grid" aria-label="Catálogo"></section>
    <footer><a id="compare" href="/piloto/comparar.html?ciudad=${city}">Comparar precios y tiempos</a><span>Precios en COP · Negocios y pedidos de ejemplo</span></footer>
@@ -112,7 +142,7 @@ function results(){
   $('budget').setAttribute('aria-pressed',String(!!budget));$('onlyFav').setAttribute('aria-pressed',String(onlyFav));
   const filtered=data.products.filter(p=> (!shop||shop===p.shop) && (category==='Todo'||p.category===category)&&(!onlyFav||favorites.includes(p.id))&&(!budget||price(p)<=budget)&&clean(query).split(/\s+/).every(t=>clean([p.name,p.merchant,p.description,p.category].join(' ')).includes(t)));
   const rank=p=>priority.includes(slug(p))?priority.indexOf(slug(p)):100;
-  filtered.sort((a,b)=>sort==='fast'?rate(a).minutes-rate(b).minutes:sort==='low'?price(a)-price(b):rank(a)-rank(b));
+  filtered.sort((a,b)=>sort==='score'?((rating(b.shop)?.score||0)-(rating(a.shop)?.score||0)||(rating(b.shop)?.votes||0)-(rating(a.shop)?.votes||0)||price(a)-price(b)):sort==='fast'?rate(a).minutes-rate(b).minutes:sort==='low'?price(a)-price(b):rank(a)-rank(b));
   $('heading').textContent=shop?data.products.find(p=>p.shop===shop)?.merchant:query?'Resultados':onlyFav?'Tus favoritos':category!=='Todo'?category:budget?'Dentro de tu presupuesto':'Para ti en '+place();
   $('resultCount').textContent=`${filtered.length} ${filtered.length===1?'producto':'productos'} · Total por unidad con envío y servicio`;
   $('selection').innerHTML=(shop||query||onlyFav||category!=='Todo'||budget)?`<button data-act="reset" class="link">${icon('x',15)} Quitar filtros</button>`:'';
@@ -123,7 +153,7 @@ function results(){
   $('grid').innerHTML=filtered.map((p,i)=>`<article>
     <button data-act="item" data-id="${p.id}" class="product">
       <div class="cover">${photo(p,'',i<4?'eager':'lazy')}<span>${icon('clock-3',15)} ${rate(p).minutes} min</span></div>
-      <div class="info"><small>${h(p.merchant)}</small><h3>${h(p.name)}</h3>
+      <div class="info"><small>${h(p.merchant)}</small>${rating(p.shop)?`<small class="trustScore">${average(rating(p.shop))}</small>`:''}<h3>${h(p.name)}</h3>
       <div class="amount"><div><strong>${money(price(p))}</strong><small>Incluye envío y servicio</small></div><span>${icon('plus',22)}</span></div></div>
     </button>${star(p)}</article>`).join('')||`<div class="empty">${icon('search',34)}<h3>${onlyFav&&!favorites.length?'Todavía no tienes favoritos':'No encontramos coincidencias'}</h3><p>${onlyFav&&!favorites.length?'Usa el corazón para guardar un producto.':'Prueba otra búsqueda o cambia tu presupuesto.'}</p><button class="dark" data-act="reset">Ver todo</button></div>`;
 }
@@ -168,12 +198,29 @@ function item(id) {
   const p=current;
   openPanel('Detalle del producto',`<div class="detail">${photo(p,'detailPic','eager')}${star(p)}</div>
     <button class="link" data-act="shop" data-id="${p.shop}">${icon('store',18)} ${h(p.merchant)} ${icon('chevron-right',15)}</button>
-    <h2>${h(p.name)}</h2><p>${h(p.description)}</p>
+    <h2>${h(p.name)}</h2><p>${h(p.description)}</p><div id="itemComments">${comments(p.shop)}</div>
     <div class="eta">${icon('clock-3',18)} ${rate(p).minutes} min aprox. · ${h(destination())}</div>
     ${p.options.map((o,i)=>`<label class="field">${h(o.name)}<select data-option="${i}">${o.choices.map((c,j)=>`<option value="${j}">${h(c.label)}</option>`).join('')}</select></label>`).join('')}
     <div class="row qty"><b>Cantidad</b><span id="detailQty"></span></div><div id="preview"></div>
     <button class="accent wide" data-act="add">Agregar a la bolsa</button>`,'item');
   preview();
+  syncItem(p);
+}
+async function syncItem(p){
+ if(!data.operations)return;
+ const region=city;
+ try{
+  const latest=await api();
+  const host=$('itemComments');
+  if(!host||activeView!=='item'||current!==p||region!==city)return;
+  if(JSON.stringify(data.feedback)===JSON.stringify(latest.feedback))return;
+  const opened=host.querySelector('details[open]');
+  data.feedback=latest.feedback;
+  host.innerHTML=comments(p.shop);
+  const details=host.querySelector('details');
+  if(details&&opened)details.open=true;
+  results();
+ }catch{/* Leave the last known summary while offline. */}
 }
 function preview(){
   $('detailQty').innerHTML=stepper(detail.qty);
@@ -226,7 +273,7 @@ async function create(){
 }
 async function orders(){
  const entries=await Promise.all(historyIds.map(id=>api({action:'read',id}).catch(()=>null)));
- openPanel('Mis pedidos',entries.length?`<p>Pruebas en ${h(place())} guardadas en este dispositivo</p>${entries.map(o=>o?`<button class="row order" data-act="track" data-id="${o.id}"><span><small>${o.number} · ${new Date(o.created).toLocaleDateString('es-CO')}</small><b>${h(o.merchant)}</b><small>${statuses[o.status]} · ${money(o.total)}</small></span>${icon('chevron-right')}</button>`:'<p>No se pudo recuperar una prueba.</p>').join('')}`:`<div class="empty">${icon('receipt-text',34)}<h3>Aquí verás tus pedidos</h3><p>Confirma una prueba para seguir su entrega.</p><button class="dark" data-act="close">Ver catálogo</button></div>`,'orders')
+ openPanel('Mis pedidos',entries.length?`<p>Pruebas en ${h(place())} guardadas en este dispositivo</p>${entries.map(o=>o?`<button class="row order" data-act="track" data-id="${o.id}"><span><small>${o.number} · ${new Date(o.created).toLocaleDateString('es-CO')}</small><b>${h(o.merchant)}</b><small>${statuses[o.status]} · ${money(o.total)}${o.status==='delivered'?(o.review?' · ★ '+o.review.shopScore:' · Calificar'):''}</small></span>${icon('chevron-right')}</button>`:'<p>No se pudo recuperar una prueba.</p>').join('')}`:`<div class="empty">${icon('receipt-text',34)}<h3>Aquí verás tus pedidos</h3><p>Confirma una prueba para seguir su entrega.</p><button class="dark" data-act="close">Ver catálogo</button></div>`,'orders')
 }
 function follow(o){
  const steps=['created','preparing','ready_for_pickup','assigned','on_the_way','delivered'];
@@ -239,6 +286,7 @@ function follow(o){
  ${o.driverName&&o.status!=='cancelled'?`<p>Repartidor · ${h(o.driverName)}</p>`:''}
  ${o.reason?`<p>Motivo · ${h(o.reason)}</p>`:''}
  ${position>=0?`<ol class="progress">${steps.map((s,i)=>`<li class="${i<=position?'complete':''}">${icon(['receipt-text','chef-hat','package','motorbike','bike','circle-check'][i],19)}${statuses[s]}</li>`).join('')}</ol>`:''}
+ ${feedbackForm(o)}
  ${done?'<button class="dark wide" data-act="repeat">Volver a pedir</button>':`<div class="pin">PIN de entrega <strong>${h(o.pin)}</strong></div>
  <div class="op-next"><p>Comparte el PIN con el repartidor al recibir. Para simular el siguiente paso, abre otro perfil en una pestaña nueva.</p>
  <a class="op-route" href="${h(url)}" target="_blank" rel="noopener">${action} ${icon('chevron-right',16)}</a>
@@ -252,12 +300,13 @@ async function sync(){
  updating=true;
  const region=city,previous=order;
  try{
-  if(activeView==='track'&&order&&!['delivered','cancelled'].includes(order.status)){
+  if(activeView==='item'&&current){await syncItem(current);}
+  else if(activeView==='track'&&order&&(!['delivered','cancelled'].includes(order.status)||order.review?.state==='pending')){
    const result=await api({action:'read',id:order.id});
    if(!busy&&activeView==='track'&&previous===order&&region===city&&JSON.stringify(order)!==JSON.stringify(result))track(result);
   }else if(!activeView){
    const latest=await api();
-   if(region!==city||busy||activeView||JSON.stringify(data.products)===JSON.stringify(latest.products))return;
+   if(region!==city||busy||activeView||(JSON.stringify(data.products)===JSON.stringify(latest.products)&&JSON.stringify(data.feedback)===JSON.stringify(latest.feedback)))return;
    const before=total(),n=count();
    data=latest;cart=cart.filter(validLine);
    if(!data.products.some(p=>p.shop===shop))shop='';
@@ -280,6 +329,7 @@ function track(o){
  const done=position<0||position===4;
  openPanel(o.number,`<h2>${statuses[o.status]}</h2><p>${h(o.merchant)} · ${h(o.point)} · ${h(o.cityName||'Yopal')}</p>
  ${position>=0?`<ol class="progress">${steps.map((s,i)=>`<li class="${i<=position?'complete':''}">${icon(['receipt-text','chef-hat','package','bike','circle-check'][i],19)}${statuses[s]}</li>`).join('')}</ol>`:''}
+ ${feedbackForm(o)}
  ${done?`<button class="dark wide" data-act="repeat">Volver a pedir</button>`:`<div class="pin">PIN de entrega <strong>${o.pin}</strong></div>
  <section class="infoBox"><b>Simulador de entrega</b><p>Avanza como comercio y repartidor. Este pedido se guarda solo como prueba.</p>
  <form id="progressForm">${position===3?'<label class="field">PIN del cliente<input id="verify" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>':''}
@@ -346,6 +396,7 @@ root.addEventListener('submit',e=>{
  e.preventDefault();
  if(e.target.id==='budgetForm')limit(Number($('limit').value));
  if(e.target.id==='progressForm')act(()=>advance());
+ if(e.target.id==='rateOrder')act(()=>sendReview(e.target));
 });
 function updateAddress(){
    const path=new URL(location.href);

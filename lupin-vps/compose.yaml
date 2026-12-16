@@ -6,6 +6,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:
+      LUPIN_CADDY: "1"
       LUPIN_BIND: "0.0.0.0:8080"
       LUPIN_DB: /var/lib/lupin/piloto.sqlite
       LUPIN_ADMIN_KEY: "${LUPIN_ADMIN_KEY:?Falta la clave del administrador}"

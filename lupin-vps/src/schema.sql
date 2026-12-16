@@ -22,3 +22,30 @@ CREATE TABLE IF NOT EXISTS orders (
 CREATE UNIQUE INDEX IF NOT EXISTS one_trip ON orders(driver) WHERE stage IN ('assigned','route');
 CREATE INDEX IF NOT EXISTS queue ON orders(city,stage,placed);
 CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, subject TEXT NOT NULL, stamp INTEGER NOT NULL DEFAULT (unixepoch()));
+
+-- Incremental migration. A rating belongs to one completed transaction.
+CREATE TABLE IF NOT EXISTS reviews (
+ id TEXT PRIMARY KEY, order_id TEXT NOT NULL UNIQUE REFERENCES orders(id),
+ shop_score INTEGER NOT NULL CHECK(shop_score BETWEEN 1 AND 5),
+ driver_score INTEGER NOT NULL CHECK(driver_score BETWEEN 1 AND 5),
+ body TEXT NOT NULL CHECK(length(body)<=400),
+ state TEXT NOT NULL CHECK(state IN ('empty','pending','published','hidden')),
+ reason TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE TABLE IF NOT EXISTS reports (
+ review TEXT NOT NULL REFERENCES reviews(id), reporter TEXT NOT NULL REFERENCES accounts(id),
+ reason TEXT NOT NULL CHECK(reason IN ('privacy','abuse','spam')),
+ resolved INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL DEFAULT (unixepoch()),
+ PRIMARY KEY(review,reporter)
+);
+CREATE TABLE IF NOT EXISTS request_fingerprints (
+ order_id TEXT PRIMARY KEY REFERENCES orders(id), digest TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS review_states ON reviews(state,created);
+CREATE INDEX IF NOT EXISTS open_reports ON reports(review,resolved);
+CREATE INDEX IF NOT EXISTS delivered_by_city ON orders(city,shop,id) WHERE stage='done';
+CREATE INDEX IF NOT EXISTS rider_history ON orders(driver,city,stage,placed);
+CREATE INDEX IF NOT EXISTS buyer_history ON orders(uid,city,stage,placed);
+CREATE INDEX IF NOT EXISTS vendor_history ON orders(shop,city,stage,placed);
+CREATE INDEX IF NOT EXISTS active_sessions ON sessions(uid,expires);
+UPDATE orders SET pin='',tries=0,lock_until=0 WHERE stage IN ('done','cancelled') AND pin!='';

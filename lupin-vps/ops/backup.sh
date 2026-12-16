@@ -8,6 +8,8 @@ docker compose exec -T app sh -ec '
   copy="/tmp/backup-$$.sqlite"
   trap "rm -f $copy" EXIT
   sqlite3 /var/lib/lupin/piloto.sqlite ".timeout 10000" ".backup $copy"
+  sqlite3 "$copy" "PRAGMA journal_mode=DELETE; DELETE FROM sessions;" >/dev/null
+  test -z "$(sqlite3 "$copy" "PRAGMA foreign_key_check;")"
   test "$(sqlite3 "$copy" "PRAGMA integrity_check;")" = ok
   cat "$copy"
 ' > "$backup.part"

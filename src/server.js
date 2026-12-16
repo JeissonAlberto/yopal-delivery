@@ -54,7 +54,7 @@ app.use((req, res, next) => {
 // Rate Limiter en Memoria para Protección contra Ataques de Fuerza Bruta
 const ipRequestHits = new Map();
 app.use('/api/auth/login', (req, res, next) => {
-  const ip = req.headers['x-forwarded-for'] || req.ip || req.connection.remoteAddress || 'unknown';
+  const ip = req.socket.remoteAddress || 'local';
   const now = Date.now();
   const clientHits = ipRequestHits.get(ip) || { count: 0, resetAt: now + 30000 };
 

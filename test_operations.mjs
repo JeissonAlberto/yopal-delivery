@@ -55,6 +55,8 @@ for(const city of regions)test(city+' · compra, negocio, asignación, PIN y cie
   const {orders}=await send({action:'board',...user});
   for(const o of orders){assert(!('id' in o));assert(!('pin' in o))}
  }
+ const review={action:'review',id,shopScore:2,driverScore:5,body:'Llegó completo & bien empacado'};
+ await send(review,409);
  await send({action:'advance',id,from:'created'},409);
  await send({...move,...driver,from:'created',to:'preparing'},409);
  await send({...move,...seller,shop:board.shops.find(s=>s.id!==shop).id,from:'created',to:'preparing'},404);
@@ -81,6 +83,32 @@ for(const city of regions)test(city+' · compra, negocio, asignación, PIN y cie
  const summary=(await send({action:'board',...admin})).totals;
  assert.equal(summary.length,4);
  const here=summary.find(c=>c.id===city);
+ assert(!('pin' in receipt));
+ for(const wrong of [{body:'Contacta 300 555 1234'},{body:'<b>hola</b>'},{body:'😄'.repeat(401)},{shopScore:0},{driverScore:6},{shopScore:1.5},{shop}])await send({...review,...wrong},400);
+ const other=regions[(regions.indexOf(city)+1)%4];
+ await request(other,review,404);
+ const [a,b]=await Promise.all([send(review),send(review)]);
+ assert.equal(a.review.ref,b.review.ref);
+ await send({...review,shopScore:3},409);
+ const watch=who=>send({action:'board',...who});
+ const d=await watch(driver);
+ assert.deepEqual(d.feedback.stats[driver.driver],{votes:1,score:5});
+ assert(!('review' in d.orders[0]));
+ assert.deepEqual((await watch(seller)).feedback.stats[shop],{votes:1,score:2});
+ assert(!(await request(city)).feedback.comments.length);
+ const {pending}= (await watch(admin)).feedback;
+ assert.equal(pending.length,1);
+ assert.equal(pending[0].body,review.body);
+ const cmd={action:'moderate',ref:a.review.ref,decision:'published'};
+ await send({...seller,...cmd},400);
+ await request(other,{...admin,...cmd},409);
+ await send({...admin,...cmd});
+ const pub=(await request(city)).feedback.comments[0];
+ assert.equal(pub.body,review.body);assert.deepEqual(Object.keys(pub).sort(),['body','pos','shop','stars']);
+ await send({...admin,...cmd,decision:'hidden'},400);
+ await send({...admin,...cmd,decision:'hidden',reason:'privacy'});
+ assert(!(await request(city)).feedback.comments.length);
+ assert.deepEqual((await request(city)).feedback.stats[shop],{votes:1,score:2});
  assert.equal(here.done,1);assert.equal(here.volume,total);assert.equal(here.active,0);
 });
 test('Cierre de tienda, precio y existencia por ciudad. El servidor rechaza una cotización vencida',async()=>{

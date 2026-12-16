@@ -9,18 +9,15 @@ fn order(db: &Connection, u: &User, d: &Fields) -> Result<String> {
     check(u.role == "comprador", "Solo para compradores.")?;
     let tag = label(d, "tag", 64)?;
     check(tag.len() >= 16, "Referencia de bolsa incompleta.")?;
-    if let Some(id) = db
-        .query_row(
-            "SELECT id FROM orders WHERE uid=? AND tag=?",
-            params![u.id, tag],
-            |r| r.get::<_, String>(0),
-        )
-        .optional()?
-    {
-        return Ok(id);
-    }
     let dest = label(d, "dest", 100)?;
     let shop = field(d, "shop");
+    let digest =
+        hash(&json!([u.city, shop, dest, field(d, "cart"), field(d, "total")]).to_string());
+    if let Some((id,old))=db.query_row("SELECT o.id,f.digest FROM orders o LEFT JOIN request_fingerprints f ON f.order_id=o.id WHERE o.uid=? AND o.tag=?",
+        params![u.id,tag],|r|Ok((r.get::<_,String>(0)?,r.get::<_,Option<String>>(1)?))).optional()?{
+        check(old.as_deref()==Some(&digest),"Esta referencia ya se usó. Actualiza tus pedidos antes de confirmar otra bolsa.")?;
+        return Ok(id);
+    }
     let fee = db
         .query_row(
             "SELECT fee FROM shops WHERE id=? AND city=? AND listed AND approved AND opened",
@@ -36,7 +33,12 @@ fn order(db: &Connection, u: &User, d: &Fields) -> Result<String> {
         "Revisa la cantidad de productos.",
     )?;
     let (mut qty, mut total, mut summary) = (0, fee, Vec::new());
+    let mut seen = std::collections::HashSet::new();
     for line in lines {
+        check(
+            seen.insert(line.id.clone()),
+            "Cada producto debe ocupar una sola línea.",
+        )?;
         check((1..=20).contains(&line.qty), "Cantidad no permitida.")?;
         qty += line.qty;
         check(qty <= 30, "Máximo 30 unidades.")?;
@@ -59,6 +61,10 @@ fn order(db: &Connection, u: &User, d: &Fields) -> Result<String> {
     let id = random(7);
     let pin = OsRng.gen_range(1000..=9999).to_string();
     db.execute("INSERT INTO orders(id,uid,tag,shop,city,summary,dest,total,fee,stage,pin) VALUES(?,?,?,?,?,?,?,?,?,'new',?)",params![id,u.id,tag,shop,u.city,summary.join(" · "),dest,total,fee,pin])?;
+    db.execute(
+        "INSERT INTO request_fingerprints(order_id,digest) VALUES(?,?)",
+        params![id, digest],
+    )?;
     Ok(id)
 }
 fn advance(db: &Connection, u: &User, d: &Fields) -> Result<String> {
@@ -104,6 +110,12 @@ fn advance(db: &Connection, u: &User, d: &Fields) -> Result<String> {
         )? == 1,
         "Este pedido ya cambió.",
     )?;
+    if matches!(to, "done" | "cancelled") {
+        db.execute(
+            "UPDATE orders SET pin='',tries=0,lock_until=0 WHERE id=?",
+            [id],
+        )?;
+    }
     Ok(id.into())
 }
 pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value> {
@@ -156,6 +168,16 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
                 )? == 1,
                 "Cuenta no disponible.",
             )?;
+            tx.execute("DELETE FROM sessions WHERE uid=?", [id])?;
+            id.into()
+        }
+        "rotate" if u.admin() => {
+            let id = field(d, "id");
+            let key = random(32);
+            check(tx.execute("UPDATE accounts SET keyhash=? WHERE id=? AND city=? AND enabled AND role!='admin'",params![hash(&key),id,city])?==1,
+             "Cuenta no disponible.")?;
+            tx.execute("DELETE FROM sessions WHERE uid=?", [id])?;
+            reply["access"] = json!(key);
             id.into()
         }
         "approve" if u.admin() && !shop.is_empty() => {
@@ -191,6 +213,9 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
             )?;
             shop.into()
         }
+        "review" => reviews::create(&tx, u, d)?,
+        "report" => reviews::report(&tx, u, d)?,
+        "moderate" if u.admin() => reviews::moderate(&tx, d)?,
         "order" => order(&tx, u, d)?,
         "move" => match advance(&tx, u, d) {
             Err(e) if e.0 == 422 => {

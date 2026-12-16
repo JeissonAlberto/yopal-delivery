@@ -2,6 +2,12 @@
 
 Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca capital y Puerto Carreño, Vichada.
 
+## Reseñas del piloto 0.4.0
+
+Cada entrega completada permite al comprador valorar por separado el comercio y el reparto. El texto es opcional y se revisa antes de mostrarse. Ocultar el texto mantiene las estrellas. Las fichas sin votos se identifican como tales. Se pueden consultar los [controles y límites del servicio](lupin-vps/README.md) y las [pruebas por ciudad](lupin-vps/tests/e2e.py).
+
+En el laboratorio web, completa una entrega de prueba y abre **Mis pedidos**. Cambia al perfil **Administrador** y entra en **Reseñas**. Los perfiles del laboratorio se pueden intercambiar y sus valoraciones se mantienen separadas del servicio Rust.
+
 ## Android y VPS
 
 [Instalación en Oracle Cloud Always Free](lupin-vps/ORACLE.md) · [Pruebas del VPS para x86 y ARM](.github/workflows/vps.yml)

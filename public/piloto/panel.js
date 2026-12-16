@@ -146,15 +146,33 @@ function filterOrders(){
  rows.sort((a,b)=>courier?Number(inTrip(b))-Number(inTrip(a)):(tab==='history'?b.created-a.created:a.created-b.created));
  $('opResults').innerHTML=rows.map(card).join('')||`<div class="op-none">${icon(roles[role][1],38)}<h2>${scope!=='all'||search?'Sin coincidencias':tab==='history'?'Sin pedidos finalizados':courier?'Sin entregas disponibles':'Sin pedidos en curso'}</h2><p>${scope!=='all'||search?'Prueba con otra búsqueda o estado.':courier?'Las entregas aparecen cuando el proveedor marca el pedido como listo.':business?'Crea una prueba para este negocio desde la tienda.':'Los pedidos de '+h(model.city.name)+' aparecerán aquí.'}</p>${route('cliente','Ir a la tienda',business?{negocio:shop}:{})}</div>`;
 }
+function reviewTab(){
+ const {comments,pending,stats}=model.feedback;
+ const name=id=>model.shops.find(s=>s.id===id)?.name||'Comercio';
+ const summary=Object.entries(stats).map(([id,r])=>`<section class="op-card"><small>${courier?'Mi reparto':h(name(id))}</small>
+ <h2 class="trustScore">★ ${r.score.toFixed(1).replace('.',',')} de 5</h2><p>${quantity(r.votes,'entrega calificada','entregas calificadas')}</p></section>`).join('');
+ const review=(r,checking)=>`<section class="op-card"><small>${h(name(r.shop))}</small><h3 class="trustScore">★ ${r.stars} de 5</h3>
+ <p class="op-opinion">${h(r.body)}</p>
+ ${admin?`<div class="op-controls">${checking?`<button class="op-primary" data-id="${h(r.ref)}" data-op="publish">Publicar texto</button>`:''}
+ <form data-form="hide" data-id="${h(r.ref)}"><select name="reason" required aria-label="Motivo de moderación"><option value="">Motivo</option><option value="privacy">Datos personales</option><option value="abuse">Acoso o maltrato</option><option value="spam">Publicidad</option></select>
+ <button class="op-sub">Ocultar texto</button></form></div>`:''}</section>`;
+ return `<div class="op-reviews"><h2>${courier?'Tu calificación':'Reseñas de comercios'}</h2>
+ <p>Solo cuentan las entregas completadas en este piloto. ${courier?'Tu promedio es privado.':'Las estrellas se conservan si se oculta un comentario.'}</p>
+ ${summary?`<div class="op-cards">${summary}</div>`:'<div class="op-card">Sin calificaciones todavía. Al completar un pedido, el cliente puede calificar el comercio y el reparto.</div>'}
+ ${admin?`<h3>Por revisar · ${pending.length}</h3><div class="op-cards">${pending.map(r=>review(r,true)).join('')||'<p>No hay comentarios pendientes.</p>'}</div>`:''}
+ ${!courier&&comments.length?`<h3>Últimas reseñas publicadas</h3><div class="op-cards">${comments.map(r=>review(r,false)).join('')}</div>`:''}</div>`;
+}
 function render(){
  const tabs=business?[['active','Pedidos'],['menu','Catálogo'],['history','Historial']]:courier?[['active','Repartos'],['wallet','Ganancias'],['history','Historial']]:[['active','Pedidos'],['shops','Negocios'],['fleet','Repartidores'],['history','Historial']];
+ const n=model.feedback.pending.length;
+ tabs.push(['reviews',courier?'Mi calificación':'Reseñas'+(n?' ('+n+')':'')]);
  const table=['active','history'].includes(tab);
  const filter=tab==='history'?['delivered','cancelled']:Object.keys(labels).filter(s=>!['cancelled','delivered'].includes(s)&&(!courier||!['created','preparing'].includes(s)));
  $('workspace').innerHTML=profile()+`<main class="wrap op-main">${heading()}
  <div class="op-tools"><div class="op-tabs">${tabs.map(([id,title])=>`<button data-op="tab" data-id="${id}" aria-pressed="${tab===id}">${title}</button>`).join('')}</div>
  ${table?`<div class="op-filter"><label>${icon('search',17)}<input id="term" type="search" aria-label="Buscar pedido" value="${h(search)}" placeholder="Pedido, negocio o zona"></label>
  <select id="state" aria-label="Estado del pedido">${opt('all','Todos los estados',scope)}${filter.map(s=>opt(s,labels[s],scope)).join('')}</select></div>`:''}</div>
- ${table?'<div class="op-cards" id="opResults"></div>':({menu,shops:merchants,fleet:staff,wallet:transactions})[tab]()}
+ ${table?'<div class="op-cards" id="opResults"></div>':({menu,shops:merchants,fleet:staff,wallet:transactions,reviews:reviewTab})[tab]()}
  <div class="op-foot"><a class="op-route" href="/piloto/directorio.html?ciudad=${city}">Directorio de ${h(model.city.name)} ↗</a>${icon('badge-check',16)} Prueba privada · Datos ficticios · Sin cobros · COP · Hora de Colombia <span id="sync" role="status"></span></div>
  ${model.orders.length>=250?'<small>Se muestran hasta 250 pedidos, con prioridad a los activos.</small>':''}</main>`;
  if(table)filterOrders();
@@ -217,6 +235,7 @@ export async function start(initial,params){
    if(op==='export')exportFile();
    if(op==='shop')apply('setShop',{shop:id,open:!model.shops.find(s=>s.id===id).open},'Estado del negocio actualizado.');
    if(op==='online')apply('online',{online:!rider().online},'Disponibilidad actualizada.');
+   if(op==='publish')apply('moderate',{ref:id,decision:'published'},'Comentario publicado.');
    if(op==='move')move(el,to);
  });
  root.addEventListener('input',e=>{
@@ -236,6 +255,7 @@ export async function start(initial,params){
    if(type==='product')apply('setProduct',{item:id,price:Number(fields.price),available:fields.available==='on'},'Catálogo actualizado.');
    if(type==='deliver')move(form,'delivered',fields);
    if(type==='assign')move(form,'assigned',fields);
+   if(type==='hide')apply('moderate',{ref:id,decision:'hidden',reason:fields.reason},'Texto oculto. Se conservan las estrellas.');
    if(type==='cancel')move(form,'cancelled',fields);
  });
  await refresh();

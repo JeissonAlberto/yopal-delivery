@@ -34,7 +34,8 @@ pub async fn enter(State(s): State<Store>, Form(d): Form<Fields>) -> Result<Resp
         return Ok(login_page("Usa la aplicación Android de tu perfil."));
     }
     let token = random(32);
-    db.execute("DELETE FROM sessions WHERE expires<unixepoch()", [])?;
+    db.execute("DELETE FROM sessions WHERE expires<=unixepoch()", [])?;
+    db.execute("DELETE FROM sessions WHERE uid=?1 AND rowid NOT IN (SELECT rowid FROM sessions WHERE uid=?1 ORDER BY rowid DESC LIMIT 4)",[&u.id])?;
     db.execute(
         "INSERT INTO sessions VALUES(?,?,unixepoch()+28800)",
         params![hash(&token), u.id],
@@ -82,7 +83,7 @@ pub async fn post_form(
         write!(back, "&shop={vendor}").unwrap();
     }
     let response=match actions::mutate(&mut db,&u,&d){
-  Ok(a) if a["access"].is_string()=>page("Acceso creado",&format!("<article><small>Acceso creado · {} · {}</small><h2>{}</h2><p>Guarda esta clave ahora. Solo se muestra una vez. Úsala únicamente en el servidor de tu piloto.</p><code>{}</code><a href='{}'>Volver al panel</a></article>",e(field(&d,"role")),e(c),e(field(&d,"name")),v(&a,"access"),e(&back))),
+  Ok(a) if a["access"].is_string()=>page("Acceso creado",&format!("<article><small>Clave de acceso · {} · {}</small><h2>{}</h2><p>Guarda esta clave ahora. Solo se muestra una vez. Úsala únicamente en el servidor de tu piloto.</p><code>{}</code><a href='{}'>Volver al panel</a></article>",e(field(&d,"role")),e(c),e(field(&d,"name")),v(&a,"access"),e(&back))),
   Ok(_)=>Redirect::to(&back).into_response(),
   Err(err)=>page("Revisa el cambio",&format!("<article><h2>No se guardó el cambio</h2><p>{}</p><a href='{}'>Volver al panel</a></article>",err.1,e(&back)))
  };
@@ -103,6 +104,21 @@ fn status(s: &str) -> &str {
         _ => "Pendiente",
     }
 }
+fn score(item: &Value) -> String {
+    let rating = &item["rating"];
+    let Some(n) = rating["scoreTenths"].as_i64() else {
+        return "Sin calificaciones".into();
+    };
+    format!(
+        "★ {},{} de 5 · {} opiniones",
+        n / 10,
+        n % 10,
+        rating["votes"]
+    )
+}
+fn reasons() -> &'static str {
+    "<label>Motivo<select name=reason required><option value=''>Elegir motivo</option><option value=privacy>Datos personales</option><option value=abuse>Maltrato o acoso</option><option value=spam>Publicidad o contenido ajeno</option></select></label>"
+}
 pub async fn home(
     State(s): State<Store>,
     h: HeaderMap,
@@ -122,6 +138,7 @@ pub async fn home(
         &u.city
     };
     let data = board(&db, &u, city)?;
+    drop(db);
     let shops = arr(&data, "shops");
     let orders = arr(&data, "orders");
     let accounts = arr(&data, "accounts");
@@ -150,7 +167,37 @@ pub async fn home(
         }
         body.push_str("</nav>");
     }
-    body.push_str("</section><div class=bar><h2>Pedidos</h2><a href=''>Actualizar</a></div>");
+    body.push_str("</section>");
+    if u.admin() {
+        let pending = arr(&data, "moderation");
+        write!(body,"<details class=queue {}><summary>Moderación de reseñas · {} por revisar</summary><p>Verifica datos personales, acoso o publicidad. Las estrellas se conservan al ocultar un comentario. Una opinión negativa por sí sola es válida.</p><div class=grid>",if !pending.is_empty() {"open"} else {""},if pending.len()==50{"50+".to_owned()}else{pending.len().to_string()}).unwrap();
+        for review in pending {
+            let rid = hidden("id", v(review, "id"));
+            let pending = v(review, "state") == "pending";
+            let flags = v(review, "flags")
+                .replace("privacy", "privacidad")
+                .replace("abuse", "acoso")
+                .replace("spam", "publicidad");
+            write!(body,"<article><small>{}</small><h3>{}</h3><p class=stars>★ {} de 5 · Entrega verificada</p><blockquote>{}</blockquote>", if pending {"Por publicar".to_owned()} else {format!("Reportada por {}",e(&flags))},e(v(review,"name")),review["shopScore"],e(v(review,"body"))).unwrap();
+            body += &f(
+                "moderate",
+                &format!("{rid}{}", hidden("decision", "published")),
+                if pending {
+                    "Publicar texto"
+                } else {
+                    "Mantener publicado"
+                },
+            );
+            body += &f(
+                "moderate",
+                &format!("{rid}{}{}", hidden("decision", "hidden"), reasons()),
+                "Ocultar texto",
+            );
+            body += "</article>";
+        }
+        body += "</div></details>";
+    }
+    body.push_str("<div class=bar><h2>Pedidos</h2><a href=''>Actualizar</a></div>");
     if orders.is_empty() {
         body.push_str("<article>Sin pedidos. Verifica un comercio, carga su oferta y activa los accesos de prueba.</article>")
     }
@@ -222,6 +269,47 @@ pub async fn home(
     if let Some(a) = shops.iter().find(|a| a["id"] == target) {
         let sid = hidden("shop", target);
         write!(body,"<h2>Gestionar negocio</h2><article><small>{}</small><h3>{}</h3><p>{}</p><a href='{}' rel='noopener noreferrer' target='_blank'>Ver fuente</a>",e(v(a,"category")),e(v(a,"name")),e(v(a,"address")),e(v(a,"source"))).unwrap();
+        write!(body,"<div class=rating><small>Compras verificadas del piloto</small><h3 class=stars>{}</h3>",score(a)).unwrap();
+        if let Some(n) = a["rating"]["votes"].as_i64() {
+            for (i, key) in ["one", "two", "three", "four", "five"]
+                .iter()
+                .enumerate()
+                .rev()
+            {
+                let k = a["rating"][*key].as_i64().unwrap_or(0);
+                write!(body,"<div class=scale><span>{} ★</span><meter value='{k}' max='{n}'>{k}</meter><span>{k}</span></div>",i+1).unwrap();
+            }
+            body += "<p>Últimos comentarios publicados</p>";
+            for r in arr(&data, "reviews").iter().filter(|r| r["shop"] == target) {
+                write!(
+                    body,
+                    "<blockquote><b>★ {} de 5</b><p>{}</p></blockquote>",
+                    r["shopScore"],
+                    e(v(r, "body"))
+                )
+                .unwrap();
+                let rid = hidden("id", v(r, "id"));
+                if u.admin() {
+                    body += &f(
+                        "moderate",
+                        &format!("{sid}{rid}{}{}", hidden("decision", "hidden"), reasons()),
+                        "Ocultar texto",
+                    );
+                } else if r["reported"] == 1 {
+                    body += "<small>Reporte enviado</small>";
+                } else {
+                    body += &format!(
+                        "<details><summary>Reportar comentario</summary>{}</details>",
+                        f(
+                            "report",
+                            &format!("{rid}{}", reasons()),
+                            "Enviar a revisión"
+                        )
+                    );
+                }
+            }
+        }
+        body += "</div>";
         if u.admin() {
             body+=&f("approve",&format!("{sid}<label>Envío en COP<input type=number min=0 max=1000000 value='{}' required name=fee></label><label><input type=checkbox value=si name=verified {}> Confirmé el convenio y la tarifa</label>",a["fee"],if a["approved"]==1{"checked"}else{""}),"Guardar validación");
         }
@@ -281,7 +369,20 @@ pub async fn home(
                 e(v(a, "name")),
                 e(v(a, "role")),
                 e(biz),
-                f("revoke", &hidden("id", v(a, "id")), "Revocar acceso")
+                format_args!(
+                    "{}{}",
+                    f(
+                        "rotate",
+                        &format!(
+                            "{}{}{}",
+                            hidden("id", v(a, "id")),
+                            hidden("role", v(a, "role")),
+                            hidden("name", v(a, "name"))
+                        ),
+                        "Cambiar clave y cerrar sesiones"
+                    ),
+                    f("revoke", &hidden("id", v(a, "id")), "Revocar acceso")
+                )
             )
             .unwrap();
         }
@@ -292,7 +393,7 @@ pub async fn home(
                 .iter()
                 .any(|k| v(a, k).to_lowercase().contains(&query))
         }) {
-            write!(body,"<article><small>{} · {}</small><h3>{}</h3><p>{}</p><a href='/?city={city}&amp;shop={}'>Gestionar</a> · <a target=_blank rel=noopener href='{}'>Fuente</a></article>",e(v(a,"category")),if a["open"]==1{"Abierto"}else if a["approved"]==1{"Cerrado"}else{"Sin validar"},e(v(a,"name")),e(v(a,"address")),e(v(a,"id")),e(v(a,"source"))).unwrap();
+            write!(body,"<article><small>{} · {}</small><h3>{}</h3><p class=stars>{}</p><p>{}</p><a href='/?city={city}&amp;shop={}'>Gestionar</a> · <a target=_blank rel=noopener href='{}'>Fuente</a></article>",e(v(a,"category")),if a["open"]==1{"Abierto"}else if a["approved"]==1{"Cerrado"}else{"Sin validar"},e(v(a,"name")),score(a),e(v(a,"address")),e(v(a,"id")),e(v(a,"source"))).unwrap();
         }
         body.push_str("</div>");
     }

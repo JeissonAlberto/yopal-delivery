@@ -17,7 +17,9 @@ use std::{
 };
 use subtle::ConstantTimeEq;
 mod actions;
+mod guard;
 mod panel;
+mod reviews;
 
 type Fields = HashMap<String, String>;
 type Store = Arc<Mutex<Connection>>;
@@ -168,6 +170,24 @@ fn sql(db: &Connection, s: &str, p: impl rusqlite::Params) -> Result<Value> {
     })?;
     Ok(Value::Array(rows.collect::<rusqlite::Result<Vec<_>>>()?))
 }
+fn order_list(db: &Connection, u: &User, city: &str) -> Result<Value> {
+    check(u.permitted(city), "Ciudad no autorizada.")?;
+    let mut orders=sql(db,"SELECT o.id,o.shop,s.name,o.summary,
+       CASE WHEN ?2='proveedor' OR (?2='repartidor' AND o.stage NOT IN ('assigned','route'))
+         THEN 'Privado' ELSE o.dest END dest,o.stage,o.total,o.fee,
+       CASE WHEN ?2='admin' THEN o.driver END driver,COALESCE(d.name,'') driverName,
+       CASE WHEN ?2='comprador' AND o.stage NOT IN ('done','cancelled') THEN o.pin END pin,
+       o.placed,s.address pickup,r.shop_score AS shopScore,r.driver_score AS driverScore,r.state AS reviewState,r.reason AS reviewReason
+       FROM orders o JOIN shops s ON s.id=o.shop LEFT JOIN accounts d ON d.id=o.driver
+       LEFT JOIN reviews r ON ?2='comprador' AND r.order_id=o.id
+       WHERE o.city=?1 AND (?2='admin' OR (?2='proveedor' AND o.shop=?3) OR (?2='comprador' AND o.uid=?4)
+          OR (?2='repartidor' AND (o.driver=?4 OR o.stage='ready')))
+       ORDER BY (o.stage IN ('done','cancelled')),o.placed DESC,o.rowid DESC LIMIT 250",params![city,u.role,u.shop,u.id])?;
+    for o in orders.as_array_mut().unwrap() {
+        o.as_object_mut().unwrap().retain(|_, v| !v.is_null());
+    }
+    Ok(orders)
+}
 fn board(db: &Connection, u: &User, city: &str) -> Result<Value> {
     check(u.permitted(city), "Ciudad no autorizada.")?;
     let partner = if u.role == "proveedor" {
@@ -177,13 +197,9 @@ fn board(db: &Connection, u: &User, city: &str) -> Result<Value> {
     };
     let shops=sql(db,"SELECT id,name,category,address,source,approved,opened AS open,fee FROM shops WHERE city=?1 AND listed=1 AND (?2='' OR id=?2) ORDER BY opened DESC,approved DESC,name COLLATE NOCASE",params![city,partner])?;
     let products=sql(db,"SELECT p.id,p.shop,p.name,p.price,p.active FROM products p JOIN shops s ON p.shop=s.id WHERE s.city=?1 AND s.listed=1 AND (?2='' OR p.shop=?2) AND (?3=1 OR (p.active=1 AND s.approved=1 AND s.opened=1)) ORDER BY p.name",params![city,partner,u.admin()||u.role=="proveedor"])?;
-    let mut orders=sql(db,"SELECT o.id,o.shop,s.name,o.summary,CASE WHEN ?2='repartidor' AND o.stage='ready' THEN 'Se muestra al aceptar' ELSE o.dest END dest,o.stage,o.total,o.fee,COALESCE(o.driver,'') driver,COALESCE(d.name,'') driverName,CASE WHEN ?2='comprador' AND o.stage NOT IN ('done','cancelled') THEN o.pin END pin,o.placed,s.address pickup FROM orders o JOIN shops s ON s.id=o.shop LEFT JOIN accounts d ON d.id=o.driver WHERE o.city=?1 AND (?2='admin' OR (?2='proveedor' AND o.shop=?3) OR (?2='comprador' AND o.uid=?4) OR (?2='repartidor' AND (o.driver=?4 OR o.stage='ready'))) ORDER BY (o.stage IN ('done','cancelled')),o.placed DESC LIMIT 250",params![city,u.role,u.shop,u.id])?;
-    for o in orders.as_array_mut().unwrap() {
-        if o["pin"].is_null() {
-            o.as_object_mut().unwrap().remove("pin");
-        }
-    }
-    let mut out = json!({"user":u,"city":city,"shops":shops,"products":products,"orders":orders,"pilot":true});
+    let orders = order_list(db, u, city)?;
+    let mut out = json!({"user":u,"city":city,"shops":shops,"products":products,"orders":orders,"pilot":true,"reviewVersion":1});
+    reviews::attach(db, u, city, &mut out)?;
     if u.admin() {
         out["accounts"] = sql(
             db,
@@ -206,6 +222,14 @@ async fn state_api(
     } else {
         &u.city
     };
+    if field(&q, "view") == "orders" && matches!(u.role.as_str(), "comprador" | "repartidor") {
+        let orders = order_list(&db, &u, c)?;
+        let mut out = json!({"user":u,"city":c,"orders":orders,"pilot":true,"reviewVersion":1,"partial":true});
+        if u.role == "repartidor" {
+            reviews::attach(&db, &u, c, &mut out)?;
+        }
+        return Ok(Json(out));
+    }
     Ok(Json(board(&db, &u, c)?))
 }
 async fn change_api(
@@ -219,8 +243,10 @@ async fn change_api(
 }
 fn initialize(db: &mut Connection, key: &str, source: &str) -> Result<()> {
     check(
-        key.len() >= 48,
-        "LUPIN_ADMIN_KEY requiere 48 caracteres o más.",
+        (48..=128).contains(&key.len())
+            && key.bytes().all(|b| b.is_ascii_graphic())
+            && key.bytes().collect::<std::collections::HashSet<_>>().len() >= 8,
+        "LUPIN_ADMIN_KEY requiere entre 48 y 128 caracteres aleatorios.",
     )?;
     let list: Vec<Shop> =
         serde_json::from_str(source).map_err(|_| Issue(400, "Directorio inválido."))?;
@@ -262,6 +288,7 @@ async fn main() {
     initialize(&mut db, &key, &catalog).expect("Inicio del directorio");
     let app=Router::new().route("/",get(panel::home)).route("/entrada",post(panel::enter)).route("/panel",post(panel::post_form))
  .route("/salud",get(health)).route("/api/state",get(state_api)).route("/api/action",post(change_api))
+ .layer(axum::middleware::from_fn_with_state(guard::Guard::new(),guard::screen))
  .layer(DefaultBodyLimit::max(16384)).layer(axum::middleware::map_response(|mut response:Response|async move{
  let h=response.headers_mut();h.insert("cache-control","private, no-store".parse().unwrap());
  h.insert("content-security-policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'".parse().unwrap());
@@ -273,12 +300,15 @@ async fn main() {
         "LUPIN · piloto privado en {}",
         listener.local_addr().unwrap()
     );
-    axum::serve(listener, app)
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
-        .await
-        .unwrap();
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(async {
+        let _ = tokio::signal::ctrl_c().await;
+    })
+    .await
+    .unwrap();
 }
 
 #[cfg(test)]

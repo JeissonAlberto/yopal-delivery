@@ -64,6 +64,15 @@ test('Un doble clic mantiene un solo pedido y el PIN completa una única entrega
   await call(move('on_the_way','0000'),400);
   assert.equal((await call(move('on_the_way',a.pin))).status,'delivered');
   await call(move('on_the_way',a.pin),409);
+  const rating={action:'review',id:a.id,shopScore:3,driverScore:4,body:'Reservado para la prueba'};
+  const saved=await call(rating);
+  assert.equal(saved.review.state,'private');
+  assert(!('pin' in saved));
+  await call({...rating,driverScore:5},409);
+  const view=await call();
+  assert.equal(view.feedback.stats[saved.shop].votes,1);
+  assert.equal(view.feedback.comments.length,0);
+  await call({action:'moderate',role:'admin',ref:saved.review.ref,decision:'published'},404);
   const second=new Database(process.env.DB_FILE,{readonly:true});
   assert.deepEqual(second.prepare('SELECT status FROM pilot_orders').all(),[{status:'delivered'}]);
   assert.equal(second.prepare('SELECT count(*) n FROM orders').get().n,0);

@@ -124,3 +124,21 @@
  .op-select svg{display:none}
 }
 @media(max-width:375px){.op-select{display:grid;grid-template-columns:100%}.op-card{padding:12px}.op-tabs button{padding:9px 8px}.op-cities a{font-size:.79rem}}
+
+/* Verified feedback */
+.trustBox{display:block;background:#f3f5ee;color:#262820;border:1px solid #dfe5d7;border-radius:18px;margin:18px 0;padding:18px;overflow-wrap:anywhere}
+.trustBox summary,.trustBadge,.trustScore,.info small.trustScore,.op-reviews .trustScore{color:#086249;font-weight:800}
+.trustBox summary{cursor:pointer}.trustBox h3,.op-reviews h3{margin:14px 0 8px}.trustBadge{display:flex;align-items:center;gap:5px}
+.trustBox small,.trustNone{font-size:13px;line-height:1.5;display:block}.trustBox small.trustBadge{display:flex}
+.trustBox blockquote{margin:16px 0 0;padding-left:14px;border-left:3px solid #fb7540}
+.trustBox fieldset{margin:14px 0;padding:0;border:0;min-width:0}
+.trustBox legend,.commentField{font-size:15px;font-weight:700;display:block}
+.starRow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.starRow label{position:relative;cursor:pointer;min-width:0}
+.starRow input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.starRow span{display:grid;place-items:center;font-size:26px;min-height:46px;color:#676961;background:white;border-radius:12px;border:1px solid #dadbd1}
+.starRow input:checked+span,.starRow label:has(~ label input:checked) span{color:#602605;background:#ffba77;border-color:#e77538}
+.starRow input:checked+span{box-shadow:inset 0 0 0 2px #9a460f}.starRow input:focus-visible+span{outline:3px solid #17579a;outline-offset:2px}
+.trustBox textarea{width:100%;margin:8px 0;resize:vertical;padding:12px;border-radius:12px;border:1px solid #cbcfc4;font:inherit;font-weight:400;font-size:16px;background:white}
+.trustBox button{margin-top:14px}.op-reviews>p{margin:10px 0 18px;line-height:1.6}.op-opinion{overflow-wrap:anywhere}
+.op-reviews .op-controls,.op-reviews .op-controls form{flex-wrap:wrap}.op-reviews .op-card{min-width:0}.op-reviews .op-controls select{max-width:100%}

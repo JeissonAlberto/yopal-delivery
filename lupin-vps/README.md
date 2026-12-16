@@ -14,7 +14,7 @@ En Hostinger selecciona un VPS Linux con Docker y acceso SSH. La aplicación nec
 - Una vez que el DNS resuelva al VPS, copia allí el archivo y entra por SSH. Los siguientes comandos suponen que el ZIP está en el directorio actual y que tienes `unzip`, `openssl`, `curl` y Docker instalados.
 
 ```bash
-unzip LUPIN_VPS_Oracle_Hostinger.zip
+unzip LUPIN_VPS_Oracle_Hostinger_v040.zip
 cd lupin-vps
 bash ops/instalar.sh pedidos.tudominio.co
 ```
@@ -39,6 +39,24 @@ Espera HTTP 200. Abre la raíz HTTPS en tu navegador. Usa la última orden únic
 6. El comprador agrega productos de un mismo local, indica un punto ficticio y confirma. El proveedor acepta, prepara y marca listo. El administrador puede asignar el pedido o el repartidor aceptarlo. Tras recogerlo, el repartidor confirma la entrega con el PIN que el comprador ve en **Pedidos**. No uses datos privados de clientes en esta fase.
 7. Actualiza el panel para revisar el cierre. El precio y el total se recalculan en Rust. Un repartidor no puede tener dos entregas en curso. El historial visible incluye hasta 250 pedidos con prioridad a los activos. Las cifras del administrador se calculan sobre todos los registros. La aplicación de reparto muestra los envíos completados, sin liquidaciones bancarias.
 
+### Reseñas y calificaciones en la versión 0.4.0
+
+- **Comprador**. Abre **Pedidos** después de entregar el PIN. Selecciona de 1 a 5 estrellas para el negocio y el repartidor por separado. El comentario del comercio es opcional y admite hasta 400 caracteres. Revisa la opinión antes de enviarla. Se registra una vez por pedido completado. Un reintento idéntico devuelve la misma referencia. Puedes consultar el estado del texto en ese mismo pedido.
+- **Exploración**. En **Locales** selecciona **Mejor calificados**. El promedio aritmético de las entregas calificadas se redondea a una décima. En caso de empate se prioriza el mayor número de votos. El detalle muestra la distribución y los cinco comentarios publicados más recientes. No se asignan estrellas iniciales a las fichas del directorio.
+- **Proveedor**. Ve los resultados de su negocio y puede reportar un comentario una sola vez. El reporte no lo retira automáticamente. Los compradores pueden reportar opiniones ajenas. El administrador recibe el motivo.
+- **Administrador**. En **Moderación de reseñas** revisa la cola de cada ciudad. Atiende primero los reportes y después los textos pendientes, en lotes de hasta 50. Publica o mantén el comentario si corresponde. Ocúltalo por datos personales, maltrato o publicidad. Las valoraciones críticas son válidas. Ni el administrador ni el proveedor pueden cambiar las estrellas desde la interfaz o la API. El servidor registra las decisiones.
+- **Repartidor**. En **Repartos** consulta su media de todas las entregas calificadas y el número de votos. No recibe el texto ni una valoración vinculada a una persona. Una muestra pequeña puede permitir inferencias.
+
+El piloto filtra patrones de contacto habituales, pero se requiere revisión humana antes de publicar. No uses nombres reales, direcciones particulares ni información de terceros. Las reseñas publicadas omiten autor, pedido, PIN y destino. La base de datos conserva el vínculo con el pedido para impedir duplicados. Ocultar el texto impide su visualización pública y conserva el voto.
+
+### Accesos y seguimiento
+
+El servidor decide el perfil y la ciudad desde la clave. El proveedor no recibe el destino. El repartidor solo lo recibe mientras tenga el viaje asignado o en ruta. Al finalizar o cancelar se borra el PIN de la tabla operativa. La base y los respaldos requieren protección adicional y una política de retención antes de usar datos reales.
+
+En **Accesos por ciudad**, **Cambiar clave y cerrar sesiones** invalida la clave y sesiones anteriores sin interrumpir pedidos. **Revocar acceso** retira la cuenta cuando ya no tiene viajes ni pedidos pendientes. El inicio web admite cinco sesiones simultáneas por cuenta. Se comprueban origen y token de formulario, y se aplican límites de 20 inicios por minuto y 480 solicitudes restantes por IP en una ventana de un minuto por proceso. Los clientes de una misma red pueden compartir ese límite.
+
+Conserva el puerto de la aplicación privado. Compose habilita `LUPIN_CADDY=1` porque Caddy sustituye la cabecera de IP del cliente. Para un servidor directo omite esa variable. Limita `LUPIN_LOCAL_HTTP=1` a las pruebas en bucle local. El sondeo automático de Android solicita `/api/state?view=orders` para evitar descargar de nuevo el catálogo. La actualización manual vuelve a consultar el estado completo.
+
 ## 3. Origen y mantenimiento de los datos
 
 El archivo `data/comercios.json` reúne 1.051 fichas de 29 categorías. Yopal aporta 436, Saravena 201, Arauca 219 y Puerto Carreño 195. Hay 698 referencias a fichas locales de Google Maps consultadas el 15 de diciembre de 2026 y 353 referencias al [Registro Nacional de Turismo](https://www.datos.gov.co/d/thwd-ivmp) con corte de octubre de 2026. Las fichas no constituyen un censo, una lista de aliados ni una certificación de actividad actual. Pueden existir sucursales, nombres alternativos, ubicaciones parciales y establecimientos que hayan cerrado. Faltan puestos informales sin presencia pública. No se importaron teléfonos particulares, documentos ni correos.
@@ -54,7 +72,7 @@ docker compose stop
 docker compose up -d --wait
 ```
 
-Guarda fuera del VPS las copias SQLite y sus comprobantes SHA-256, con acceso limitado y cifrado. Antes de restaurar, programa una ventana y detén las pruebas de usuario. Para recuperar una copia ejecuta `bash ops/restaurar.sh backups/lupin-ARCHIVO.sqlite --confirmar` usando su nombre real. Se valida el comprobante y se toma una copia del estado previo. La restauración reemplaza el contenido de la base. Conserva los volúmenes al actualizar. Para rotar la clave de administración genera otra con `openssl rand -hex 32`, actualiza `.env` y ejecuta `docker compose up -d --force-recreate app`.
+Guarda fuera del VPS las copias SQLite y sus comprobantes SHA-256, con acceso limitado y cifrado. Antes de restaurar, programa una ventana y detén las pruebas de usuario. Para recuperar una copia ejecuta `bash ops/restaurar.sh backups/lupin-ARCHIVO.sqlite --confirmar` usando su nombre real. Se valida el comprobante y se toma una copia del estado previo. La restauración reemplaza el contenido de la base. El respaldo omite sesiones web y el proceso de restauración las invalida también para copias anteriores. Revisa las claves y cuentas tras recuperar una copia antigua, porque los permisos vuelven a su estado de aquella fecha. El comprobante SHA-256 detecta errores de integridad. Custodia una copia protegida fuera del servidor para poder comprobar su procedencia. Conserva los volúmenes al actualizar. Para rotar la clave de administración genera otra con `openssl rand -hex 32`, actualiza `.env` y ejecuta `docker compose up -d --force-recreate app`.
 
 ## 5. Pruebas técnicas
 
