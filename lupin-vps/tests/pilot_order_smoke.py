@@ -40,7 +40,7 @@ def main(binary):
                 data = urlencode(form).encode() if form is not None else None
                 with opener.open(Request(base + path, data=data, headers=headers), timeout=8) as response:
                     body = response.read().decode()
-                    return json.loads(body) if "json" in response.headers["Content-Type"] else body
+                    return json.loads(body) if "json" in response.headers.get("Content-Type", "") else body
 
             def board(token):
                 return call("/api/state?city=" + city, token)
