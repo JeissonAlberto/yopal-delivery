@@ -67,7 +67,7 @@ def start(role,install=True):
         tap('Volver al inicio')
     tap('Practicar una entrega' if role=='Repartidor' else 'Probar un pedido')
 
-assert shell('getprop','ro.kernel.qemu')=='1', 'Only run with a disposable emulator'
+assert adb('get-serialno').startswith('emulator-') and '1' in (shell('getprop','ro.kernel.qemu'), shell('getprop','ro.boot.qemu')), 'Only run with a disposable emulator'
 shell('wm','size','1080x2200')
 shell('wm','density','400')
 for k in ('window_animation_scale','transition_animation_scale','animator_duration_scale'):
