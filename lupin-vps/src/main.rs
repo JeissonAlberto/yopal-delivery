@@ -23,6 +23,7 @@ mod journey;
 mod mobile;
 mod panel;
 mod pos;
+mod profiles;
 mod register;
 mod reviews;
 mod till;
@@ -187,7 +188,7 @@ fn order_list(db: &Connection, u: &User, city: &str) -> Result<Value> {
        FROM orders o JOIN shops s ON s.id=o.shop LEFT JOIN accounts d ON d.id=o.driver
        LEFT JOIN reviews r ON ?2='comprador' AND r.order_id=o.id
        WHERE o.city=?1 AND (?2='admin' OR (?2='proveedor' AND o.shop=?3) OR (?2='comprador' AND o.uid=?4)
-          OR (?2='repartidor' AND (o.driver=?4 OR o.stage='ready')))
+          OR (?2='repartidor' AND (o.driver=?4 OR (o.stage='ready' AND NOT EXISTS(SELECT 1 FROM rider_applications x WHERE x.buyer=o.uid AND x.rider=?4)))))
        ORDER BY (o.stage IN ('done','cancelled')),CASE WHEN ?2='repartidor' AND o.stage IN ('assigned','route') THEN 0 ELSE 1 END,o.placed DESC,o.rowid DESC LIMIT 250",params![city,u.role,u.shop,u.id])?;
     for o in orders.as_array_mut().unwrap() {
         o.as_object_mut().unwrap().retain(|_, v| !v.is_null());
@@ -206,7 +207,11 @@ fn board(db: &Connection, u: &User, city: &str) -> Result<Value> {
     let orders = order_list(db, u, city)?;
     let mut out = json!({"user":u,"city":city,"shops":shops,"products":products,"orders":orders,"pilot":true,"reviewVersion":1});
     reviews::attach(db, u, city, &mut out)?;
+    if u.role == "repartidor" {
+        out["driverTotals"] = profiles::earnings(db, &u.id)?;
+    }
     if u.admin() {
+        out["riderApplications"] = profiles::pending(db, city)?;
         out["accounts"] = sql(
             db,
             "SELECT id,name,role,shop FROM accounts WHERE city=? AND enabled=1 ORDER BY rowid DESC",
@@ -222,17 +227,21 @@ async fn state_api(
     Query(q): Query<Fields>,
 ) -> Result<Json<Value>> {
     let db = s.lock().unwrap();
-    let u = mobile::authenticate(&db, credential(&h))?;
+    let u = profiles::identity(&db, &h)?;
     let c = if u.admin() {
         field(&q, "city")
     } else {
         &u.city
     };
+    if field(&q, "view") == "roles" {
+        return Ok(Json(profiles::status(&db, &u)?));
+    }
     if field(&q, "view") == "orders" && matches!(u.role.as_str(), "comprador" | "repartidor") {
         let orders = order_list(&db, &u, c)?;
         let mut out = json!({"user":u,"city":c,"orders":orders,"pilot":true,"reviewVersion":1,"partial":true});
         if u.role == "repartidor" {
             reviews::attach(&db, &u, c, &mut out)?;
+            out["driverTotals"] = profiles::earnings(&db, &u.id)?;
         }
         return Ok(Json(out));
     }
@@ -244,7 +253,7 @@ async fn change_api(
     Form(d): Form<Fields>,
 ) -> Result<Json<Value>> {
     let mut db = s.lock().unwrap();
-    let u = mobile::authenticate(&db, credential(&h))?;
+    let u = profiles::identity(&db, &h)?;
     Ok(Json(actions::mutate(&mut db, &u, &d)?))
 }
 fn initialize(db: &mut Connection, key: &str, source: &str) -> Result<()> {

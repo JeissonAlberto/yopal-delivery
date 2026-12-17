@@ -1,10 +1,10 @@
-# LUPIN Express · VPS y Android 0.7
+# LUPIN Express · VPS y Android 0.8
 
-**[Empezar en PC o VPS, instalar las APK y probar la caja POS](INICIO.md)** · [Seguridad y validación de uso](CALIDAD.md)
+**[Empezar en PC o VPS, instalar la APK y probar la caja POS](INICIO.md)** · [Seguridad y validación de uso](CALIDAD.md)
 
 La caja está en el panel del proveedor. Incluye inventario opcional compartido con domicilios, cambio, recibos de prueba, resumen diario, arqueo por turno y anulaciones. No emite facturas ni documentos equivalentes ante la DIAN.
 
-Este paquete prepara el piloto privado para un VPS Linux con Docker Engine y el complemento Compose v2. Incluye un servidor Rust, SQLite, dos APK compilables con Android SDK y el panel web de administración y proveedores. El servicio no procesa dinero, no contacta a comercios y no publica aplicaciones en Google Play.
+Este paquete prepara el piloto privado para un VPS Linux con Docker Engine y el complemento Compose v2. Incluye un servidor Rust, SQLite, una APK unificada compilable con Android SDK y el panel web de administración y proveedores. El servicio no procesa dinero, no contacta a comercios y no publica aplicaciones en Google Play.
 
 Para una máquina virtual gratuita consulta la [guía de Oracle Cloud Always Free](ORACLE.md). El mismo servicio se puede instalar en un VPS de Hostinger.
 
@@ -33,13 +33,17 @@ sed -n 's/^LUPIN_ADMIN_KEY=//p' .env
 
 Espera HTTP 200. Abre la raíz HTTPS en tu navegador. Usa la última orden únicamente desde una terminal privada para consultar la clave del administrador. El inicio web crea una sesión de ocho horas. Las operaciones web comprueban el token del formulario. Los cuatro perfiles pueden entrar por navegador. El administrador genera invitaciones de un solo uso para los teléfonos.
 
+### Un teléfono, dos modos
+
+[Pasos para activar los dos perfiles](INICIO.md#una-cuenta-para-comprar-y-repartir). La misma APK permite comprar y repartir. En el piloto conectado el comprador puede solicitar acceso a reparto en su propia ciudad. El panel de administración admite aprobar o rechazar y desactivar el permiso. El servidor comprueba en cada solicitud la sesión móvil, el permiso, la ciudad y el estado de ambas cuentas. Las invitaciones de reparto independientes siguen siendo compatibles.
+
 ## 2. Incorporar un comercio y hacer una prueba
 
 1. Elige la ciudad. Busca por nombre, categoría o dirección. Abre **Gestionar** y contrasta el enlace de origen con el negocio. Comprueba autorización, identidad, tarifas, productos y disponibilidad por un canal acordado con el establecimiento. Al importar el directorio todos los negocios quedan deshabilitados por defecto.
 2. Solo con el acuerdo confirmado, escribe el valor de envío por pedido en pesos, marca la confirmación y guarda. En esta versión se usa una tarifa fija por negocio. Mantén los servicios informativos, financieros, de salud y los productos sujetos a restricciones fuera de la venta durante el piloto.
 3. En la ficha crea el acceso del proveedor. El proveedor entra en la misma URL con su clave. Carga productos con precios autorizados, cambia existencias y abre el negocio para la prueba. Para actualizar precios conserva el nombre exacto del producto.
 4. En **Accesos por ciudad** crea un comprador y dos repartidores con alias de prueba. Cada clave se muestra una sola vez. Guárdala en un gestor seguro. Usa una cuenta distinta por participante y revócala al terminar.
-5. Instala la APK de cada rol en Android 8 o posterior. Para una práctica independiente no hace falta conexión. Para compartir pedidos, [configura el dominio una vez](INICIO.md#primer-domicilio-con-dos-android). En **Accesos por ciudad**, abre cada cuenta, elige **Generar código para la app** y envía solo los ocho números a su titular. Este toca **Tengo un código**, escribe los números y entra.
+5. Instala LUPIN Express en Android 8 o posterior. Para una práctica independiente no hace falta conexión. Para compartir pedidos, [configura el dominio una vez](INICIO.md#primer-domicilio-con-dos-android). En **Accesos por ciudad**, abre cada cuenta, elige **Generar código para la app** y envía solo los ocho números a su titular. Este toca **Tengo un código**, escribe los números y entra.
 6. El comprador agrega productos de un mismo local, indica un punto ficticio y confirma. El proveedor acepta, prepara y marca listo. El administrador puede asignar el pedido o el repartidor aceptarlo. Tras recogerlo, el repartidor confirma la entrega con el PIN que el comprador ve en **Pedidos**. No uses datos privados de clientes en esta fase.
 7. Actualiza el panel para revisar el cierre. El precio y el total se recalculan en Rust. Un repartidor no puede tener dos entregas en curso. El historial visible incluye hasta 250 pedidos con prioridad a los activos. Las cifras del administrador se calculan sobre todos los registros. La aplicación de reparto muestra los envíos completados, sin liquidaciones bancarias.
 
@@ -65,7 +69,7 @@ Conserva el puerto de la aplicación privado. Compose habilita `LUPIN_CADDY=1` p
 
 El archivo `data/comercios.json` reúne 1.260 fichas de 29 categorías. Yopal aporta 507, Saravena 254, Arauca 274 y Puerto Carreño 225. Hay 907 referencias a fichas locales de Google Maps consultadas el 15 y 16 de diciembre de 2026 y 353 referencias al [Registro Nacional de Turismo](https://www.datos.gov.co/d/thwd-ivmp) con corte de octubre de 2026. Las fichas no constituyen un censo, una lista de aliados ni una certificación de actividad actual. Pueden existir sucursales, nombres alternativos, ubicaciones parciales y establecimientos que hayan cerrado. Faltan puestos informales sin presencia pública. No se importaron teléfonos particulares, documentos ni correos.
 
-Cada registro tiene identificador estable, ciudad, nombre, categoría, dirección pública de referencia, enlace de procedencia, origen y periodo. Para corregirlo verifica primero la fuente, conserva el identificador y actualiza los campos. Al reiniciar, el servidor actualiza el directorio y mantiene autorizaciones y precios de identificadores existentes. Retirar una ficha del archivo la excluye del catálogo activo sin borrar pedidos históricos. No reutilices identificadores para otros negocios. Vuelve a compilar las APK para actualizar la copia sin conexión. La versión conectada consulta la base del VPS.
+Cada registro tiene identificador estable, ciudad, nombre, categoría, dirección pública de referencia, enlace de procedencia, origen y periodo. Para corregirlo verifica primero la fuente, conserva el identificador y actualiza los campos. Al reiniciar, el servidor actualiza el directorio y mantiene autorizaciones y precios de identificadores existentes. Retirar una ficha del archivo la excluye del catálogo activo sin borrar pedidos históricos. No reutilices identificadores para otros negocios. Vuelve a compilar la APK para actualizar la copia sin conexión. La versión conectada consulta la base del VPS.
 
 ## 4. Operación, respaldo y recuperación
 
@@ -88,7 +92,7 @@ cargo build --locked --release
 python3 tests/e2e.py target/release/lupin
 ```
 
-Las APK se construyen con JDK 21, Android SDK 36, Build Tools 36.0.0, OpenSSL y zip. Define `ANDROID_HOME` y ejecuta `bash android/build.sh`. El resultado está en `android/out`. Por defecto se genera una firma temporal para pruebas. Para mantener la continuidad de instalación usa un almacén PKCS12 privado con alias `piloto` y configura `PILOT_KEYSTORE` y `PILOT_PASSWORD` fuera del repositorio. Una compilación de prueba con otra firma exige desinstalar la anterior. La firma de prueba no es una clave de publicación de Google Play.
+La APK se construye con JDK 21, Android SDK 36, Build Tools 36.0.0, OpenSSL y zip. Define `ANDROID_HOME` y ejecuta `bash android/build.sh`. El resultado está en `android/out/LUPIN_Express.apk`. Por defecto se genera una firma temporal para pruebas. Para mantener la continuidad de instalación usa un almacén PKCS12 privado con alias `piloto` y configura `PILOT_KEYSTORE` y `PILOT_PASSWORD` fuera del repositorio. Una compilación de prueba con otra firma exige desinstalar la anterior. La firma de prueba no es una clave de publicación de Google Play.
 
 ## Alcance pendiente
 

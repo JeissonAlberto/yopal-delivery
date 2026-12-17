@@ -106,10 +106,13 @@ pub async fn post_form(
     if matches!(action, "open_shift" | "close_shift") {
         back = "/caja?turno=1#turnos".into();
     }
+    if matches!(action, "approve_rider" | "deny_rider") {
+        back.push_str("#solicitudes");
+    }
     let response=match actions::mutate(&mut db,&u,&d){
   Ok(a) if action=="invite"=>{
     let t=&a["invitation"];
-    page("Invitar al celular",&format!("<article><small>Acceso a la app de {}</small><h2>{}</h2><p>Código de un solo uso. Vence en 10 minutos.</p><code style='letter-spacing:0.1em;font-size:24px'>{}</code><p>Envía solo los ocho números por un canal privado. La persona abre su app, toca «Tengo un código» y los escribe. Al entrar se cerrará el acceso del celular anterior.</p><a href='{}#accesos'>Volver a accesos</a></article>",e(v(t,"role")),e(v(t,"name")),e(v(t,"code")),e(&back)))
+    page("Invitar al celular",&format!("<article><small>Acceso a la app de {}</small><h2>{}</h2><p>Código de un solo uso. Vence en 10 minutos.</p><code style='letter-spacing:0.1em;font-size:24px'>{}</code><p>Envía solo los ocho números por un canal privado. En LUPIN Express, la persona elige el modo correspondiente, toca «Tengo un código» y los escribe. Al entrar se cerrará el acceso del celular anterior.</p><a href='{}#accesos'>Volver a accesos</a></article>",e(v(t,"role")),e(v(t,"name")),e(v(t,"code")),e(&back)))
   },
   Ok(a) if action=="kit"=>journey::credentials(&a,c),
   Ok(a) if a["access"].is_string()=>page("Acceso creado",&format!("<article><small>Clave de acceso · {} · {}</small><h2>{}</h2><p>Guarda esta clave ahora. Solo se muestra una vez. Úsala únicamente en el servidor de tu piloto.</p><code>{}</code><a href='{}'>Volver al panel</a></article>",e(field(&d,"role")),e(c),e(field(&d,"name")),v(&a,"access"),e(&back))),
@@ -212,6 +215,12 @@ pub async fn home(
     )
     .unwrap();
     if u.admin() {
+        write!(
+            body,
+            "<a href='#solicitudes'>Solicitudes de reparto ({})</a>",
+            arr(&data, "riderApplications").len()
+        )
+        .unwrap();
         body.push_str("<a href='#directorio'>Buscar negocio</a><a href='#accesos'>Crear accesos</a><a href='#resenas'>Reseñas</a>");
     } else {
         body.push_str("<a href='#catalogo'>Catálogo e inventario</a>");
@@ -434,6 +443,30 @@ pub async fn home(
         body.push_str("</article>");
     }
     if u.admin() {
+        let applications = arr(&data, "riderApplications");
+        write!(
+            body,
+            "<h2 id=solicitudes>Solicitudes de reparto ({})</h2>",
+            applications.len()
+        )
+        .unwrap();
+        if applications.is_empty() {
+            body.push_str("<p>No hay solicitudes pendientes en esta ciudad.</p>");
+        } else {
+            body.push_str("<p>Verifica la identidad antes de aprobar. La persona conservará sus compras y podrá entrar en Repartir sin otro código.</p>");
+        }
+        for a in applications {
+            let fields = hidden("id", v(a, "id"));
+            write!(
+                body,
+                "<article><h3>{}</h3><p>Solicitud {}</p><div class=grid>{}{}</div></article>",
+                e(v(a, "name")),
+                e(&v(a, "id")[..8]),
+                f("approve_rider", &fields, "Aprobar reparto"),
+                f("deny_rider", &fields, "Rechazar solicitud")
+            )
+            .unwrap();
+        }
         body.push_str("<h2 id=accesos>Accesos por ciudad</h2><p>Para conectar un teléfono, abre la cuenta y selecciona Generar código para la app. Las claves largas son para el navegador.</p><article>");
         body+=&f("account","<label>Perfil<select name=role><option value=comprador>Comprador</option><option value=repartidor>Repartidor</option></select></label><label>Alias<input name=name required maxlength=54></label>","Crear acceso");
         for a in accounts {

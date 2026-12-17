@@ -25,11 +25,11 @@ jobs:
           if [ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/36.0.0/aapt2" ]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
           fi
-      - name: Compilar y verificar las dos firmas de laboratorio
+      - name: Compilar y verificar LUPIN Express
         run: bash lupin-vps/android/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: lupin-android-piloto
-          path: lupin-vps/android/out/*.apk
+          path: lupin-vps/android/out/LUPIN_Express.apk
           if-no-files-found: error
           retention-days: 7

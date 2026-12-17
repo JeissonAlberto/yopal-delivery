@@ -84,3 +84,13 @@ CREATE TABLE IF NOT EXISTS till_sales (
  sale TEXT PRIMARY KEY REFERENCES counter_sales(id), till TEXT NOT NULL REFERENCES tills(id)
 );
 CREATE INDEX IF NOT EXISTS till_receipts ON till_sales(till);
+
+-- A granted delivery profile belongs to exactly one buyer. No client selects its target.
+CREATE TABLE IF NOT EXISTS rider_applications (
+ buyer TEXT PRIMARY KEY REFERENCES accounts(id),
+ request TEXT NOT NULL UNIQUE,
+ status TEXT NOT NULL CHECK(status IN ('pending','approved','declined')),
+ rider TEXT UNIQUE REFERENCES accounts(id),
+ created INTEGER NOT NULL DEFAULT (unixepoch()),
+ CHECK ((status='approved')=(rider IS NOT NULL))
+);

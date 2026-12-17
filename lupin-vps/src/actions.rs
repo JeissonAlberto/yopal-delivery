@@ -67,6 +67,12 @@ fn advance(db: &Connection, u: &User, d: &Fields) -> Result<String> {
         target = if u.admin() { field(d, "driver") } else { &u.id };
         let free:bool=db.query_row("SELECT EXISTS(SELECT 1 FROM accounts a WHERE a.id=? AND a.role='repartidor' AND a.enabled AND a.city=? AND NOT EXISTS(SELECT 1 FROM orders WHERE driver=a.id AND stage IN ('assigned','route')))",params![target,city],|r|r.get(0))?;
         check(free, "Repartidor no disponible.")?;
+        let own: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM rider_applications WHERE buyer=? AND rider=?)",
+            params![buyer, target],
+            |r| r.get(0),
+        )?;
+        check(!own, "Otra persona debe entregar tu pedido.")?;
     } else if to == "ready" {
         target = ""
     }
@@ -164,6 +170,9 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
             }
             id
         }
+        "apply_rider" if u.role == "comprador" => profiles::apply(&tx, u)?,
+        "approve_rider" if u.admin() => profiles::decide(&tx, d, true)?,
+        "deny_rider" if u.admin() => profiles::decide(&tx, d, false)?,
         "invite" if u.admin() => mobile::issue(&tx, d, &mut reply)?,
         "account" if u.admin() => {
             let role = field(d, "role");
@@ -187,6 +196,11 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
         }
         "revoke" if u.admin() => {
             let id = field(d, "id");
+            let pending:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM orders WHERE driver IN (SELECT rider FROM rider_applications WHERE buyer=?) AND stage IN ('assigned','route'))",[id],|r|r.get(0))?;
+            check(
+                !pending,
+                "Completa o reasigna la entrega vinculada antes de desactivar la cuenta.",
+            )?;
             let open:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM orders WHERE (driver=? OR uid=?) AND stage NOT IN ('done','cancelled'))",params![id,id],|r|r.get(0))?;
             check(
                 !open,
@@ -199,7 +213,8 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
                 )? == 1,
                 "Cuenta no disponible.",
             )?;
-            tx.execute("DELETE FROM sessions WHERE uid=?", [id])?;
+            tx.execute("DELETE FROM sessions WHERE uid=?1 OR uid IN (SELECT rider FROM rider_applications WHERE buyer=?1)", [id])?;
+            tx.execute("UPDATE accounts SET enabled=0 WHERE id IN (SELECT rider FROM rider_applications WHERE buyer=?)",[id])?;
             id.into()
         }
         "rotate" if u.admin() => {
@@ -207,7 +222,7 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
             let key = random(32);
             check(tx.execute("UPDATE accounts SET keyhash=? WHERE id=? AND city=? AND enabled AND role!='admin'",params![hash(&key),id,city])?==1,
              "Cuenta no disponible.")?;
-            tx.execute("DELETE FROM sessions WHERE uid=?", [id])?;
+            tx.execute("DELETE FROM sessions WHERE uid=?1 OR uid IN (SELECT buyer FROM rider_applications WHERE rider=?1) OR uid IN (SELECT rider FROM rider_applications WHERE buyer=?1)", [id])?;
             reply["access"] = json!(key);
             id.into()
         }

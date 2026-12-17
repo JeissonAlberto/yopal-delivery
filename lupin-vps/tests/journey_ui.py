@@ -105,8 +105,26 @@ def run(binary):
                     headers={'Authorization':'Bearer '+claimed[0][1]}
                     state=admin.request.get(url+'/api/state',headers=headers).json()
                     assert state['user']['role']=='comprador' and state['city']==city
+                    delivery={**headers,'X-Lupin-Mode':'repartidor'}
+                    def status():
+                        return admin.request.get(url+'/api/state?view=roles',headers=headers).json()['application']
+                    assert status()=='new'
+                    assert admin.request.get(url+'/api/state',headers=delivery).status==403
+                    assert admin.request.post(url+'/api/action',headers=headers,form={'action':'apply_rider','city':city}).status==200
+                    assert status()=='pending'
+                    assert admin.request.get(url+'/api/state',headers=delivery).status==403
+                    admin.goto(url+'/?city='+city)
+                    click(admin,'Aprobar reparto')
+                    assert status()=='approved'
+                    profile=admin.request.get(url+'/api/state',headers=delivery).json()
+                    assert profile['user']['role']=='repartidor' and profile['city']==city
+                    assert profile['driverTotals']==dict(trips=0,fees=0)
+                    assert profile['orders']==[] and profile['user']['id']!=state['user']['id']
+                    assert admin.request.get(url+'/api/state',headers=headers).json()['orders']==state['orders']
+                    print('OK solicitud en el celular, autorización por panel y cambio de perfil')
                     assert admin.request.post(url+'/api/mobile/exit',headers=headers,form={'exit':'1'}).json()['ok']
                     assert admin.request.get(url+'/api/state',headers=headers).status==401
+                    assert admin.request.get(url+'/api/state',headers=delivery).status==401
                     print('OK invitación por panel, perfil, consumo simultáneo y cierre de sesión')
                 for page in (buyer,vendor,rider):
                     click(page,'Salir')

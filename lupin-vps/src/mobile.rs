@@ -98,6 +98,14 @@ pub(super) fn authenticate(db: &Connection, secret: &str) -> Result<User> {
         [format!("mobile:{}",hash(secret))],user).optional()?.ok_or_else(auth_err)
 }
 
+pub(super) fn is_session(db: &Connection, secret: &str, id: &str) -> Result<bool> {
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sessions WHERE token=? AND uid=? AND expires>unixepoch())",
+        params![format!("mobile:{}", hash(secret)), id],
+        |r| r.get(0),
+    )?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
