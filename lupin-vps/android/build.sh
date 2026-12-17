@@ -61,11 +61,9 @@ XML
 APK="$OUT/LUPIN_Express.apk"
 "$BT/apksigner" sign --ks "$KEY" --ks-key-alias piloto --ks-pass env:PILOT_PASSWORD --v4-signing-enabled false --out "$APK" "$DIR/aligned.apk"
 "$BT/apksigner" verify --verbose --print-certs "$APK"
-[[ "$(unzip -Z1 "$APK" | grep '^assets/[^/].*[^/]
-"$BT/zipalign" -c -p 4 "$APK"
-"$BT/aapt" dump badging "$APK"|grep -E '^(package:|sdkVersion|targetSdkVersion|application-label:|launchable-activity:|uses-permission:)'
-sha256sum "$APK"
-)" == 'assets/servidor.txt' ]]
+entry_list="$(unzip -Z1 "$APK")"
+mapfile -t assets < <(printf '%s\n' "$entry_list" | awk '/^assets\// && $0 !~ /\/$/ {print}')
+[[ "${#assets[@]}" == 1 && "${assets[0]}" == 'assets/servidor.txt' ]]
 [[ "$(unzip -p "$APK" assets/servidor.txt)" == "$HOST" ]]
 "$BT/zipalign" -c -p 4 "$APK"
 "$BT/aapt" dump badging "$APK"|grep -E '^(package:|sdkVersion|targetSdkVersion|application-label:|launchable-activity:|uses-permission:)'
