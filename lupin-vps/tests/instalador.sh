@@ -30,7 +30,14 @@ test ! "$(git rev-parse HEAD)" = "$clean"
 if lupin_revision_structure "$(git rev-parse HEAD)"; then exit 1; fi
 curl() {
   if [[ "$*" == *"head_sha=$clean"* ]]; then
-    printf '{"workflow_runs":[{"head_sha":"%s","event":"push","conclusion":"%s"}]}\n' "$clean" "${mock_conclusion:-success}"
+    local workflow separator=''
+    printf '{"workflow_runs":['
+    for workflow in build-native-apks.yml piloto-windows.yml vps.yml instalador-piloto.yml; do
+      printf '%s{"head_sha":"%s","event":"push","path":".github/workflows/%s","conclusion":"%s"}' \
+        "$separator" "$clean" "$workflow" "${mock_conclusion:-success}"
+      separator=,
+    done
+    printf ']}\n'
   else printf '{"workflow_runs":[]}\n'; fi
 }
 lupin_revision_checked "$clean"

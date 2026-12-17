@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Source only from the installed Lupin Expres scripts.
 readonly LUPIN_PUBLIC_REPO='https://github.com/JeissonAlberto/yopal-delivery.git'
-readonly LUPIN_ACTIONS_API='https://api.github.com/repos/JeissonAlberto/yopal-delivery/actions/workflows'
+readonly LUPIN_ACTIONS_API='https://api.github.com/repos/JeissonAlberto/yopal-delivery/actions/runs'
 lupin_revision_shape() { [[ "${1:-}" =~ ^[0-9a-f]{40}$ ]]; }
 lupin_clean_tree() {
   git diff --quiet && git diff --cached --quiet
@@ -16,23 +16,26 @@ lupin_revision_structure() {
     echo 'La revisión contiene el catálogo importado. No se instalará.' >&2; return 3
   fi
 }
-lupin_workflow_green() {
-  local workflow=$1 sha=$2
-  curl -fSs --connect-timeout 8 --max-time 20 \
-    -H 'Accept: application/vnd.github+json' \
-    "$LUPIN_ACTIONS_API/$workflow/runs?head_sha=$sha&event=push&per_page=10" |
-    python3 -c 'import json,sys
-sha=sys.argv[1]
-runs=[r for r in json.load(sys.stdin).get("workflow_runs",[]) if r.get("head_sha")==sha and r.get("event")=="push"]
-raise SystemExit(0 if runs and runs[0].get("conclusion")=="success" else 1)' "$sha"
-}
 lupin_revision_checked() {
-  local sha=$1 workflow
+  local sha=$1
   lupin_revision_structure "$sha" || return
-  for workflow in build-native-apks.yml piloto-windows.yml vps.yml instalador-piloto.yml; do
-    if ! lupin_workflow_green "$workflow" "$sha"; then
-      echo "Sin prueba aprobada en GitHub para $workflow en $sha. No se instalará." >&2
-      return 4
-    fi
-  done
+  # One request, exact SHA, and latest push result for each required workflow path.
+  if ! curl -fSsL --proto '=https' --proto-redir '=https' --connect-timeout 8 --max-time 20 \
+      -H 'Accept: application/vnd.github+json' \
+      "$LUPIN_ACTIONS_API?head_sha=$sha&event=push&per_page=30" |
+      python3 -c 'import json,sys
+paths = {".github/workflows/" + name for name in (
+    "build-native-apks.yml", "piloto-windows.yml", "vps.yml", "instalador-piloto.yml")}
+latest = {}
+for run in json.load(sys.stdin).get("workflow_runs", []):
+    path = run.get("path", "").split("@", 1)[0]
+    if run.get("head_sha") == sys.argv[1] and run.get("event") == "push" and path in paths:
+        latest.setdefault(path, run.get("conclusion"))
+pending = sorted(path.rsplit("/", 1)[-1] for path in paths if latest.get(path) != "success")
+if pending:
+    print("Sin prueba aprobada: " + ", ".join(pending), file=sys.stderr)
+raise SystemExit(bool(pending))' "$sha"; then
+    echo "No se aprobó la revisión $sha. No se instalará." >&2
+    return 4
+  fi
 }
