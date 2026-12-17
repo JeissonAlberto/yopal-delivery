@@ -1,4 +1,3 @@
--- Validate a private snapshot, never a live database.
 PRAGMA trusted_schema=OFF;
 SELECT CASE WHEN
   (SELECT count(*) FROM sqlite_schema
