@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/lupin-vps"
-exec bash ops/instalar.sh "$@"
+exec bash lupin.sh instalar "$@"

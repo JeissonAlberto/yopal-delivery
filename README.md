@@ -1,14 +1,14 @@
-# LUPIN Express
+# Lupin Expres
 
 Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca capital y Puerto Carreño, Vichada.
 
-## Arranque rápido · Versión 0.8.1
+## Piloto unificado privado
 
 **[Prueba en tu PC, instalación en VPS y guía por perfil](lupin-vps/INICIO.md)** · [Pruebas y criterios de calidad](lupin-vps/CALIDAD.md)
 
-En Android instala **LUPIN Express** y elige **Quiero comprar** o **Quiero repartir**. Puedes practicar sin cuenta ni internet. La misma aplicación recuerda el último modo. Para repartir con tu cuenta de comprador, solicita permiso y espera la aprobación del administrador. [Guía de la app](lupin-vps/INICIO.md#una-cuenta-para-comprar-y-repartir).
+En Android instala **Lupin Expres** y elige **Quiero comprar** o **Quiero repartir**. Puedes practicar sin cuenta ni internet. La misma aplicación recuerda el último modo. Para repartir con tu cuenta de comprador, solicita permiso y espera la aprobación del administrador. [Guía de la app](lupin-vps/INICIO.md#una-cuenta-para-comprar-y-repartir).
 
-En **Windows x64**, descarga el ZIP de la última [compilación de Windows](https://github.com/JeissonAlberto/yopal-delivery/actions/workflows/piloto-windows.yml) que haya pasado las pruebas. Extrae todo y abre **LUPIN.exe**. Elige la ciudad y pulsa **Comprar**. Usa **Cambiar perfil** para preparar y entregar el mismo pedido. La base y sus copias quedan en tu PC. [Cómo actualizar y recuperar](lupin-vps/INICIO.md#prueba-rápida-en-windows-x64).
+En **Windows x64**, usa solo un paquete privado de la revisión aprobada. Extrae todo y abre **LUPIN.exe**. La base de ensayo y sus copias quedan en tu PC. [Prueba local y recuperación](lupin-vps/INICIO.md#prueba-rápida-en-windows-x64).
 
 El servidor Rust incluye una tienda ficticia opcional por ciudad, caja POS del proveedor, inventario compartido, cambio, recibos de ensayo, turnos, arqueo y anulaciones. La app nativa conecta los dos perfiles con el mismo servidor. Para ensayar la facturación hay una exportación simulada con verificación local. El piloto no emite documentos fiscales ni cobra dinero.
 
@@ -23,7 +23,7 @@ Desde la tienda privada, selecciona **Saravena → Iniciar prueba guiada** o abr
 
 Los pedidos, las valoraciones y las cifras de este recorrido solo cuentan en el laboratorio web. No se sincronizan con la API Rust o la APK. Evita exponer el simulador con los perfiles habilitados en un servidor público.
 
-## Reseñas del piloto 0.4.0
+## Reseñas del piloto
 
 Cada entrega completada permite al comprador valorar por separado el comercio y el reparto. El texto es opcional y se revisa antes de mostrarse. Ocultar el texto mantiene las estrellas. Las fichas sin votos se identifican como tales. Se pueden consultar los [controles y límites del servicio](lupin-vps/README.md) y las [pruebas por ciudad](lupin-vps/tests/e2e.py).
 
@@ -33,28 +33,15 @@ En el laboratorio web, completa una entrega de prueba y abre **Mis pedidos**. Ca
 
 [Instalación en Oracle Cloud Always Free](lupin-vps/ORACLE.md) · [Pruebas del VPS para x86 y ARM](.github/workflows/vps.yml)
 
-**[Instalación en Hostinger y guía de operación](lupin-vps/README.md)**. El servicio de [Rust](lupin-vps/src/main.rs) sirve la API de pedidos y los paneles de administración y proveedor. La [aplicación Android](lupin-vps/android/src/co/lupin/app/MainActivity.java) usa controles nativos y se conecta por HTTPS. El directorio del comprador funciona sin iniciar sesión. El servidor valida el perfil y la ciudad en cada solicitud.
+**[Instalación en Hostinger y guía de operación](lupin-vps/README.md)**. El servicio de [Rust](lupin-vps/src/main.rs) sirve la API de pedidos y los paneles de administración y proveedor. La [aplicación Android](lupin-vps/android/src/co/lupin/app/MainActivity.java) usa controles nativos y se conecta por HTTPS. El servidor valida el perfil y la ciudad en cada solicitud.
 
-El [directorio](lupin-vps/data/comercios.json) contiene 1.260 fichas públicas en 29 categorías. Se incluye la procedencia de cada ficha. Ninguna se habilita para ventas por aparecer en el listado.
+La app, la imagen del VPS y el ejecutable Windows **no incluyen el catálogo importado**. Rust arranca sin esa lista. Carga únicamente fichas de comercios que hayan autorizado el piloto. La práctica con datos ficticios es separada y no cobra dinero.
 
-| Ciudad | Departamento | Fichas |
-|---|---|---:|
-| Yopal | Casanare | 507 |
-| Saravena | Arauca | 254 |
-| Arauca | Arauca | 274 |
-| Puerto Carreño | Vichada | 225 |
+### Instalar y mantener
 
-Para compartir pedidos entre dispositivos, apunta un subdominio al VPS Linux. Con Git, Docker Compose v2, curl y OpenSSL listos, ejecuta lo siguiente desde SSH.
-
-```bash
-git clone https://github.com/JeissonAlberto/yopal-delivery.git lupin
-cd lupin/lupin-vps
-bash lupin.sh
-```
-
-Escribe el subdominio cuando se solicite. Para mantenimiento, vuelve a ejecutar `bash lupin.sh` en esa carpeta. Desde el menú puedes revisar el estado, actualizar, crear y recuperar copias o programarlas. [Vincula Android al servidor una sola vez](lupin-vps/INICIO.md#configuración-única-para-quien-administra).
-
-La APK se genera con `bash lupin-vps/android/build.sh` y requiere Android 8 o posterior. No hay pasarela de pago ni despacho real. Para una prueba limpia no habilites negocios sin autorización. La suite del servidor usa registros ficticios temporales.
+1. Instala desde el [SHA exacto de una revisión aprobada](lupin-vps/INICIO.md#opción-b--conectar-los-teléfonos-al-mismo-pedido), no desde la rama `main`.
+2. Ejecuta `bash lupin.sh`. El menú muestra el estado, crea copias y acepta una actualización solo si indicas la revisión exacta, pasó las pruebas exigidas y la confirmas.
+3. El administrador compila **una APK** con el dominio HTTPS del piloto. Compradores y repartidores eligen su modo y escriben solo el código de invitación. [Prueba en Android](lupin-vps/INICIO.md#primer-domicilio-con-dos-android).
 
 ## Laboratorio web independiente
 

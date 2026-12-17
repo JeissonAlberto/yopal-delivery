@@ -5,21 +5,22 @@ cd "$(dirname "$0")"
 umask 077
 unset LUPIN_DOMAIN LUPIN_ADMIN_KEY
 error() { echo "$*" >&2; exit 2; }
+source ops/revision.sh
 [[ ! -L .env && ! -L backups ]] || error "Revisa los enlaces de configuración o copias."
 domain=''
 if [[ -f .env ]]; then domain=$(sed -n 's/^LUPIN_DOMAIN=//p' .env); fi
 action=${1:-}
 if [[ -z "$action" ]]; then
   if [[ ! -f .env ]]; then
-    echo "LUPIN Express  |  Primera instalación en VPS"
+    echo "Lupin Expres  |  Primera instalación en VPS"
     echo "Necesitas el dominio apuntando al VPS y los puertos 80 y 443 disponibles."
     action=instalar
   else
     cat <<'MENU'
-LUPIN Express  |  Administración del VPS
+Lupin Expres  |  Administración del VPS
   1   Revisar estado y conexión de Android
   2   Guardar copia ahora
-  3   Actualizar desde GitHub
+  3   Instalar una revisión aprobada
   4   Recuperar una copia
   5   Iniciar o reintentar instalación
   6   Programar copia diaria
@@ -47,14 +48,12 @@ case "$action" in
     else echo "No hay copia diaria programada desde este menú.";fi
     curl --max-time 10 -fsS "https://$domain/salud" >/dev/null || error "HTTPS no responde. Revisa DNS y los registros con la opción 8."
     echo "HTTPS disponible."
-    config=https://raw.githubusercontent.com/JeissonAlberto/yopal-delivery/main/lupin-vps/android/servidor.txt
-    if published=$(curl --max-time 10 -fsS "$config"); then
-      if [[ "${published%$'\r'}" == "$domain" ]];then
-        echo "La dirección pública de la app coincide. Prueba con dos teléfonos."
-      else
-        echo "La app aún no apunta a este dominio. Revisa android/servidor.txt en la rama main."
-      fi
-    else echo "No se pudo consultar la dirección publicada de Android.";fi
+    echo "Código en disco: $(git rev-parse HEAD 2>/dev/null || echo no-disponible)"
+    if [[ -f backups/.revision-instalada && ! -L backups/.revision-instalada ]]; then
+      installed=$(<backups/.revision-instalada)
+      if lupin_revision_shape "$installed"; then echo "Última revisión con HTTPS comprobado: $installed"; fi
+    fi
+    echo "La APK debe llevar este dominio HTTPS configurado al compilar."
     exit 0 ;;
   7|clave)
     [[ -t 1 && -t 0 ]] || error "Usa una terminal privada e interactiva."
@@ -79,12 +78,32 @@ case "$action" in
   2|copia) bash ops/backup.sh ;;
   auto) bash ops/backup.sh auto ;;
   3|actualizar)
-    command -v git >/dev/null || error "Instala Git en el servidor."
-    [[ "$(git branch --show-current)" == main ]] || error "Solo se actualiza desde la rama main."
-    [[ -z "$(git status --porcelain --untracked-files=no)" ]] || error "Hay cambios locales. Revísalos antes de actualizar."
-    git pull --ff-only origin main
-    # Installer backs up existing data before replacing the service.
-    bash ops/instalar.sh "$domain" ;;
+    for tool in git curl python3; do command -v "$tool" >/dev/null || error "Falta $tool."; done
+    [[ -t 0 && -t 1 ]] || error "Usa una terminal interactiva para revisar y confirmar."
+    lupin_clean_tree || error "Hay cambios locales en el código. No se tocó la instalación."
+    current=$(git rev-parse HEAD)
+    revision=${2:-}
+    if [[ -z "$revision" ]]; then read -rp "Pega el SHA completo de la revisión aprobada (Enter cancela): " revision || exit 0; fi
+    [[ -n "$revision" ]] || exit 0
+    lupin_revision_shape "$revision" || error "Se requiere el SHA completo de 40 caracteres, no una rama."
+    if [[ "$revision" == "$current" ]]; then
+      echo "Esa revisión ya está en disco. Si la instalación no terminó, usa la opción 5."
+      exit 0
+    fi
+    git fetch --no-tags -- "$LUPIN_PUBLIC_REPO" "$revision"
+    [[ "$(git rev-parse FETCH_HEAD)" == "$revision" ]] || error "Git no devolvió la revisión exacta."
+    git merge-base --is-ancestor "$current" "$revision" || error "No es una actualización directa de la revisión instalada."
+    lupin_revision_checked "$revision"
+    echo "Revisión actual: $current"
+    git show -s --format='Revisión nueva: %H%nCambio: %s' "$revision"
+    read -rp "Escribe ACTUALIZAR para confirmar: " answer || exit 0
+    if [[ "$answer" != ACTUALIZAR ]]; then echo "Cancelado."; exit 0; fi
+    if [[ -n "$(docker compose ps --status running -q app)" ]]; then bash ops/backup.sh; fi
+    git switch --detach "$revision"
+    if ! bash ops/instalar.sh "$domain"; then
+      echo "No se verificó la nueva instalación. Revisión anterior: $current. Conserva las copias; no se restauró la base automáticamente." >&2
+      exit 5
+    fi ;;
   4|restaurar)
     shopt -s nullglob
     files=()

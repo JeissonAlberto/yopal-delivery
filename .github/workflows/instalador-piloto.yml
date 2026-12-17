@@ -1,0 +1,17 @@
+name: Instalador de revisión fijada
+on:
+  push:
+    branches: ['fix/lupin-expres-unificado']
+  pull_request:
+    paths: ['deploy_vps.sh', 'lupin-vps/lupin.sh', 'lupin-vps/ops/**', 'lupin-vps/tests/instalador.sh', '.github/workflows/instalador-piloto.yml']
+permissions:
+  contents: read
+jobs:
+  controles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verificar sintaxis y revisiones con datos desechables
+        run: bash lupin-vps/tests/instalador.sh
