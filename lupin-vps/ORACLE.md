@@ -7,15 +7,7 @@ Consulta de las cuotas el 16 de diciembre de 2026. El servicio de LUPIN usa Rust
 3. Si no hay capacidad, espera o prueba otro dominio de disponibilidad de la misma región. Oracle puede recuperar instancias gratuitas inactivas. Guarda copias fuera del VPS.
 4. Configura el acceso SSH mediante clave y limita su origen a tu IP de administración. Para el acceso por HTTPS comprueba que tengas una IP accesible y que las reglas de red de Oracle y del sistema permitan TCP 80 y 443. Mantén la base y el puerto 8080 fuera de Internet. Usa un subdominio que controles y apunta su registro A al VPS.
 5. Instala [Docker Engine y el complemento Compose para Ubuntu](https://docs.docker.com/engine/install/ubuntu/) si no están instalados. Verifica que el usuario de despliegue pueda usar `docker info` y `docker compose version`. La instalación requiere también Git, curl y OpenSSL.
-6. En la terminal del VPS, sustituye el dominio de ejemplo y ejecuta estas órdenes una sola vez.
-
-```bash
-git clone --depth 1 https://github.com/JeissonAlberto/yopal-delivery.git lupin
-cd lupin/lupin-vps
-bash ops/instalar.sh pedidos.tudominio.co
-```
-
-Si ya descargaste el ZIP, extráelo y entra en la carpeta `lupin-vps`. Ejecuta solo la última orden. El instalador funciona igualmente en un VPS de Hostinger con Docker. No necesitas contratar un hosting compartido adicional para el panel.
+6. Antes de crear otra VM, comprueba si sigue disponible la instancia de Bogotá que ya usaste y si se puede aislar de producción. Para instalar, usa el [bloque con el SHA exacto de la versión aprobada](INICIO.md). No clones la rama principal para despliegue ni instales desde un ZIP anterior. El mismo piloto funciona en un VPS de Hostinger con Docker; no requiere hosting compartido adicional.
 
 ## Probar el servicio
 
@@ -24,7 +16,7 @@ docker compose ps
 curl -fsS "https://pedidos.tudominio.co/salud" -o /dev/null -w '%{http_code}\n'
 ```
 
-Espera HTTP 200. Consulta el [manual de operación](README.md) para recuperar el acceso inicial en una terminal privada, crear perfiles, verificar cada negocio y realizar las copias. La aplicación permite practicar sin cuenta. Para compartir pedidos [configura el dominio y genera un código por teléfono](INICIO.md#primer-domicilio-con-dos-android).
+Espera HTTP 200. Consulta el [manual de operación](README.md) para recuperar el acceso inicial en una terminal privada, crear perfiles, verificar cada negocio y realizar las copias. La aplicación permite practicar sin cuenta. Para compartir pedidos [configura el dominio y genera un código por teléfono](INICIO.md).
 
 
 ## Alcance de la gratuidad

@@ -15,21 +15,15 @@ En Hostinger selecciona un VPS Linux con Docker y acceso SSH. La aplicación nec
 - Crea el registro A de `pedidos` hacia la IP pública del VPS en el servicio que controla el DNS. Si existe un AAAA de ese subdominio, comprueba que llegue al mismo servidor por IPv6.
 - Usa puertos TCP 80 y 443 disponibles en el VPS. Si tienes otro proxy, adapta su configuración para compartir esos puertos antes de iniciar este paquete. El servidor Rust y SQLite quedan detrás de Caddy. No expongas el 8080 en Internet.
 - Mantén el acceso SSH autorizado. El instalador conserva el cortafuegos, el DNS, las cuentas del sistema y los otros proyectos.
-- Cuando el DNS resuelva al VPS, entra por SSH. Los comandos siguientes requieren Git, OpenSSL, curl y Docker con Compose v2.
-
-```bash
-git clone https://github.com/JeissonAlberto/yopal-delivery.git lupin
-cd lupin/lupin-vps
-bash lupin.sh
-```
+- Cuando el DNS resuelva al VPS, sigue el [arranque desde la revisión aprobada](INICIO.md). No instales desde `main` ni desde un ZIP antiguo.
 
 Al primer inicio escribe el subdominio, sin protocolo ni rutas. El instalador crea `.env` con permisos privados y una clave aleatoria, descarga las imágenes, compila Rust e intenta validar HTTPS. Mantén `.env` fuera del repositorio, los mensajes y las capturas. Si falta algún requisito, corrígelo y ejecuta `bash lupin.sh` otra vez. Si ya aparece el menú, usa la opción **5**.
 
-Cuando HTTPS esté verificado, ejecuta `bash lupin.sh` y elige **7** en una terminal privada. Escribe **VER** y guarda la clave del administrador en un gestor de contraseñas. Abre el panel en tu dominio HTTPS. Las sesiones de navegador duran ocho horas. El administrador genera invitaciones de un solo uso para los teléfonos. [Vincula la app](INICIO.md#configuración-única-para-quien-administra).
+Cuando HTTPS esté verificado, ejecuta `bash lupin.sh` y elige **7** en una terminal privada. Escribe **VER** y guarda la clave del administrador en un gestor de contraseñas. Abre el panel en tu dominio HTTPS. Las sesiones de navegador duran ocho horas. El administrador genera invitaciones de un solo uso para los teléfonos. [Vincula la app](INICIO.md).
 
 ### Un teléfono, dos modos
 
-[Pasos para activar los dos perfiles](INICIO.md#una-cuenta-para-comprar-y-repartir). La misma APK permite comprar y repartir. En el piloto conectado el comprador puede solicitar acceso a reparto en su propia ciudad. El panel de administración admite aprobar o rechazar y desactivar el permiso. El servidor comprueba en cada solicitud la sesión móvil, el permiso, la ciudad y el estado de ambas cuentas. Las invitaciones de reparto independientes siguen siendo compatibles.
+[Pasos para activar los dos perfiles](INICIO.md). La misma APK permite comprar y repartir. En el piloto conectado el comprador puede solicitar acceso a reparto en su propia ciudad. El panel de administración admite aprobar o rechazar y desactivar el permiso. El servidor comprueba en cada solicitud la sesión móvil, el permiso, la ciudad y el estado de ambas cuentas. Las invitaciones de reparto independientes siguen siendo compatibles.
 
 ## 2. Incorporar un comercio y hacer una prueba
 
@@ -37,7 +31,7 @@ Cuando HTTPS esté verificado, ejecuta `bash lupin.sh` y elige **7** en una term
 2. Solo con el acuerdo confirmado, escribe el valor de envío por pedido en pesos, marca la confirmación y guarda. En esta versión se usa una tarifa fija por negocio. Mantén los servicios informativos, financieros, de salud y los productos sujetos a restricciones fuera de la venta durante el piloto.
 3. En la ficha crea el acceso del proveedor. El proveedor entra en la misma URL con su clave. Carga productos con precios autorizados, cambia existencias y abre el negocio para la prueba. Para actualizar precios conserva el nombre exacto del producto.
 4. En **Accesos por ciudad** crea un comprador y dos repartidores con alias de prueba. Cada clave se muestra una sola vez. Guárdala en un gestor seguro. Usa una cuenta distinta por participante y revócala al terminar.
-5. Instala Lupin Expres en Android 8 o posterior. Para una práctica independiente no hace falta conexión. Para compartir pedidos, [configura el dominio una vez](INICIO.md#primer-domicilio-con-dos-android). En **Accesos por ciudad**, abre cada cuenta, elige **Generar código para la app** y envía solo los ocho números a su titular. Este toca **Tengo un código**, escribe los números y entra.
+5. Instala Lupin Expres en Android 8 o posterior. Para una práctica independiente no hace falta conexión. Para compartir pedidos, [configura el dominio una vez](INICIO.md). En **Accesos por ciudad**, abre cada cuenta, elige **Generar código para la app** y envía solo los ocho números a su titular. Este toca **Tengo un código**, escribe los números y entra.
 6. El comprador agrega productos de un mismo local, indica un punto ficticio y confirma. El proveedor acepta, prepara y marca listo. El administrador puede asignar el pedido o el repartidor aceptarlo. Tras recogerlo, el repartidor confirma la entrega con el PIN que el comprador ve en **Pedidos**. No uses datos privados de clientes en esta fase.
 7. Actualiza el panel para revisar el cierre. El precio y el total se recalculan en Rust. Un repartidor no puede tener dos entregas en curso. El historial visible incluye hasta 250 pedidos con prioridad a los activos. Las cifras del administrador se calculan sobre todos los registros. La aplicación de reparto muestra los envíos completados, sin liquidaciones bancarias.
 

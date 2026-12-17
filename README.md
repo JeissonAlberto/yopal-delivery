@@ -6,9 +6,9 @@ Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca ca
 
 **[Prueba en tu PC, instalación en VPS y guía por perfil](lupin-vps/INICIO.md)** · [Pruebas y criterios de calidad](lupin-vps/CALIDAD.md)
 
-En Android instala **Lupin Expres** y elige **Quiero comprar** o **Quiero repartir**. Puedes practicar sin cuenta ni internet. La misma aplicación recuerda el último modo. Para repartir con tu cuenta de comprador, solicita permiso y espera la aprobación del administrador. [Guía de la app](lupin-vps/INICIO.md#una-cuenta-para-comprar-y-repartir).
+En Android instala **Lupin Expres** y elige **Quiero comprar** o **Quiero repartir**. Puedes practicar sin cuenta ni internet. La misma aplicación recuerda el último modo. Para repartir con tu cuenta de comprador, solicita permiso y espera la aprobación del administrador. [Guía de la app](lupin-vps/INICIO.md).
 
-En **Windows x64**, usa solo un paquete privado de la revisión aprobada. Extrae todo y abre **LUPIN.exe**. La base de ensayo y sus copias quedan en tu PC. [Prueba local y recuperación](lupin-vps/INICIO.md#prueba-rápida-en-windows-x64).
+En **Windows x64**, usa solo un paquete privado de la revisión aprobada. Extrae todo y abre **LUPIN.exe**. La base de ensayo y sus copias quedan en tu PC. [Prueba local y recuperación](lupin-vps/INICIO.md).
 
 El servidor Rust incluye una tienda ficticia opcional por ciudad, caja POS del proveedor, inventario compartido, cambio, recibos de ensayo, turnos, arqueo y anulaciones. La app nativa conecta los dos perfiles con el mismo servidor. Para ensayar la facturación hay una exportación simulada con verificación local. El piloto no emite documentos fiscales ni cobra dinero.
 
@@ -39,9 +39,9 @@ La app, la imagen del VPS y el ejecutable Windows **no incluyen el catálogo imp
 
 ### Instalar y mantener
 
-1. Instala desde el [SHA exacto de una revisión aprobada](lupin-vps/INICIO.md#opción-b--conectar-los-teléfonos-al-mismo-pedido), no desde la rama `main`.
+1. Instala desde el [SHA exacto de una revisión aprobada](lupin-vps/INICIO.md), no desde la rama `main`.
 2. Ejecuta `bash lupin.sh`. El menú muestra el estado, crea copias y acepta una actualización solo si indicas la revisión exacta, pasó las pruebas exigidas y la confirmas.
-3. El administrador compila **una APK** con el dominio HTTPS del piloto. Compradores y repartidores eligen su modo y escriben solo el código de invitación. [Prueba en Android](lupin-vps/INICIO.md#primer-domicilio-con-dos-android).
+3. El administrador compila **una APK** con el dominio HTTPS del piloto. Compradores y repartidores eligen su modo y escriben solo el código de invitación. [Prueba en Android](lupin-vps/INICIO.md).
 
 ## Laboratorio web independiente
 
