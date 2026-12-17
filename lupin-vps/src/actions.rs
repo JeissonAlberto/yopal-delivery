@@ -110,7 +110,7 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
         None
     };
     let subject = match action {
-        "demo" if u.admin() => {
+        "demo" | "kit" if u.admin() => {
             let idx = CITIES
                 .iter()
                 .position(|(id, _)| *id == city)
@@ -134,6 +134,33 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
             } else {
                 let demo:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM shops WHERE id=? AND city=? AND category='Ensayo privado')",params![id,city],|r|r.get(0))?;
                 check(demo, "Identificador reservado.")?;
+            }
+            if action == "kit" {
+                // A fresh test team has 3 independently revocable identities, never an admin.
+                let tag = label(d, "tag", 64)?;
+                check(
+                    tag.len() == 32 && tag.bytes().all(|c| c.is_ascii_hexdigit()),
+                    "Vuelve a abrir el primer ensayo.",
+                )?;
+                check(tx.execute("INSERT OR IGNORE INTO kit_requests(tag) VALUES(?)",[tag])?==1,"Ya se generó este equipo. Si perdiste las claves, rótalas en Accesos por ciudad.")?;
+                let team = random(3);
+                let mut profiles = Vec::new();
+                for role in ["comprador", "proveedor", "repartidor"] {
+                    let uid = random(10);
+                    let key = random(32);
+                    let name = format!("Ensayo {team} · {role}");
+                    let vendor = if role == "proveedor" { id.as_str() } else { "" };
+                    tx.execute(
+                        "INSERT INTO accounts(id,name,role,city,shop,keyhash) VALUES(?,?,?,?,?,?)",
+                        params![uid, name, role, city, vendor, hash(&key)],
+                    )?;
+                    tx.execute(
+                        "INSERT INTO audit(actor,action,subject) VALUES(?,'account',?)",
+                        params![u.id, uid],
+                    )?;
+                    profiles.push(json!({"name":name,"role":role,"access":key}));
+                }
+                reply["profiles"] = json!(profiles);
             }
             id
         }
@@ -217,6 +244,7 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
             shop.into()
         }
         "inventory" => pos::inventory(&tx, u, d)?,
+        "open_shift" | "close_shift" => till::change(&tx, u, d)?,
         "sale" => pos::sale(&tx, u, d)?,
         "void_sale" => pos::void_sale(&tx, u, d)?,
         "review" => reviews::create(&tx, u, d)?,

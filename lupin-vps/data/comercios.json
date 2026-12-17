@@ -10,6 +10,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "aa2ad843056fcb24",
+  "city": "arauca",
+  "name": "Agroinsumos José Gregorio \"Distribuidor Oficial Contegral\"",
+  "category": "Agro y jardines",
+  "address": "Calle 31 con, Cra. 15 A, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Agroinsumos%20Jos%C3%A9%20Gregorio%20%22Distribuidor%20Oficial%20Contegral%22%20Arauca&query_place_id=ChIJrTuE_x3rb44R1PwwkXmADwk",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "917212ac6646921a",
+  "city": "arauca",
+  "name": "Comercia Oriente S.A.S",
+  "category": "Agro y jardines",
+  "address": "Cl. 19 # 14-51, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Comercia%20Oriente%20S.A.S%20Arauca&query_place_id=ChIJR3nByZDrb44RWbi2UjmgHXY",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "2bcfc34d48fb3951",
   "city": "arauca",
   "name": "Tu Mascota & Tu Jardín",
@@ -340,6 +360,46 @@
   "period": "2026-10"
  },
  {
+  "id": "179dd17e61aaea5c",
+  "city": "arauca",
+  "name": "Autolavado El Gran Duque",
+  "category": "Automotores",
+  "address": "Cl. 21 # 25-52, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Autolavado%20El%20Gran%20Duque%20Arauca&query_place_id=ChIJJTI78KDrb44R4-brRH3fl7o",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "f2db126eb33bfdb6",
+  "city": "arauca",
+  "name": "Auto lavado maranata",
+  "category": "Automotores",
+  "address": "Cra. 17 #14-2 a 14-76, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Auto%20lavado%20maranata%20Arauca&query_place_id=ChIJdSW_Ur7rb44Rrqq0Go0wLU0",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "af8d5abb8161299b",
+  "city": "arauca",
+  "name": "Autolavado San Luis",
+  "category": "Automotores",
+  "address": "Cl. 30 #17-112, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Autolavado%20San%20Luis%20Arauca&query_place_id=ChIJTxRAzZvrb44RJW1TNeWQvzY",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "cb9a9481a4f82afd",
+  "city": "arauca",
+  "name": "Autolavado y Montallantas",
+  "category": "Automotores",
+  "address": "Cl. 14, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Autolavado%20y%20Montallantas%20Arauca&query_place_id=ChIJh_WOdmvrb44RTXvL0PI3dY0",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "0fbe584f48bd5ba8",
   "city": "arauca",
   "name": "Autollanos Serviteca - Taller Mecánico en Arauca",
@@ -348,6 +408,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Autollanos%20Serviteca%20-%20Taller%20Mec%C3%A1nico%20en%20Arauca%20Arauca&query_place_id=ChIJrVAOJ8zrb44R9Qb1U1uSc60",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "a65668a3bf9127cb",
+  "city": "arauca",
+  "name": "AUTOSPA Araucana de Lujos Autolavado y parqueadero 24H",
+  "category": "Automotores",
+  "address": "Av. Rondón #N 23 - 59, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=AUTOSPA%20Araucana%20de%20Lujos%20Autolavado%20y%20parqueadero%2024H%20Arauca&query_place_id=ChIJi24dEGnrb44RfavquEnRutI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "dc253aa80679efb2",
@@ -400,6 +470,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "b61abcff81bfe89f",
+  "city": "arauca",
+  "name": "Concepto Payeli",
+  "category": "Belleza",
+  "address": "Cl. 14 #18 22, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Concepto%20Payeli%20Arauca&query_place_id=ChIJxTtNyF_rb44RYiNsiuGd3eM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "49109a88da2eb6f0",
   "city": "arauca",
   "name": "D'Capill",
@@ -408,6 +488,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=D%27Capill%20Arauca&query_place_id=ChIJ5Z9Ht1Lrb44R_ujmpF-gKQ8",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "98d66d1b0c1f6c84",
+  "city": "arauca",
+  "name": "Distribuidora de Belleza Yudilka Trejo",
+  "category": "Belleza",
+  "address": "Barrio San Luis, Cl. 29 #18-02, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Distribuidora%20de%20Belleza%20Yudilka%20Trejo%20Arauca&query_place_id=ChIJnw_c5B3rb44RRiJMyURmXq0",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "14d866c71e3e42dd",
@@ -470,6 +560,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "2587d5788af7bf91",
+  "city": "arauca",
+  "name": "Etiopía, Arte y Café.",
+  "category": "Cafés, pan y postres",
+  "address": "Cl. 17 #23-56, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Etiop%C3%ADa%2C%20Arte%20y%20Caf%C3%A9.%20Arauca&query_place_id=ChIJs5EuhIvrb44R_wSHjbuRZbI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "6e540e5d9b3fcc41",
   "city": "arauca",
   "name": "Gâteaux Café & Cake Shop Arauca",
@@ -508,6 +608,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Nativos%20Arauca&query_place_id=ChIJXWBgEKHrb44RKKiigAzYjnM",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "7e0c7e5aaf09e0f2",
+  "city": "arauca",
+  "name": "PANADERIA LA MASION DEL TRIGO",
+  "category": "Cafés, pan y postres",
+  "address": "Cra. 24 #17-67, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=PANADERIA%20LA%20MASION%20DEL%20TRIGO%20Arauca&query_place_id=ChIJK5-sz6brb44RcGBk3n_pdhU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "64f29f0aa7415084",
@@ -720,6 +830,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "6fdaf84fb2dcdbf4",
+  "city": "arauca",
+  "name": "HOBBIES DEPORTE FENIX",
+  "category": "Deporte",
+  "address": "Cl. 19 #20 36, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=HOBBIES%20DEPORTE%20FENIX%20Arauca&query_place_id=ChIJd0I276Prb44Rsska2TDwWY8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "76bbedc4ebdf2591",
+  "city": "arauca",
+  "name": "One Sport Arauca",
+  "category": "Deporte",
+  "address": "Cra. 20 #26 a - 61, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=One%20Sport%20Arauca%20Arauca&query_place_id=ChIJU44S5wHrb44RbI-PPq9gW9I",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "a2cccc2d0dafbe3f",
   "city": "arauca",
   "name": "Polideportivo de Arauca",
@@ -738,6 +868,36 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Sport-Life%20Arauca&query_place_id=ChIJmTcAYrLrb44RAAbbVmq7gQ4",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "e6383816a8349943",
+  "city": "arauca",
+  "name": "SPORTS MART",
+  "category": "Deporte",
+  "address": "BARRIO CRISTO REY, Cra 19 #16-54, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=SPORTS%20MART%20Arauca&query_place_id=ChIJwxmGKQrrb44RQ2Lo7CWIrjU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "e0d3ea09c5b8d3c7",
+  "city": "arauca",
+  "name": "Tienda deportiva Sport Center",
+  "category": "Deporte",
+  "address": "Cra. 20 #26-17, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Tienda%20deportiva%20Sport%20Center%20Arauca&query_place_id=ChIJdy5BGQDrb44R9ssYQRQvINI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "a421f2a95c507e92",
+  "city": "arauca",
+  "name": "Ventas y Servicios Arauca",
+  "category": "Deporte",
+  "address": "Cl. 13 # 11-14, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Ventas%20y%20Servicios%20Arauca%20Arauca&query_place_id=ChIJhzuX77_rb44Rsyd-Zr1bmY4",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "7e9eddd4175e4722",
@@ -940,6 +1100,36 @@
   "period": "2026-12-15"
  },
  {
+  "id": "e07fbafbade89720",
+  "city": "arauca",
+  "name": "MELECCO - Materiales eléctricos.",
+  "category": "Ferreterías",
+  "address": "Av. Rondón #19 - 40, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=MELECCO%20-%20Materiales%20el%C3%A9ctricos.%20Arauca&query_place_id=ChIJvTkhm_Lrb44R4j87Wkwe5Oo",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "fe34b30f61bd83b1",
+  "city": "arauca",
+  "name": "SOLUCIONES ELECTRICAS RCH",
+  "category": "Ferreterías",
+  "address": "Cl. 23 #14-09 B, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=SOLUCIONES%20ELECTRICAS%20RCH%20Arauca&query_place_id=ChIJw8hzttzrb44RahSa_pf88-M",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "7416dd67124ff073",
+  "city": "arauca",
+  "name": "Brillamar",
+  "category": "Flores y regalos",
+  "address": "Cl. 23 #20-24, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Brillamar%20Arauca&query_place_id=ChIJGR_TsCzrb44RqNHsPUiPSYE",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "c4212dc53af3dd7b",
   "city": "arauca",
   "name": "Floristeria De Isa",
@@ -980,6 +1170,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "4b28ab0aa557cd98",
+  "city": "arauca",
+  "name": "JUGUETERIA MAGO DE OZ",
+  "category": "Flores y regalos",
+  "address": "Cra. 22 #17-64, Esperanza, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=JUGUETERIA%20MAGO%20DE%20OZ%20Arauca&query_place_id=ChIJzRnVRFbrb44RfnU_xkp0AeA",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "43687956d6e349b1",
+  "city": "arauca",
+  "name": "La Tienda De Niko",
+  "category": "Flores y regalos",
+  "address": "Cra 19 #17-27, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=La%20Tienda%20De%20Niko%20Arauca&query_place_id=ChIJP705d6Trb44RF8RIYquNgkE",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "69d99ae78899d89e",
   "city": "arauca",
   "name": "Más que Flores Arauca",
@@ -988,6 +1198,46 @@
   "source": "https://www.google.com/maps/search/?api=1&query=M%C3%A1s%20que%20Flores%20Arauca%20Arauca&query_place_id=ChIJG1dgfznrb44RMfHmDWgZkVg",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "163e9562db5eaad3",
+  "city": "arauca",
+  "name": "Posdata globos&accesorios",
+  "category": "Flores y regalos",
+  "address": "Cl. 19 #20-25, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Posdata%20globos%26accesorios%20Arauca&query_place_id=ChIJey-sQSLrb44RcSUGNKxCcn8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "8830ff2530b34fd4",
+  "city": "arauca",
+  "name": "PUNTO MAGICO",
+  "category": "Flores y regalos",
+  "address": "Cl 15 #18-30, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=PUNTO%20MAGICO%20Arauca&query_place_id=ChIJ3xqpXQDrb44RX-axA0weyvg",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "8d0346ce86651b5b",
+  "city": "arauca",
+  "name": "Un detallito con amor",
+  "category": "Flores y regalos",
+  "address": "Cra. 21 #26A 63, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Un%20detallito%20con%20amor%20Arauca&query_place_id=ChIJf91Xutbrb44RqFRwiTQm6sc",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "162a2588adba2219",
+  "city": "arauca",
+  "name": "AMERICANA DE COLCHONES ARAUCA",
+  "category": "Hogar",
+  "address": "Cra. 16 #22-32, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=AMERICANA%20DE%20COLCHONES%20ARAUCA%20Arauca&query_place_id=ChIJxxxTZwDrb44RBteFISrG7nE",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "542e33d5dd9c8e07",
@@ -1020,6 +1270,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "22f12b2594366275",
+  "city": "arauca",
+  "name": "MUEBLES MAXIBUCARAMAMGA",
+  "category": "Hogar",
+  "address": "Cl. 27 #16-71, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=MUEBLES%20MAXIBUCARAMAMGA%20Arauca&query_place_id=ChIJkT5MK7Xrb44RELAX33NOI7k",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "ba74c703875e02d8",
   "city": "arauca",
   "name": "Mundo Muebles | Muebles en Arauca",
@@ -1030,6 +1290,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "9ad64873092a8fd1",
+  "city": "arauca",
+  "name": "Ozonating Filtros Arauca",
+  "category": "Hogar",
+  "address": "Cl. 23 #20-25, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Ozonating%20Filtros%20Arauca%20Arauca&query_place_id=ChIJu8XqY5rrb44Rwx1B4LTWfQI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "fb188b62efe0368a",
   "city": "arauca",
   "name": "SENALFRIOS ARAUCA",
@@ -1038,6 +1308,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=SENALFRIOS%20ARAUCA%20Arauca&query_place_id=ChIJ-yId0mDrb44RdfidUesZKNk",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "2a0c723f8a7ee1e5",
+  "city": "arauca",
+  "name": "Surti- Variedades Cata y Paola",
+  "category": "Hogar",
+  "address": "vía la granja, Cra. 27 #12 A19, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Surti-%20Variedades%20Cata%20y%20Paola%20Arauca&query_place_id=ChIJYXR48uTrb44RnVr5Zb_d9g4",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "75bcf878ebb90aa1",
@@ -1220,6 +1500,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "b771540b05ca0839",
+  "city": "arauca",
+  "name": "Artes y Carnes",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 21 #24-51, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Artes%20y%20Carnes%20Arauca&query_place_id=ChIJkRvy48Xrb44Rch2wJ1oPS6g",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "d8074cbb68d8f1cb",
   "city": "arauca",
   "name": "Autoservicio J E",
@@ -1228,6 +1518,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Autoservicio%20J%20E%20Arauca&query_place_id=ChIJJcjBPEvrb44RT1XfeLEJ34c",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "78c11bf69936b9a1",
+  "city": "arauca",
+  "name": "BODEGA Y AUTOSERVICIO - EL TRÉBOL",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 21 #26-68, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=BODEGA%20Y%20AUTOSERVICIO%20-%20EL%20TR%C3%89BOL%20Arauca&query_place_id=ChIJyw7LzJjrb44Rt7Fv9tthiMI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "2d29b4a47ccd7ee2",
@@ -1250,6 +1550,46 @@
   "period": "2026-12-15"
  },
  {
+  "id": "b77ae68d18d46fdc",
+  "city": "arauca",
+  "name": "Carnicería Magra",
+  "category": "Mercados y tiendas",
+  "address": "a 23-109, Cl. 20 #23-1, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Carnicer%C3%ADa%20Magra%20Arauca&query_place_id=ChIJDYFic_7rb44Rt2qSnPmTAsw",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "c25b735e61ba68b5",
+  "city": "arauca",
+  "name": "Diamante Hielo y Agua",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 17 #22 - 45, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Diamante%20Hielo%20y%20Agua%20Arauca&query_place_id=ChIJP_3spKbrb44RrHvqtQMoi7Y",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "687c393e519e3cb8",
+  "city": "arauca",
+  "name": "EL ESTABLO CARNICERIA SAS ZOMAC",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 21 #24-57, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=EL%20ESTABLO%20CARNICERIA%20SAS%20ZOMAC%20Arauca&query_place_id=ChIJz2GVu5Trb44RFm1DGGb7S5A",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "8180aac98fd4470f",
+  "city": "arauca",
+  "name": "El Toro Totin Delicatessen",
+  "category": "Mercados y tiendas",
+  "address": "Barrio Cristo Rey, Cra 19 #18-27, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=El%20Toro%20Totin%20Delicatessen%20Arauca&query_place_id=ChIJt9CO2ZHrb44Rbvc7S2NzaPM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "5e4f67a8635c2869",
   "city": "arauca",
   "name": "FERIA DE FRUTAS Y VERDURAS",
@@ -1260,6 +1600,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "24ae0d9db7ed3d7e",
+  "city": "arauca",
+  "name": "FERVE",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 21 #24-38, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=FERVE%20Arauca&query_place_id=ChIJBwA1AgDrb44RSGOXA_NjBeM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "873ad264590a2311",
   "city": "arauca",
   "name": "Frutas Y Verduras El Viñedo",
@@ -1268,6 +1618,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Frutas%20Y%20Verduras%20El%20Vi%C3%B1edo%20Arauca&query_place_id=ChIJEaR-eqPrb44RYFywKeAs7GI",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "e0b1cfbe0a746696",
+  "city": "arauca",
+  "name": "Lácteos y distribuciones Libiri",
+  "category": "Mercados y tiendas",
+  "address": "Cr 37b #21 85, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=L%C3%A1cteos%20y%20distribuciones%20Libiri%20Arauca&query_place_id=ChIJJywKK_zrb44RHeqo47TUjQY",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "5cfda77751b3d394",
@@ -1300,6 +1660,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "4174dcc8fb73b152",
+  "city": "arauca",
+  "name": "Mini mercado el zafiro",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 15 ##No 30 27, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Mini%20mercado%20el%20zafiro%20Arauca&query_place_id=ChIJCQTpspLrb44RKNKDoWaKJSs",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "ff0bc90550bf1872",
+  "city": "arauca",
+  "name": "Pasteurizadora La Mejor",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 25 #21 a 2-103, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Pasteurizadora%20La%20Mejor%20Arauca&query_place_id=ChIJfQzAplTqb44RoP4anJOB2dg",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "da9f08c8ad6ece09",
   "city": "arauca",
   "name": "PLAZA DE MERCADO",
@@ -1308,6 +1688,26 @@
   "source": "https://www.google.com/maps/search/?api=1&query=PLAZA%20DE%20MERCADO%20Arauca&query_place_id=ChIJ0cPVdaPrb44ROhv3Xjp6x9A",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "c76ddcdff921e456",
+  "city": "arauca",
+  "name": "Plaza la unión",
+  "category": "Mercados y tiendas",
+  "address": "plaza de mercado la unión, Cra. 6 #22 esquina, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Plaza%20la%20uni%C3%B3n%20Arauca&query_place_id=ChIJSRCoOwDrb44Ro9s1lrHjBI0",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "4a4e2fd2fd13c0ae",
+  "city": "arauca",
+  "name": "Quesería Finca La Carambola",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 7 #12, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Queser%C3%ADa%20Finca%20La%20Carambola%20Arauca&query_place_id=ChIJqWcMlrnrb44Rok2TyO_LSUY",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "fd025a290fd95993",
@@ -1360,6 +1760,56 @@
   "period": "2026-12-15"
  },
  {
+  "id": "438b63a89e089a14",
+  "city": "arauca",
+  "name": "CALZADO KIARISELL",
+  "category": "Moda y calzado",
+  "address": "Numero, Calle 20 #16-101, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=CALZADO%20KIARISELL%20Arauca&query_place_id=ChIJL7zzD6Prb44RXGDIIJm9NcU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "159ea072c02f0de1",
+  "city": "arauca",
+  "name": "Calzado Todo Pie",
+  "category": "Moda y calzado",
+  "address": "Cra. 20 #24-4, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Calzado%20Todo%20Pie%20Arauca&query_place_id=ChIJ8XqsD6Lrb44RQcR4G1Q3tZI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "6a267882dc97abbd",
+  "city": "arauca",
+  "name": "CONFECCIONES BEISY",
+  "category": "Moda y calzado",
+  "address": "Cl. 23 #10-08, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=CONFECCIONES%20BEISY%20Arauca&query_place_id=ChIJM_g3jrXrb44RMiSakuDpfr0",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "aee2402046e5517b",
+  "city": "arauca",
+  "name": "CONFECCIONES VINAN",
+  "category": "Moda y calzado",
+  "address": "Cl. 17 #11-68, LAS AMERICAS, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=CONFECCIONES%20VINAN%20Arauca&query_place_id=ChIJS1mm4Evrb44RSdphq0I4BS0",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "dc36b153cce2969e",
+  "city": "arauca",
+  "name": "Creaciones THAYBET",
+  "category": "Moda y calzado",
+  "address": "Cra. 22 # 28-04, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Creaciones%20THAYBET%20Arauca&query_place_id=ChIJs3Gx98Drb44RZYuV1MpxWQc",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "511e706828d7b714",
   "city": "arauca",
   "name": "Dychapringd Moda & Accesorios",
@@ -1400,6 +1850,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "898f2cac95834f50",
+  "city": "arauca",
+  "name": "Rh Confecciones Arauca",
+  "category": "Moda y calzado",
+  "address": "Cl 15 #18-38, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Rh%20Confecciones%20Arauca%20Arauca&query_place_id=ChIJj7OUVk3rb44RuZo0zwJVTPA",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "dcc85d9a7e4adacc",
   "city": "arauca",
   "name": "Vélez Arauca",
@@ -1410,6 +1870,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "5966fbc57eafd1af",
+  "city": "arauca",
+  "name": "Almacén El Ciclista Industria Araucana",
+  "category": "Motos y bicicletas",
+  "address": "Cl. 19 #N° 19 - 20, Centro, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Almac%C3%A9n%20El%20Ciclista%20Industria%20Araucana%20Arauca&query_place_id=ChIJA2GwGU7rb44RtAYcndJHDvY",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "1a5ca58aa27f8702",
+  "city": "arauca",
+  "name": "Cicloarauca",
+  "category": "Motos y bicicletas",
+  "address": "Cra. 20 #27-103, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Cicloarauca%20Arauca&query_place_id=ChIJzZ1axzbrb44RoFpfz0DlNZs",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "60ad7d642a772b6b",
   "city": "arauca",
   "name": "Ciclo David",
@@ -1418,6 +1898,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Ciclo%20David%20Arauca&query_place_id=ChIJ_8EWmVzrb44RqikTxadmyi8",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "3cd14756ba2ea5bf",
+  "city": "arauca",
+  "name": "Ciclomontaña",
+  "category": "Motos y bicicletas",
+  "address": "Cra. 20 #27-123, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Ciclomonta%C3%B1a%20Arauca&query_place_id=ChIJS1ZVGvTrb44R7FO576VblJw",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "892c3682567e2bdb",
@@ -1468,6 +1958,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Tienda%20BikeCenter%20Arauca&query_place_id=ChIJO4uJEKHrb44RjStC2svtIfE",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "f0e19601678282b6",
+  "city": "arauca",
+  "name": "CREATIVOS ARAUCA",
+  "category": "Papelería e impresión",
+  "address": "Cra. 22 #17-05, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=CREATIVOS%20ARAUCA%20Arauca&query_place_id=ChIJg0VwuiLrb44R4G048rZxt_E",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "f2cddf31e2bc092e",
@@ -1640,6 +2140,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "adbddb6a5f882c6e",
+  "city": "arauca",
+  "name": "Food Club Arauca",
+  "category": "Restaurantes",
+  "address": "Cl. 18 #16-76, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Food%20Club%20Arauca%20Arauca&query_place_id=ChIJY_oRZKPrb44Ron5y4grhCyU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "af8ba4e7e15fd4ed",
   "city": "arauca",
   "name": "I Love Chelada Arauca",
@@ -1710,6 +2220,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "9cf2c3cfa002fbb9",
+  "city": "arauca",
+  "name": "Rancho del coleador",
+  "category": "Restaurantes",
+  "address": "FUNDADORES ALTO, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Rancho%20del%20coleador%20Arauca&query_place_id=ChIJI0rAeHrrb44RvabjtsNJPVA",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "6bb252472112efe4",
+  "city": "arauca",
+  "name": "Restaurante Cerecere",
+  "category": "Restaurantes",
+  "address": "Via a, La Antioquena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Restaurante%20Cerecere%20Arauca&query_place_id=ChIJe78pPX-_b44RNKs1hHJDZew",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "78f62853bb54a4df",
   "city": "arauca",
   "name": "Restaurante El Uvero",
@@ -1748,6 +2278,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Sabor%20a%20Llano%20Arauca&query_place_id=ChIJ-cIEd6Trb44RQ7lo3SUVddQ",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "efe968d9ab8b40d0",
+  "city": "arauca",
+  "name": "Yerbabuena Mix",
+  "category": "Restaurantes",
+  "address": "Cl. 19 #25 - 51, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Yerbabuena%20Mix%20Arauca&query_place_id=ChIJnRY30KDrb44Rge1U57G_K-g",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "719db098f99f30c4",
@@ -1988,6 +2528,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=SIRtech%20Arauca&query_place_id=ChIJneIaZEd3nS0RYT95PEt_jB0",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "e073808be8701370",
+  "city": "arauca",
+  "name": "TECNOMAX ARAUCA",
+  "category": "Tecnología",
+  "address": "Cl. 18 #23-51, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=TECNOMAX%20ARAUCA%20Arauca&query_place_id=ChIJxdxtTqnrb44Rk9hxSB5Iu9c",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "6c6f7bde098f8548",
@@ -2430,6 +2980,36 @@
   "period": "2026-12-15"
  },
  {
+  "id": "d105f1fb4a32fb1f",
+  "city": "puerto-carreno",
+  "name": "Autolavado El Rey",
+  "category": "Automotores",
+  "address": "Cl. 19 #7 -82, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Autolavado%20El%20Rey%20Puerto%20Carre%C3%B1o&query_place_id=ChIJ-es-bvgZdo4RRlxt5r7ZKzQ",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "caca4c35ed1956c2",
+  "city": "puerto-carreno",
+  "name": "Car Center Bita Car",
+  "category": "Automotores",
+  "address": "Barrio Calarcá, Calarcá, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Car%20Center%20Bita%20Car%20Puerto%20Carre%C3%B1o&query_place_id=ChIJQxfV7xYZdo4R3comTCBMfWI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "f44c42b8599babc3",
+  "city": "puerto-carreno",
+  "name": "Lavadero Burbujas PCR",
+  "category": "Automotores",
+  "address": "Cl. 22 #8-55, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Lavadero%20Burbujas%20PCR%20Puerto%20Carre%C3%B1o&query_place_id=ChIJI6jMNwAZdo4RsJvKExaOe6k",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "76eb96c9a09cad6f",
   "city": "puerto-carreno",
   "name": "Lucho en Moto",
@@ -2500,6 +3080,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "c55d1db6b81e1e43",
+  "city": "puerto-carreno",
+  "name": "Beauty Expression",
+  "category": "Belleza",
+  "address": "Cl. 18 #2 - 50, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Beauty%20Expression%20Puerto%20Carre%C3%B1o&query_place_id=ChIJe5nxUiYZdo4R_jex9zJm2Bo",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "1c5695af97cbce88",
   "city": "puerto-carreno",
   "name": "Panita Barber Shop",
@@ -2540,6 +3130,36 @@
   "period": "2026-12-15"
  },
  {
+  "id": "9d49790b752bc189",
+  "city": "puerto-carreno",
+  "name": "Salon de belleza Ray y Sharoll",
+  "category": "Belleza",
+  "address": "Cra. 18 #20-103 a 20-93, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Salon%20de%20belleza%20Ray%20y%20Sharoll%20Puerto%20Carre%C3%B1o&query_place_id=ChIJldp_LwAZdo4R8in_ZeRWqzM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "aff4656b73518afa",
+  "city": "puerto-carreno",
+  "name": "Variedades Elegua",
+  "category": "Belleza",
+  "address": "Cl. 21, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Variedades%20Elegua%20Puerto%20Carre%C3%B1o&query_place_id=ChIJM8Ad8GoZdo4RIg1STErB538",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "15789e2c2745847a",
+  "city": "puerto-carreno",
+  "name": "Cafeteria siempre verde J & F",
+  "category": "Cafés, pan y postres",
+  "address": "Cl. 18 #9-100 9-2, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Cafeteria%20siempre%20verde%20J%20%26%20F%20Puerto%20Carre%C3%B1o&query_place_id=ChIJRfoufboZdo4RG3aHFkDlSjQ",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "30bf7cae20944c36",
   "city": "puerto-carreno",
   "name": "Cunaviche",
@@ -2548,6 +3168,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Cunaviche%20Puerto%20Carre%C3%B1o&query_place_id=ChIJl8o1NhgZdo4RLd_jfRGwS_M",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "1819f8288482ba4a",
+  "city": "puerto-carreno",
+  "name": "Dulces Antojos",
+  "category": "Cafés, pan y postres",
+  "address": "Carrera 20 #27 52, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Dulces%20Antojos%20Puerto%20Carre%C3%B1o&query_place_id=ChIJy-xTq14Zdo4RvwTqjj5hXoo",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "8f69bad68dd5a918",
@@ -2568,6 +3198,46 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Jugos%20Naturales%20el%20Berraquillo%20Puerto%20Carre%C3%B1o&query_place_id=ChIJHYJITBgZdo4RCSnTetTAvp0",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "addcd30d2b23dad4",
+  "city": "puerto-carreno",
+  "name": "KADAN CAKE'S",
+  "category": "Cafés, pan y postres",
+  "address": "990001, Santa elenita, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=KADAN%20CAKE%27S%20Puerto%20Carre%C3%B1o&query_place_id=ChIJx6gRWAAZdo4RE3NXWIyjp88",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "d6d240347277d370",
+  "city": "puerto-carreno",
+  "name": "Marula Café",
+  "category": "Cafés, pan y postres",
+  "address": "Cl. 15 #13-120, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Marula%20Caf%C3%A9%20Puerto%20Carre%C3%B1o&query_place_id=ChIJA2sDSY4Zdo4RDH8nOrCZW9I",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "b11a8a7ddb8e963b",
+  "city": "puerto-carreno",
+  "name": "MAXFRUTAL",
+  "category": "Cafés, pan y postres",
+  "address": "Barrio La Primavera, Cl. 15 #13-10, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=MAXFRUTAL%20Puerto%20Carre%C3%B1o&query_place_id=ChIJxSQD6k0Zdo4RuUeoPPGzcmc",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "27537b43e94f887c",
+  "city": "puerto-carreno",
+  "name": "Natali's Bakery",
+  "category": "Cafés, pan y postres",
+  "address": "Cl. 18 #3-108, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Natali%27s%20Bakery%20Puerto%20Carre%C3%B1o&query_place_id=ChIJLRpvuekZdo4RKj54n6UsV_g",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "f6cc3533ba38093d",
@@ -2930,6 +3600,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "ed51fecfafbfcc27",
+  "city": "puerto-carreno",
+  "name": "Ferreteria Berlin",
+  "category": "Ferreterías",
+  "address": "Carrera 7 18 17, Cra. 7 #18 17, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Ferreteria%20Berlin%20Puerto%20Carre%C3%B1o&query_place_id=ChIJaY3WMqwZdo4RWoFXrEJ3T-U",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "3479055c89213317",
   "city": "puerto-carreno",
   "name": "Ferretería La Casa del Eléctrico",
@@ -2970,6 +3650,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "482fd788e3c0f25a",
+  "city": "puerto-carreno",
+  "name": "Tienda Pintuco Puerto Carreño, ferreteria puerto carreño",
+  "category": "Ferreterías",
+  "address": "Carrera 25 #21-73, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Tienda%20Pintuco%20Puerto%20Carre%C3%B1o%2C%20ferreteria%20puerto%20carre%C3%B1o%20Puerto%20Carre%C3%B1o&query_place_id=ChIJo_w-sZUZdo4RXsgmhc_b4dw",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "d8fb057afb84810c",
   "city": "puerto-carreno",
   "name": "JM TIENDA DE REGALOS",
@@ -2978,6 +3668,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=JM%20TIENDA%20DE%20REGALOS%20Puerto%20Carre%C3%B1o&query_place_id=ChIJd0yeqycZdo4RHZMTERJEvvY",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "557357c3a407ffc0",
+  "city": "puerto-carreno",
+  "name": "Miscelanea El Buen Gusto",
+  "category": "Flores y regalos",
+  "address": "Cra. 7 #20-124, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Miscelanea%20El%20Buen%20Gusto%20Puerto%20Carre%C3%B1o&query_place_id=ChIJL7kqOzIZdo4RjHWGT14iuDA",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "b41a02b3930234b7",
@@ -3210,6 +3910,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "e89135298de0b8ed",
+  "city": "puerto-carreno",
+  "name": "Agroavicola La Maria",
+  "category": "Mercados y tiendas",
+  "address": "Barrio Alcaraban, Cl. 22 #15 69, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Agroavicola%20La%20Maria%20Puerto%20Carre%C3%B1o&query_place_id=ChIJqdIwEWsZdo4RuEh8SkmbM5o",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "6475d3527a34b29f",
+  "city": "puerto-carreno",
+  "name": "Alvarez Ramos#2",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 18 #5-57, CENTRO, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Alvarez%20Ramos%232%20Puerto%20Carre%C3%B1o&query_place_id=ChIJFWA0xyAZdo4RV0dSsG7mPy4",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "e12ce69c5ce0a352",
   "city": "puerto-carreno",
   "name": "Autoservicio Adrian",
@@ -3230,6 +3950,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "03ffb98637579206",
+  "city": "puerto-carreno",
+  "name": "Carnicería La Perla Paisa",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 11 #22-37, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Carnicer%C3%ADa%20La%20Perla%20Paisa%20Puerto%20Carre%C3%B1o&query_place_id=ChIJ72B7PwAZdo4RTLwhGBcfM2M",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "5e2797b9a4927365",
   "city": "puerto-carreno",
   "name": "Central Plaza",
@@ -3238,6 +3968,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Central%20Plaza%20Puerto%20Carre%C3%B1o&query_place_id=ChIJGyU08i8Zdo4RAUi79XwFDIM",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "8ad90c2dbcc992ba",
+  "city": "puerto-carreno",
+  "name": "Charcutería La Sabana",
+  "category": "Mercados y tiendas",
+  "address": "La virgen diagonal a la bomba, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Charcuter%C3%ADa%20La%20Sabana%20Puerto%20Carre%C3%B1o&query_place_id=ChIJte2ZTnMZdo4R5uG-d2tqe5w",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "65dedd031bfb3ecf",
@@ -3290,6 +4030,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "cd4133ee12022924",
+  "city": "puerto-carreno",
+  "name": "Pesquera LG",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 10 #30-52, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Pesquera%20LG%20Puerto%20Carre%C3%B1o&query_place_id=ChIJKafnU-4Zdo4RDCgqK0JiZbc",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "940ecb688a397b11",
   "city": "puerto-carreno",
   "name": "Plaza de Mercado",
@@ -3298,6 +4048,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Plaza%20de%20Mercado%20Puerto%20Carre%C3%B1o&query_place_id=ChIJN-4zPAAZdo4RCBlTvxBfg54",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "2568f73827618502",
+  "city": "puerto-carreno",
+  "name": "Productos Lácteos YOGOVIC SAS",
+  "category": "Mercados y tiendas",
+  "address": "CRA 24 #20-70, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Productos%20L%C3%A1cteos%20YOGOVIC%20SAS%20Puerto%20Carre%C3%B1o&query_place_id=ChIJCc0r1e4Zdo4RX35MCBjv_dk",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "d859bcedac30637f",
@@ -3320,6 +4080,36 @@
   "period": "2026-12-15"
  },
  {
+  "id": "c3d0e1b925c3bedc",
+  "city": "puerto-carreno",
+  "name": "Tienda El Paisa",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 29, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Tienda%20El%20Paisa%20Puerto%20Carre%C3%B1o&query_place_id=ChIJfe15VCAZdo4RsBAd3DHMsXY",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "d8cfe64cbb97496f",
+  "city": "puerto-carreno",
+  "name": "Boutique Carol Estilos y Algo Mas...",
+  "category": "Moda y calzado",
+  "address": "Cra. 9 #18_01, Barrio centro, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Boutique%20Carol%20Estilos%20y%20Algo%20Mas...%20Puerto%20Carre%C3%B1o&query_place_id=ChIJfa32CMAZdo4Re98PITBAg44",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "ad3ab2d04250a293",
+  "city": "puerto-carreno",
+  "name": "Byfay",
+  "category": "Moda y calzado",
+  "address": "Barrio santa teresita, Cra. 6 #19-35, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Byfay%20Puerto%20Carre%C3%B1o&query_place_id=ChIJz6kXX6cZdo4RhmLqNmyCEGk",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "0e1d7effd9023a57",
   "city": "puerto-carreno",
   "name": "El Container de Gero",
@@ -3338,6 +4128,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=El%20Portal%20de%20la%20Moda%20Puerto%20Carre%C3%B1o&query_place_id=ChIJmTnebjQZdo4RkPeFCjt6QvY",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "41f415d4f56041e7",
+  "city": "puerto-carreno",
+  "name": "Inversiones El Cucuteño",
+  "category": "Moda y calzado",
+  "address": "Cl. 18, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Inversiones%20El%20Cucute%C3%B1o%20Puerto%20Carre%C3%B1o&query_place_id=ChIJA0a8aHUZdo4RLvIQEM1I3xs",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "889791ea19967c87",
@@ -3360,6 +4160,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "dae46c97a95e8f54",
+  "city": "puerto-carreno",
+  "name": "Modisteria Andrea",
+  "category": "Moda y calzado",
+  "address": "Cra. 11a #25-100, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Modisteria%20Andrea%20Puerto%20Carre%C3%B1o&query_place_id=ChIJifcWh9sZdo4RRkqqEU4e7uk",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "a5a41505fa5dc034",
+  "city": "puerto-carreno",
+  "name": "Primavera Moda",
+  "category": "Moda y calzado",
+  "address": "Barrio la plazuela, Cl. 18 #2-46, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Primavera%20Moda%20Puerto%20Carre%C3%B1o&query_place_id=ChIJF6_JZ3cZdo4R7opgEtAtqro",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "cd1ece81095008e8",
   "city": "puerto-carreno",
   "name": "Zapatería MIYO",
@@ -3368,6 +4188,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Zapater%C3%ADa%20MIYO%20Puerto%20Carre%C3%B1o&query_place_id=ChIJbezuzS0Zdo4RsPSpxD8HvZA",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "24b031cb4e1c46fa",
+  "city": "puerto-carreno",
+  "name": "Zapatos ADELAIDA OLARTE",
+  "category": "Moda y calzado",
+  "address": "Barrio Arturo Bueno, Calle 9 #20-76, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Zapatos%20ADELAIDA%20OLARTE%20Puerto%20Carre%C3%B1o&query_place_id=ChIJYWziLncZdo4RILrK7U1okQQ",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "06dc5225ad732f11",
@@ -3598,6 +4428,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Mi%20Puerto%20Mar%20y%20R%C3%ADo%20Puerto%20Carre%C3%B1o&query_place_id=ChIJbWWpFwAZdo4R4yPx1Rm5EyM",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "d6dfae0742360bc2",
+  "city": "puerto-carreno",
+  "name": "Parrilladas El Tranquero",
+  "category": "Restaurantes",
+  "address": "Cra. 8 #24-287 a 24-231, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Parrilladas%20El%20Tranquero%20Puerto%20Carre%C3%B1o&query_place_id=ChIJNTH_6qAZdo4Rj3CZ9wshq54",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "ffb7ebc81d77bf10",
@@ -3888,6 +4728,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Panda%20Tecnolog%C3%ADa%20Puerto%20Carre%C3%B1o&query_place_id=ChIJRf_16WUZdo4Rv82WVDPxV4Y",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "8330d7355d07971b",
+  "city": "puerto-carreno",
+  "name": "Solucell",
+  "category": "Tecnología",
+  "address": "Cra. 7 #15 -05 09, Puerto Carreño, Vichada",
+  "source": "https://www.google.com/maps/search/?api=1&query=Solucell%20Puerto%20Carre%C3%B1o&query_place_id=ChIJIfz9f4IZdo4Rw7n0tDTdq08",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "d81be171168f0171",
@@ -4320,6 +5170,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "a14bc497c5c735d3",
+  "city": "saravena",
+  "name": "Auto Lavado La 22",
+  "category": "Automotores",
+  "address": "Cra. 11 #22-67 a 22-1, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Auto%20Lavado%20La%2022%20Saravena&query_place_id=ChIJSSJqHhEzb44R1eDzYZFlaD8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "d0449e0e634d7a35",
+  "city": "saravena",
+  "name": "Auto lavado servi car",
+  "category": "Automotores",
+  "address": "Cra. 13 #18-10 a 18-102, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Auto%20lavado%20servi%20car%20Saravena&query_place_id=ChIJ9QRxNvszb44REF5iYikAD4Y",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "f12ea3bafb0ded1b",
   "city": "saravena",
   "name": "Centro Automotriz Chiqui",
@@ -4360,6 +5230,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "9386545cc3cd77ba",
+  "city": "saravena",
+  "name": "Serviteca Piedemonte Llanero",
+  "category": "Automotores",
+  "address": "Cra. 13 #30-60, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Serviteca%20Piedemonte%20Llanero%20Saravena&query_place_id=ChIJdZ8l3RUzb44RvqGh5DP3WDY",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "239ee8d71c793440",
   "city": "saravena",
   "name": "Taller De Sincronizacion Electronica Grand Prix",
@@ -4368,6 +5248,46 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Taller%20De%20Sincronizacion%20Electronica%20Grand%20Prix%20Saravena&query_place_id=ChIJPY_wPs0zb44RZ96sTh2d09Q",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "de43075313259e7e",
+  "city": "saravena",
+  "name": "Beauty Way",
+  "category": "Belleza",
+  "address": "Cl. 15 #17, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Beauty%20Way%20Saravena&query_place_id=ChIJG9yHUpIzb44R5x5wj2NVbmw",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "785896fc8bfaff19",
+  "city": "saravena",
+  "name": "centro de belleza chic beauty",
+  "category": "Belleza",
+  "address": "Cra. 17 #20-13, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=centro%20de%20belleza%20chic%20beauty%20Saravena&query_place_id=ChIJxdaJvGAzb44RXOLlcm9EhDM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "ac32be1194e633ef",
+  "city": "saravena",
+  "name": "Lisfahion",
+  "category": "Belleza",
+  "address": "Cra. 16 #27 - 56, Saravena, VALLEDUPAR, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Lisfahion%20Saravena&query_place_id=ChIJUVs-EMkzb44RhVEWhIeRpAw",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "21b017cf91b1d6a6",
+  "city": "saravena",
+  "name": "Mixcoco Saravena",
+  "category": "Belleza",
+  "address": "Cra. 17 #21-10, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Mixcoco%20Saravena%20Saravena&query_place_id=ChIJm2HY374zb44ROe2kP739VF4",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "08fdd8bf7ea1ece1",
@@ -4428,6 +5348,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Yanis%20Peluqueria%20Unisex%20Saravena&query_place_id=ChIJO1jY4Mszb44RUXZp2_pU0L8",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "ff6d53b998e90c4c",
+  "city": "saravena",
+  "name": "Café Móvil Express",
+  "category": "Cafés, pan y postres",
+  "address": "Cra. 19a #28-53, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20M%C3%B3vil%20Express%20Saravena&query_place_id=ChIJebh3ahIzb44RAd2pznE335o",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "8d5b12ff5d285c14",
@@ -4620,6 +5550,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "f4f4ce1d6508b097",
+  "city": "saravena",
+  "name": "Marcela Comidas Rapidas",
+  "category": "Comidas rápidas",
+  "address": "Cl. 30 #16 32, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Marcela%20Comidas%20Rapidas%20Saravena&query_place_id=ChIJC5OwhBczb44RPcq--Mtdzg8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "2626641280f73ca4",
   "city": "saravena",
   "name": "Nano's",
@@ -4770,6 +5710,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "3b93882a86ba67ba",
+  "city": "saravena",
+  "name": "Deportivos Olímpico",
+  "category": "Deporte",
+  "address": "Cra. 16a #23-75, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Deportivos%20Ol%C3%ADmpico%20Saravena&query_place_id=ChIJQ5yLk8szb44RlEIbsXcP6QE",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "5fd4b935e8564dca",
   "city": "saravena",
   "name": "Fitness Vital Gym",
@@ -4788,6 +5738,36 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Gym%20Forma%20y%20Salud%20Saravena&query_place_id=ChIJ0baTfYYzb44RfzLGCgN0CaE",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "72a539bbcbdbfa99",
+  "city": "saravena",
+  "name": "THE PALACE OF SPORTS",
+  "category": "Deporte",
+  "address": "Cra. 16 #2111, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=THE%20PALACE%20OF%20SPORTS%20Saravena&query_place_id=ChIJeQnlfcwzb44RrkZzPkU2s_A",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "2fea76354a801cbf",
+  "city": "saravena",
+  "name": "Tienda Valu fitness",
+  "category": "Deporte",
+  "address": "Cra. 14 #22-30, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Tienda%20Valu%20fitness%20Saravena&query_place_id=ChIJLUisTAAzb44RNbSGT9DMdf0",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "b16ddd6d5eb794dd",
+  "city": "saravena",
+  "name": "Urban Store Saravena",
+  "category": "Deporte",
+  "address": "Cl. 26 # 15-75, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Urban%20Store%20Saravena%20Saravena&query_place_id=ChIJt939YmIzb44Rxtis4onSLRY",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "625bf7abdbe71575",
@@ -4920,6 +5900,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "716654ae4bdc5c7a",
+  "city": "saravena",
+  "name": "CONSTRUCOLOR SAS",
+  "category": "Ferreterías",
+  "address": "Cra. 12 #25-04, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=CONSTRUCOLOR%20SAS%20Saravena&query_place_id=ChIJWR_f4s4zb44RA7VZVrzFO0M",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "954c38cc13533fcc",
+  "city": "saravena",
+  "name": "DISTRIELECTRICOS E&D",
+  "category": "Ferreterías",
+  "address": "Cl. 25 #12-55, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=DISTRIELECTRICOS%20E%26D%20Saravena&query_place_id=ChIJzbeafgAzb44R4Dn6RTpVgBQ",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "0dbab8121fe8d20c",
   "city": "saravena",
   "name": "FerreCol La 13",
@@ -4970,6 +5970,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "74c2e7fc037d9158",
+  "city": "saravena",
+  "name": "La China Del Pvc",
+  "category": "Ferreterías",
+  "address": "Cl. 20 #12-70, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=La%20China%20Del%20Pvc%20Saravena&query_place_id=ChIJcaKsiuUzb44RS2vSfhBtJto",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "c948dcf6df2bf4ed",
   "city": "saravena",
   "name": "Casa YIYO - Decoraciones, Detalles y Florería en Saravena",
@@ -5010,6 +6020,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "d3aca60560e6c763",
+  "city": "saravena",
+  "name": "piñateria Max",
+  "category": "Flores y regalos",
+  "address": "Cl. 20 #16-15, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=pi%C3%B1ateria%20Max%20Saravena&query_place_id=ChIJA2dlkMwzb44RsdFR-X8sSzs",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "8515b6b603e9adf7",
+  "city": "saravena",
+  "name": "Plan Eskape Piñateria - Jugueteria - Papeleria",
+  "category": "Flores y regalos",
+  "address": "Cra. 16 #27-45, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Plan%20Eskape%20Pi%C3%B1ateria%20-%20Jugueteria%20-%20Papeleria%20Saravena&query_place_id=ChIJKfs3TYkzb44R_zsgpN6y8dw",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "e481c24522e156c7",
   "city": "saravena",
   "name": "Plastides Saravena",
@@ -5020,6 +6050,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "b3f25aaf98190993",
+  "city": "saravena",
+  "name": "San Andresito El Paisa",
+  "category": "Flores y regalos",
+  "address": "Cl. 30 #16-12, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=San%20Andresito%20El%20Paisa%20Saravena&query_place_id=ChIJj01J8zMzb44RMtKOwGY25L8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "381f0a69333301ba",
   "city": "saravena",
   "name": "TQM FLORISTERIA",
@@ -5028,6 +6068,36 @@
   "source": "https://www.google.com/maps/search/?api=1&query=TQM%20FLORISTERIA%20Saravena&query_place_id=ChIJcb-SYs4zb44Rdv2k-OoucUE",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "5f713b45dab6ec45",
+  "city": "saravena",
+  "name": "Variedades Lian's",
+  "category": "Flores y regalos",
+  "address": "Cl. 16 #9-66, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Variedades%20Lian%27s%20Saravena&query_place_id=ChIJ4Q6RJJczb44RwKE7VVMI5Ng",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "4f4013c8d085f791",
+  "city": "saravena",
+  "name": "Cada Led Mueblería Tienda de hogar",
+  "category": "Hogar",
+  "address": "Cra. 12 #26-50, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Cada%20Led%20Muebler%C3%ADa%20Tienda%20de%20hogar%20Saravena&query_place_id=ChIJpd6uYZwzb44R5DtqFiFQMi8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "ffc07705a86b67be",
+  "city": "saravena",
+  "name": "Colchones Y Muebles Los Andes",
+  "category": "Hogar",
+  "address": "Cl. 20 #16 36, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Colchones%20Y%20Muebles%20Los%20Andes%20Saravena&query_place_id=ChIJMajkmswzb44Rouwy5UKDdoc",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "c96369c6e9d93324",
@@ -5070,6 +6140,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "33b899869d93475e",
+  "city": "saravena",
+  "name": "Credimuebles Caldas",
+  "category": "Hogar",
+  "address": "Cra. 13 #16 35, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Credimuebles%20Caldas%20Saravena&query_place_id=ChIJI6aB0zQzb44R66AQVolst_s",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "08553de7899df813",
   "city": "saravena",
   "name": "ElectroHogar Saravena",
@@ -5098,6 +6178,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=MUEBLERIA%20DERLY%20Saravena&query_place_id=ChIJE0WhiGUzb44RicPFFrqp0R0",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "1fd256084114a3ac",
+  "city": "saravena",
+  "name": "Surtitodo la 20",
+  "category": "Hogar",
+  "address": "Cra. 21 #20-3, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Surtitodo%20la%2020%20Saravena&query_place_id=ChIJpT5rhgMzb44RfjS-WCYzyDI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "060113bedd098ae1",
@@ -5160,6 +6250,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "9fc05907d18678f2",
+  "city": "saravena",
+  "name": "Agroveterinaria El Torete",
+  "category": "Mascotas",
+  "address": "Cra. 13 #23-4, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Agroveterinaria%20El%20Torete%20Saravena&query_place_id=ChIJ7dMsQAAzb44R4QWQ31Z1as0",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "2df72e6d04d2ac82",
   "city": "saravena",
   "name": "Centro Veterinario La Sabana",
@@ -5178,6 +6278,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Centro%20Veterinario%20San%20Jer%C3%B3nimo%20Saravena&query_place_id=ChIJjVzxrs0zb44RmVS5FrfmGXY",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "238d9f4d6e7ccf79",
+  "city": "saravena",
+  "name": "PECES Y PECERAS DEL SARARE",
+  "category": "Mascotas",
+  "address": "Cra. 18 # 23- 31, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=PECES%20Y%20PECERAS%20DEL%20SARARE%20Saravena&query_place_id=ChIJnQFpXJ8zb44RhtA3XDhoA3w",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "819dfeed4c059388",
@@ -5270,6 +6380,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "066814c2757a2abc",
+  "city": "saravena",
+  "name": "Agua Salud",
+  "category": "Mercados y tiendas",
+  "address": "a 26-32,, Cra. 8 #262, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Agua%20Salud%20Saravena&query_place_id=ChIJh_JIX8Uzb44ROchUlm7rGHM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "c8c930e6925446de",
+  "city": "saravena",
+  "name": "AGUITA PA MI GENTE SARAVENA -festicremas",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 26 #12-32, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=AGUITA%20PA%20MI%20GENTE%20SARAVENA%20-festicremas%20Saravena&query_place_id=ChIJDVvfeS0yb44RvlZz7UuSGz4",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "799050c0fa1cd7be",
   "city": "saravena",
   "name": "Autoservicio MerkaPremium",
@@ -5280,6 +6410,46 @@
   "period": "2026-12-15"
  },
  {
+  "id": "3d6579534fa3e7db",
+  "city": "saravena",
+  "name": "Carnes J.A",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 20 #15, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Carnes%20J.A%20Saravena&query_place_id=ChIJowBmcz8zb44RlchnMKmFeIc",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "79554c15afd3d05f",
+  "city": "saravena",
+  "name": "Carniceria El Rincon De Dumar",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 30 #6-75, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Carniceria%20El%20Rincon%20De%20Dumar%20Saravena&query_place_id=ChIJhbkIwMQzb44RfJLPVdHtlVU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "9255d3a942695103",
+  "city": "saravena",
+  "name": "Comercializadora SuperMarcas",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 10 #18, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Comercializadora%20SuperMarcas%20Saravena&query_place_id=ChIJT-fxuBEzb44RGygxIwkk0Ys",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "b4901e7a4e061f97",
+  "city": "saravena",
+  "name": "DISTRIBUIDORA DE VÍVERES SAN MARKET",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 16a #24-05, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=DISTRIBUIDORA%20DE%20V%C3%8DVERES%20SAN%20MARKET%20Saravena&query_place_id=ChIJIz5QagAzb44RNFRp1zLaZn8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "a4826f623d51502c",
   "city": "saravena",
   "name": "En-Hacore",
@@ -5288,6 +6458,26 @@
   "source": "https://www.google.com/maps/search/?api=1&query=En-Hacore%20Saravena&query_place_id=ChIJnd9h98Mzb44RhzAFuSPMqJg",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "2a4513a81c551007",
+  "city": "saravena",
+  "name": "Fabrica El Buen Yogurt",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 24 #9-55, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Fabrica%20El%20Buen%20Yogurt%20Saravena&query_place_id=ChIJlTVlAAAzb44R7efx3fy1p4I",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "146dcb144a030220",
+  "city": "saravena",
+  "name": "festicremas",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 26 # 12-30, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=festicremas%20Saravena&query_place_id=ChIJ12utH88zb44RQe1_1yGu4tE",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "b5b33adc54a134a4",
@@ -5320,6 +6510,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "aa66072c401888b2",
+  "city": "saravena",
+  "name": "La Canasta Campesina",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 20 #20-22, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=La%20Canasta%20Campesina%20Saravena&query_place_id=ChIJw2i8yHQzb44RDiuEXtm19yg",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "a033822cc6820cae",
   "city": "saravena",
   "name": "La canasta campesina del llano",
@@ -5350,6 +6550,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "476086b4f0fe17df",
+  "city": "saravena",
+  "name": "MEGA CARNES YORS",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 14 #calle 30 esquina, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=MEGA%20CARNES%20YORS%20Saravena&query_place_id=ChIJRbZz5B4zb44R4xRKPY19IzM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "0e38ff3634d7fb5d",
   "city": "saravena",
   "name": "Merca Exito El Hogar 1",
@@ -5358,6 +6568,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Merca%20Exito%20El%20Hogar%201%20Saravena&query_place_id=ChIJw1eQLc8zb44RtbaMJy082P4",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "d961a1ee43734c58",
+  "city": "saravena",
+  "name": "Pescados Del Edén",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 15 #14-28, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Pescados%20Del%20Ed%C3%A9n%20Saravena&query_place_id=ChIJQWAvPngzb44RWHOnz3XXIkI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "f7de0fea48a4b249",
@@ -5380,6 +6600,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "a3386ebe52e8485c",
+  "city": "saravena",
+  "name": "Prolacsa",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 14 #30-63 a 30-86, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Prolacsa%20Saravena&query_place_id=ChIJgfKzOM0zb44RbzW_y81pyA4",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "7295308709c04f20",
+  "city": "saravena",
+  "name": "QUESOS GIRALDO",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 10 #30-2, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=QUESOS%20GIRALDO%20Saravena&query_place_id=ChIJk04NSHEzb44RlobIe2uaLlM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "f89c9437256213d0",
   "city": "saravena",
   "name": "Supermercado Paola",
@@ -5390,6 +6630,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "6b0505ae1806fac3",
+  "city": "saravena",
+  "name": "YeveLac",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 18 #18-69, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=YeveLac%20Saravena&query_place_id=ChIJ69h-OaMzb44R63ADCRrkROQ",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "5925b28836e4f429",
   "city": "saravena",
   "name": "ALMACEN ROPIN",
@@ -5398,6 +6648,56 @@
   "source": "https://www.google.com/maps/search/?api=1&query=ALMACEN%20ROPIN%20Saravena&query_place_id=ChIJ2SOPts4zb44RFfOz8j9xaoA",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "b5744e034f0f40ef",
+  "city": "saravena",
+  "name": "Calzado JuanJo's",
+  "category": "Moda y calzado",
+  "address": "Cl. 30 # 14 - 27, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Calzado%20JuanJo%27s%20Saravena&query_place_id=ChIJk5XLFD4zb44RY-kM4CRqQ8o",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "378c3ebf483d9c3d",
+  "city": "saravena",
+  "name": "Calzado Julian & Lia",
+  "category": "Moda y calzado",
+  "address": "Cra. 13 # 26-15, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Calzado%20Julian%20%26%20Lia%20Saravena&query_place_id=ChIJH8s2i_szb44R6eBmk4G6HsM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "addeacf60caffbd9",
+  "city": "saravena",
+  "name": "Calzado ludimar",
+  "category": "Moda y calzado",
+  "address": "Cra. 13 #26-35, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Calzado%20ludimar%20Saravena&query_place_id=ChIJqVvx184zb44RxFLgHMJIS6k",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "a82d5ef97fe7294c",
+  "city": "saravena",
+  "name": "Calzado moda sport",
+  "category": "Moda y calzado",
+  "address": "Cra. 14 #26-16, Centro, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Calzado%20moda%20sport%20Saravena&query_place_id=ChIJQR482Jkzb44RejVohFHQhVc",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "3d896727406c27db",
+  "city": "saravena",
+  "name": "Confecciones yenlen's",
+  "category": "Moda y calzado",
+  "address": "Cra. 16a #15-20, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Confecciones%20yenlen%27s%20Saravena&query_place_id=ChIJb_x5dNUzb44R5ZusnlPRXH4",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "e36c94921f21fabc",
@@ -5430,6 +6730,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "4a887b5ebea6b028",
+  "city": "saravena",
+  "name": "Modisteria y Confecciones LMD",
+  "category": "Moda y calzado",
+  "address": "Cra. 16 #20-34, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Modisteria%20y%20Confecciones%20LMD%20Saravena&query_place_id=ChIJJzh78c4zb44Rno_HHCaYMyE",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "ef45aa6b7cd8678b",
   "city": "saravena",
   "name": "MOTIVATE SPORT LIGHT",
@@ -5438,6 +6748,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=MOTIVATE%20SPORT%20LIGHT%20Saravena&query_place_id=ChIJdVihaRMzb44R8G2aq6V5EK0",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "5959062e735062ca",
+  "city": "saravena",
+  "name": "SASTRERIA Y CONFECCIONES JEISL",
+  "category": "Moda y calzado",
+  "address": "Cl. 26 #13-15, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=SASTRERIA%20Y%20CONFECCIONES%20JEISL%20Saravena&query_place_id=ChIJ6atn2s4zb44RBW9aLo7EWj4",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "92bcc3cae09d0ab1",
@@ -5450,6 +6770,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "1f4a474fd39f3df8",
+  "city": "saravena",
+  "name": "Variedades Shaday",
+  "category": "Moda y calzado",
+  "address": "Cra. 29 A #23-53, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Variedades%20Shaday%20Saravena&query_place_id=ChIJrfhqSAAzb44RZC15P01rN7M",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "4d9100f76da038e7",
   "city": "saravena",
   "name": "Almacén y taller el gavan",
@@ -5458,6 +6788,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Almac%C3%A9n%20y%20taller%20el%20gavan%20Saravena&query_place_id=ChIJ9e0RuDgzb44RIXKE6PwheBw",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "9a97ba4521fc0595",
+  "city": "saravena",
+  "name": "Astana bike",
+  "category": "Motos y bicicletas",
+  "address": "Cra. 18 #20-20, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Astana%20bike%20Saravena&query_place_id=ChIJpVLFa2Mzb44RXjYJKTqKZHQ",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "763cd84aaf8b7f06",
@@ -5490,6 +6830,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "df72b40e95712b0d",
+  "city": "saravena",
+  "name": "La Gran Bicicleta",
+  "category": "Motos y bicicletas",
+  "address": "Cra. 13 #22-24, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=La%20Gran%20Bicicleta%20Saravena&query_place_id=ChIJy2ixKcwzb44R3kTYaFcd-vo",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "9cd9c383233de14d",
   "city": "saravena",
   "name": "MOTOPRO CENTRO DE DIAGNOSTICO",
@@ -5510,6 +6860,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "1a84027a2954d490",
+  "city": "saravena",
+  "name": "Special Bike",
+  "category": "Motos y bicicletas",
+  "address": "Cra. 13 #23-08, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Special%20Bike%20Saravena&query_place_id=ChIJ_2InFGQzb44RBBESw07PiJI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "29fcdc343e3a81b2",
   "city": "saravena",
   "name": "distribuciones & papeleria yurley",
@@ -5518,6 +6878,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=distribuciones%20%26%20papeleria%20yurley%20Saravena&query_place_id=ChIJc4Qme2ozb44RnDHxVDDtPF8",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "ddc2fe6915fafbb3",
+  "city": "saravena",
+  "name": "FOTOCOPIAS MARA",
+  "category": "Papelería e impresión",
+  "address": "Cra. 16 #25-41, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=FOTOCOPIAS%20MARA%20Saravena&query_place_id=ChIJbYlfXskzb44R8Q6WmbCNuNw",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "9759e425c599241c",
@@ -6018,6 +7388,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=INFOREDES%20DE%20ARAUCA%20Saravena&query_place_id=ChIJO_JFackzb44RT_mcBqEkVck",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "3ed8158f13a49a88",
+  "city": "saravena",
+  "name": "Najar Store",
+  "category": "Tecnología",
+  "address": "Diagonal 30 #15-28, Saravena, Arauca",
+  "source": "https://www.google.com/maps/search/?api=1&query=Najar%20Store%20Saravena&query_place_id=ChIJJTZ2RAAzb44RoPEwQbBSXyo",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "cd96296dd4a343df",
@@ -8120,6 +9500,56 @@
   "period": "2026-12-15"
  },
  {
+  "id": "b3f76e410345e930",
+  "city": "yopal",
+  "name": "autolavado autoshell yopal",
+  "category": "Automotores",
+  "address": "Cra. 18 #14 21, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=autolavado%20autoshell%20yopal%20Yopal&query_place_id=ChIJHxte5DgNa44RtVaqTuQqAaQ",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "1f8ebf21bd4d4180",
+  "city": "yopal",
+  "name": "Auto Lavado D'cars pro",
+  "category": "Automotores",
+  "address": "Cra. 14 #28-107, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Auto%20Lavado%20D%27cars%20pro%20Yopal&query_place_id=ChIJT1-DTNENa44RUQj0KaPYO6w",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "599e6153c12d6d2d",
+  "city": "yopal",
+  "name": "Auto Lavado Dubai",
+  "category": "Automotores",
+  "address": "Cra. 14 #30-152, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Auto%20Lavado%20Dubai%20Yopal&query_place_id=ChIJ2bQCXIUNa44RWFw8EuCUiI8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "945c8c7f4c4aa3d9",
+  "city": "yopal",
+  "name": "El Oasis Yopal lava autos",
+  "category": "Automotores",
+  "address": "Cra. 20 # 21 esquina, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=El%20Oasis%20Yopal%20lava%20autos%20Yopal&query_place_id=ChIJe_yP56wNa44Rynm2KZU2-dI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "86da53e5995c24c4",
+  "city": "yopal",
+  "name": "Lavadero Car Wash Detailing la principal",
+  "category": "Automotores",
+  "address": "Cl. 27 #19-38a, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Lavadero%20Car%20Wash%20Detailing%20la%20principal%20Yopal&query_place_id=ChIJ21naph0Na44RomFQDT1KFPQ",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "a25cb2f010086f3e",
   "city": "yopal",
   "name": "OMICRÓNLyP - Sincronización Técnica y Mecánica de Precisión",
@@ -8190,6 +9620,46 @@
   "period": "2026-12-15"
  },
  {
+  "id": "1d30f90a19e2a5ae",
+  "city": "yopal",
+  "name": "DISTRIBUIDORA DE BELLEZA 365 DAY BEAUTY",
+  "category": "Belleza",
+  "address": "Cl. 10 #23-47, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=DISTRIBUIDORA%20DE%20BELLEZA%20365%20DAY%20BEAUTY%20Yopal&query_place_id=ChIJSZjoAicNa44R446ABPHpxWA",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "61059bbc5f506dc5",
+  "city": "yopal",
+  "name": "Distribuidora De Belleza J2",
+  "category": "Belleza",
+  "address": "850002, Cl. 35 #28 22, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Distribuidora%20De%20Belleza%20J2%20Yopal&query_place_id=ChIJO-cvn0sNa44RwPgrQuoVHcg",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "f25feb1757318f17",
+  "city": "yopal",
+  "name": "LBeau Beauty Supply",
+  "category": "Belleza",
+  "address": "Calle 24 # 28 - 36 Local 03 CC Morichal Plaza, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=LBeau%20Beauty%20Supply%20Yopal&query_place_id=ChIJgajE3MINa44R4E91l5H-T04",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "cd97f65f239a1589",
+  "city": "yopal",
+  "name": "Lbeau Beauty Supply Maquillaje Yopal",
+  "category": "Belleza",
+  "address": "Cra. 29 #24 12 Local 25, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Lbeau%20Beauty%20Supply%20Maquillaje%20Yopal%20Yopal&query_place_id=ChIJb8Ndjp0Na44Rxz-_1IXv2Hc",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "1499d0644fabb0bc",
   "city": "yopal",
   "name": "Lubier Peluqueria",
@@ -8230,6 +9700,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "d3b3593c08ff59ee",
+  "city": "yopal",
+  "name": "Buñueloco",
+  "category": "Cafés, pan y postres",
+  "address": "Cra. 29 #18-10, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Bu%C3%B1ueloco%20Yopal&query_place_id=ChIJ430y83ENa44RBFSbbVXxAe4",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "1b5f76feb052c916",
   "city": "yopal",
   "name": "Empanadas La 13",
@@ -8258,6 +9738,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Guadalupe%20Reposter%C3%ADa%20Campestre%20Yopal&query_place_id=ChIJJywtrg8Na44RSOqgzdC5O8A",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "2e54d43ab17e26c5",
+  "city": "yopal",
+  "name": "KUMA COFFEE SHOP",
+  "category": "Cafés, pan y postres",
+  "address": "Cl. 16 #19-44, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=KUMA%20COFFEE%20SHOP%20Yopal&query_place_id=ChIJjWxfaYUNa44RyaManzd18NE",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "301690b986d680a3",
@@ -8290,6 +9780,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "3f53ea5e8f98d7f7",
+  "city": "yopal",
+  "name": "Milena masa madre",
+  "category": "Cafés, pan y postres",
+  "address": "Cl. 11 #22-27, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Milena%20masa%20madre%20Yopal&query_place_id=ChIJb6Ioi2ANa44RNDNc4eojwRU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "7c48cb510314a078",
+  "city": "yopal",
+  "name": "NOA Cafe - Coworking | Donde la calma tiene sabor a Café",
+  "category": "Cafés, pan y postres",
+  "address": "Cl. 8 #18 45, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=NOA%20Cafe%20-%20Coworking%20%7C%20Donde%20la%20calma%20tiene%20sabor%20a%20Caf%C3%A9%20Yopal&query_place_id=ChIJ5-Lq_KQNa44RpGrPEotGhtk",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "f8ea59193981120c",
   "city": "yopal",
   "name": "Perji Heladería de Paila",
@@ -8318,6 +9828,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Vita%20da%20gelato%20Yopal&query_place_id=ChIJi5-miawNa44RnVHS9AxSLZw",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "1c3aafdb6513978d",
+  "city": "yopal",
+  "name": "Amorepizza",
+  "category": "Comidas rápidas",
+  "address": "Cl. 24 #20a-13, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Amorepizza%20Yopal&query_place_id=ChIJ0XeBulINa44RYJA6-RejG2o",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "dc10337994596927",
@@ -8358,6 +9878,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=La%20pizzeria%20yop%20Artesanal%20Yopal&query_place_id=ChIJUZ9BFxkNa44RxhxU8lj5MSY",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "d66d0e363dcfa5c7",
+  "city": "yopal",
+  "name": "La Repizza Yopal",
+  "category": "Comidas rápidas",
+  "address": "Cl. 24, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=La%20Repizza%20Yopal%20Yopal&query_place_id=ChIJ5URJzbANa44RPe2ldybQvZo",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "d76281dee0c55513",
@@ -8450,6 +9980,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "63f088749ec2fbf9",
+  "city": "yopal",
+  "name": "HOPE SPORTSWEAR",
+  "category": "Deporte",
+  "address": "Cl. 30 #23-85, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=HOPE%20SPORTSWEAR%20Yopal&query_place_id=ChIJR9127zENa44RvFY0JbDruLU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "772e4073a45d0b49",
+  "city": "yopal",
+  "name": "LÍDER SPORT Yopal",
+  "category": "Deporte",
+  "address": "Cra. 21 #10 - 17, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=L%C3%8DDER%20SPORT%20Yopal%20Yopal&query_place_id=ChIJMS5EL1wNa44RK28K6DLLXJg",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "fbe04d8e21b0b98f",
   "city": "yopal",
   "name": "Los Hobos",
@@ -8470,6 +10020,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "2d30506d5163f0bd",
+  "city": "yopal",
+  "name": "RUNEK l ropa deportiva Yopal",
+  "category": "Deporte",
+  "address": "Calle 15 #19-59, Cl. 15 #19-71, Bello Horizonte, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=RUNEK%20l%20ropa%20deportiva%20Yopal%20Yopal&query_place_id=ChIJ_82RaIgNa44R18tkIHhZgcU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "dc9fd0939f1c6c44",
   "city": "yopal",
   "name": "Smart Fit - Alcaraván Yopal",
@@ -8478,6 +10038,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Smart%20Fit%20-%20Alcarav%C3%A1n%20Yopal%20Yopal&query_place_id=ChIJn59rdnwNa44REMnFl_xfP1U",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "a94d0f8cd0a55db2",
+  "city": "yopal",
+  "name": "SPORTFITNESS YOPAL",
+  "category": "Deporte",
+  "address": "Cra. 22 #10 - 21, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=SPORTFITNESS%20YOPAL%20Yopal&query_place_id=ChIJB5hEPMANa44Rbd4aUyj0ls8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "fda12b7644186967",
@@ -8660,6 +10230,36 @@
   "period": "2026-12-15"
  },
  {
+  "id": "1f794c6f2d02bf9d",
+  "city": "yopal",
+  "name": "DISTRIBUIDORA ELECTRICA YOPAL SAS",
+  "category": "Ferreterías",
+  "address": "Cra. 19 #N° 11-51, BELLO HORIZONTE, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=DISTRIBUIDORA%20ELECTRICA%20YOPAL%20SAS%20Yopal&query_place_id=ChIJTfOc-0oMa44RBWeoJ0IOigc",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "1d139a14f9038739",
+  "city": "yopal",
+  "name": "Electric Casanare sas ELCA",
+  "category": "Ferreterías",
+  "address": "Cra. 23 #27 47, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Electric%20Casanare%20sas%20ELCA%20Yopal&query_place_id=ChIJfZ1RObUNa44R5S4DjKIMmBs",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "6341f1f9d1c59c0d",
+  "city": "yopal",
+  "name": "EL SUICHE",
+  "category": "Ferreterías",
+  "address": "Cra. 19 #12-23, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=EL%20SUICHE%20Yopal&query_place_id=ChIJAUipyf8Na44RdDLkPTdzJz4",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "2d9814f30449cf27",
   "city": "yopal",
   "name": "Ferrreteria Nacional De Materiales",
@@ -8688,6 +10288,26 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Homecenter%20Yopal%20Yopal&query_place_id=ChIJWWo031QMa44RfmDUrfX3vps",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "2a6fa4d9f6aa68ef",
+  "city": "yopal",
+  "name": "PintuLlano",
+  "category": "Ferreterías",
+  "address": "Calle 23 19 - 79, Cra. 20 #23 - esquina, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=PintuLlano%20Yopal&query_place_id=ChIJtYMERQgNa44RDyYUdNHTUF8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "1248db102ace6908",
+  "city": "yopal",
+  "name": "Surtielectricos Casanare DC",
+  "category": "Ferreterías",
+  "address": "Cl. 12 #1816, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Surtielectricos%20Casanare%20DC%20Yopal&query_place_id=ChIJlZuo6koMa44RpMl6If6LF4c",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "7bc671ddaf5889dc",
@@ -8750,6 +10370,56 @@
   "period": "2026-12-15"
  },
  {
+  "id": "c9811c7b8f3a68a9",
+  "city": "yopal",
+  "name": "Liroz Detalles Sorpresa",
+  "category": "Flores y regalos",
+  "address": "Cl. 22 #28 71, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Liroz%20Detalles%20Sorpresa%20Yopal&query_place_id=ChIJE-gixggNa44R8kxdQNS1PwQ",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "5eebe9e8ff1241ca",
+  "city": "yopal",
+  "name": "Peluches & Piñatería",
+  "category": "Flores y regalos",
+  "address": "Cl. 10, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Peluches%20%26%20Pi%C3%B1ater%C3%ADa%20Yopal&query_place_id=ChIJgZS9R0oMa44RrHMgcO9sLcM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "a89b6d27765c0fb9",
+  "city": "yopal",
+  "name": "Pepe Ganga C.C Unicentro Yopal",
+  "category": "Flores y regalos",
+  "address": "Cra. 29 #14-47 Loc 1 - 43, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Pepe%20Ganga%20C.C%20Unicentro%20Yopal%20Yopal&query_place_id=ChIJUw8V_E0Ma44R9L1bfjCUicY",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "567ea3b29ab6b9db",
+  "city": "yopal",
+  "name": "Sajuma Detalles y Piñateria",
+  "category": "Flores y regalos",
+  "address": "Cl. 10 #19-71, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Sajuma%20Detalles%20y%20Pi%C3%B1ateria%20Yopal&query_place_id=ChIJ72Swo9wNa44Rq64I_MfeF-c",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "970e2d09c376d904",
+  "city": "yopal",
+  "name": "Surtivariedades Nuevo Imperio",
+  "category": "Flores y regalos",
+  "address": "Cra. 19 #10-38, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Surtivariedades%20Nuevo%20Imperio%20Yopal&query_place_id=ChIJ6QLnXEoMa44Rw9pvkqyscX8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "d059ea259cb67edb",
   "city": "yopal",
   "name": "Valentino Floristeria y Desayunos en Yopal de Lujo",
@@ -8770,6 +10440,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "9523079e67fd4ce9",
+  "city": "yopal",
+  "name": "Americana de Colchones Yopal Los Helechos",
+  "category": "Hogar",
+  "address": "Cra. 23 #15-77, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Americana%20de%20Colchones%20Yopal%20Los%20Helechos%20Yopal&query_place_id=ChIJ-1MDlUwMa44RdS98XWF9wUU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "63bf0f1e0a1a714e",
   "city": "yopal",
   "name": "Asyco Yopal",
@@ -8778,6 +10458,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Asyco%20Yopal%20Yopal&query_place_id=ChIJeY8K_uYNa44R4E7bUfd_CDY",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "50eb76092b42c9d4",
+  "city": "yopal",
+  "name": "Colchones Paraíso - Centro",
+  "category": "Hogar",
+  "address": "Cra. 21 #9 - 100, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Colchones%20Para%C3%ADso%20-%20Centro%20Yopal&query_place_id=ChIJcQAF9E4Na44RWosBIGdgaGA",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "edb860c6e71613bd",
@@ -8878,6 +10568,26 @@
   "source": "https://www.google.com/maps/search/?api=1&query=MUZOS%20LIMPIEZA%20EMPRESARIAL%20SAS%20Yopal&query_place_id=ChIJf8iNBPINa44RMQBl8n-mHhQ",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "949b0d5262dfef16",
+  "city": "yopal",
+  "name": "Agrocentro El Portal Clínica Veterinaria",
+  "category": "Mascotas",
+  "address": "Cl. 24 #7-6, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Agrocentro%20El%20Portal%20Cl%C3%ADnica%20Veterinaria%20Yopal&query_place_id=ChIJAeaVvdMNa44Rp7RAx46wF8U",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "eb2b9beb1eb16698",
+  "city": "yopal",
+  "name": "Agropecuaria el Gabion",
+  "category": "Mascotas",
+  "address": "Tv. 18 #10 47, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Agropecuaria%20el%20Gabion%20Yopal&query_place_id=ChIJRc3UR2kNa44Rhj8BTGyxgZc",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "75d1bcdb8ebaba76",
@@ -8990,6 +10700,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "0d9569c2486962ea",
+  "city": "yopal",
+  "name": "Acuicola Buena Vista",
+  "category": "Mercados y tiendas",
+  "address": "Vereda La Union, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Acuicola%20Buena%20Vista%20Yopal&query_place_id=ChIJE12G0SFta44R5t9wpCV6qBU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "bbe33eff7b46024f",
+  "city": "yopal",
+  "name": "Agua plus",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 16a #34-25, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Agua%20plus%20Yopal&query_place_id=ChIJnefOFuINa44RK_RmP6uEdeo",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "a0157f18825b875c",
   "city": "yopal",
   "name": "Alkosto Yopal",
@@ -9020,6 +10750,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "1ba989be7f601491",
+  "city": "yopal",
+  "name": "Almacenes SuperMio Resurgimiento",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 15 #18-16, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Almacenes%20SuperMio%20Resurgimiento%20Yopal&query_place_id=ChIJz90sq1UNa44RXRrvktWkqYk",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "96b370e999c4f78d",
   "city": "yopal",
   "name": "Almacenes SuperMio Yopal",
@@ -9028,6 +10768,56 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Almacenes%20SuperMio%20Yopal%20Yopal&query_place_id=ChIJuaoUHNgNa44RPAJFB3y_zBE",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "af2e9536535d4ffb",
+  "city": "yopal",
+  "name": "Andina De Aguas",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 15 #22 - 08, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Andina%20De%20Aguas%20Yopal&query_place_id=ChIJx6aZo0wMa44RxNGzlMHf4hU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "5802ef072cd838a8",
+  "city": "yopal",
+  "name": "Bodega Peslac Yopal",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 20 # 19 28, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Bodega%20Peslac%20Yopal%20Yopal&query_place_id=ChIJpYils5kNa44RrTD63xA0kTw",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "dddc779f23b7715e",
+  "city": "yopal",
+  "name": "Brasimgus",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 30 #28a 15, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Brasimgus%20Yopal&query_place_id=ChIJq9aQUkENa44RFVMPdZ7exGo",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "bfdab2a30f95e459",
+  "city": "yopal",
+  "name": "CARNES CASANARE",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 14 #21a-1, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=CARNES%20CASANARE%20Yopal&query_place_id=ChIJGeS8wkENa44RT6PfGluPKYs",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "b990a57eba4cff52",
+  "city": "yopal",
+  "name": "Carnes La Vaca Famosa",
+  "category": "Mercados y tiendas",
+  "address": "Bicentenario, Cl. 20 #23a 28, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Carnes%20La%20Vaca%20Famosa%20Yopal&query_place_id=ChIJ3Uv08rINa44R8dYXXSBtRpM",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "16d5ae79c99edcd2",
@@ -9060,6 +10850,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "12a0ebf364002182",
+  "city": "yopal",
+  "name": "DISTRIBUIDORA AVICASANARE",
+  "category": "Mercados y tiendas",
+  "address": "850001, Cra. 22 #17 35, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=DISTRIBUIDORA%20AVICASANARE%20Yopal&query_place_id=ChIJ8UNwF0gNa44RjX4-cq6sL5M",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "d53f88fe379fa74d",
+  "city": "yopal",
+  "name": "El Becerro De La 40",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 40 #1225, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=El%20Becerro%20De%20La%2040%20Yopal&query_place_id=ChIJ44tfDJQNa44R2Y9MnsnaigQ",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "5df9f3583759ab37",
   "city": "yopal",
   "name": "Éxito Yopal",
@@ -9068,6 +10878,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=%C3%89xito%20Yopal%20Yopal&query_place_id=ChIJFwYuPa8Na44RAkDXi1kCgX4",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "77031f4577b4efa2",
+  "city": "yopal",
+  "name": "Frutas y verduras JADECLAU",
+  "category": "Mercados y tiendas",
+  "address": "Plaza de mercado Yopal puesto 15 y 16, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Frutas%20y%20verduras%20JADECLAU%20Yopal&query_place_id=ChIJXxVhLTsNa44RyR0Ui8azswU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "a0a1c7b8bbc54bf3",
@@ -9088,6 +10908,86 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Megabastos%20del%20llano%20Yopal&query_place_id=ChIJIakCtrkNa44RVRUkJ_-WSN0",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "f0f58bf72bf05f1f",
+  "city": "yopal",
+  "name": "Mini mercado María paz",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 36 #23a-46, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Mini%20mercado%20Mar%C3%ADa%20paz%20Yopal&query_place_id=ChIJqTqRGqQNa44ROXagSJpnJS8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "03a6bcce78876c90",
+  "city": "yopal",
+  "name": "Oriental De Hielo",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 19 #30 - 80, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Oriental%20De%20Hielo%20Yopal&query_place_id=ChIJGUInGbsNa44R3dtkAsy0HI0",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "46f3a9a2205bb343",
+  "city": "yopal",
+  "name": "Pescaderia AzulMar del Llano",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 29 #35B-09, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Pescaderia%20AzulMar%20del%20Llano%20Yopal&query_place_id=ChIJBZIjDIQNa44RudNE_EEsk-A",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "28b50750d96028e9",
+  "city": "yopal",
+  "name": "Pescaderia Fresca'O",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 21 #1385, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Pescaderia%20Fresca%27O%20Yopal&query_place_id=ChIJqxoYS7YNa44RQVARNmWb_3E",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "e969ffc483ee7b4e",
+  "city": "yopal",
+  "name": "Pescadería la 24",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 24 # 32a-20, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Pescader%C3%ADa%20la%2024%20Yopal&query_place_id=ChIJsTWOut8Na44R3iraQM3zOYA",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "c7bd9ed1c6dbf5db",
+  "city": "yopal",
+  "name": "PESLAC QUESOS Y YOGURT LA 16",
+  "category": "Mercados y tiendas",
+  "address": "Cl. 16 #23 - 24, Centro, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=PESLAC%20QUESOS%20Y%20YOGURT%20LA%2016%20Yopal&query_place_id=ChIJC_YP2NwNa44RD1s3bw9j62Y",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "c36beafc59205e77",
+  "city": "yopal",
+  "name": "punto de Venta El Pomar",
+  "category": "Mercados y tiendas",
+  "address": "esquina, Cra. 11 #Carrera 11 36b-34, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=punto%20de%20Venta%20El%20Pomar%20Yopal&query_place_id=ChIJ2R5POJUNa44R3KTm6FBIFjo",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "446c0d73ad8ee409",
+  "city": "yopal",
+  "name": "QBueno Centro",
+  "category": "Mercados y tiendas",
+  "address": "Cra. 21, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=QBueno%20Centro%20Yopal&query_place_id=ChIJ5dbPACUNa44Rb2ynCFWPocY",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "5286f340aea49260",
@@ -9130,6 +11030,36 @@
   "period": "2026-12-15"
  },
  {
+  "id": "b1620c8bbc31fa86",
+  "city": "yopal",
+  "name": "Calzado Bucaramanga",
+  "category": "Moda y calzado",
+  "address": "Cra. 20 #970, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Calzado%20Bucaramanga%20Yopal&query_place_id=ChIJj04QO0oMa44RrveWvJNv-gE",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "42a30cb598dcb9e2",
+  "city": "yopal",
+  "name": "Calzado Lindo Pie",
+  "category": "Moda y calzado",
+  "address": "Cra. 20 #14-75, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Calzado%20Lindo%20Pie%20Yopal&query_place_id=ChIJyQegBEwNa44R4r3Lp2MCWYE",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "cdbf575d2f09df80",
+  "city": "yopal",
+  "name": "Calzado Record Sport",
+  "category": "Moda y calzado",
+  "address": "Cl. 8 #1945, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Calzado%20Record%20Sport%20Yopal&query_place_id=ChIJJSUS8EkMa44Rw1EmGU5aeuk",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "56e03297f567b810",
   "city": "yopal",
   "name": "calzatodo paisa",
@@ -9140,6 +11070,36 @@
   "period": "2026-12-15"
  },
  {
+  "id": "03a7ba47f0deb702",
+  "city": "yopal",
+  "name": "Confecciones M Rosmy Arreglo de Ropa",
+  "category": "Moda y calzado",
+  "address": "Cl. 33b #6-42, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Confecciones%20M%20Rosmy%20Arreglo%20de%20Ropa%20Yopal&query_place_id=ChIJP6L6eQANa44R6JtR9KHJQZU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "45ca395595c7e96a",
+  "city": "yopal",
+  "name": "Confecciones Taliana. Arreglo y elaboracion de ropa",
+  "category": "Moda y calzado",
+  "address": "Cl. 12 # 21 -57, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Confecciones%20Taliana.%20Arreglo%20y%20elaboracion%20de%20ropa%20Yopal&query_place_id=ChIJ68cIyeoNa44RcUjZH3sFHWw",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "b6507978b6d88085",
+  "city": "yopal",
+  "name": "CRISSNEL CONFECCIONES",
+  "category": "Moda y calzado",
+  "address": "Cl. 17 #13a-51, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=CRISSNEL%20CONFECCIONES%20Yopal&query_place_id=ChIJjYg7UQANa44RltESqohveqo",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "04c255407c2e1e97",
   "city": "yopal",
   "name": "Mattelsa Yopal | Unicentro | Tienda de Ropa",
@@ -9148,6 +11108,26 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Mattelsa%20Yopal%20%7C%20Unicentro%20%7C%20Tienda%20de%20Ropa%20Yopal&query_place_id=ChIJHxDh5EgMa44RHxiYWEFYT4E",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "a76d49cee1835fdc",
+  "city": "yopal",
+  "name": "Modisteria Maria E",
+  "category": "Moda y calzado",
+  "address": "Cl. 20 #272, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Modisteria%20Maria%20E%20Yopal&query_place_id=ChIJt8sBLQANa44RZO1W5zn8TCg",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "d7077bbb770810d8",
+  "city": "yopal",
+  "name": "Sastrería Tolina",
+  "category": "Moda y calzado",
+  "address": "Cra. 19 #28-26, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Sastrer%C3%ADa%20Tolina%20Yopal&query_place_id=ChIJ6bh8TJwNa44RQCWCeVoaigE",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "fd1783d5ea1f4780",
@@ -9180,6 +11160,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "5600004ccbfe28f8",
+  "city": "yopal",
+  "name": "Viter",
+  "category": "Moda y calzado",
+  "address": "Cra. 19 #8-63, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Viter%20Yopal&query_place_id=ChIJFRyqbAANa44RKLq2x6aX4Uk",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "7cb8a32dff92933d",
   "city": "yopal",
   "name": "Almacen y Taller Ramimotos",
@@ -9200,6 +11190,26 @@
   "period": "2026-12-15"
  },
  {
+  "id": "de82d66789504cb5",
+  "city": "yopal",
+  "name": "Bicicletas Martello",
+  "category": "Motos y bicicletas",
+  "address": "Cl. 12 #22- 22, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Bicicletas%20Martello%20Yopal&query_place_id=ChIJP3MoJKkNa44RwKaHttcJsD0",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "6966b9d63800a788",
+  "city": "yopal",
+  "name": "Bicimania Yopal",
+  "category": "Motos y bicicletas",
+  "address": "Cl. 24 #15-60, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Bicimania%20Yopal%20Yopal&query_place_id=ChIJ8cQEObcNa44Rak_ynRb7rYw",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "cb1da0bc8cbc25b8",
   "city": "yopal",
   "name": "Champions Bike",
@@ -9208,6 +11218,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Champions%20Bike%20Yopal&query_place_id=ChIJ00C_c_wNa44RA9Y3SQHuO_w",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "230b40dbd23be031",
+  "city": "yopal",
+  "name": "Ciclomilenio",
+  "category": "Motos y bicicletas",
+  "address": "Cl. 24 #11 - 03, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Ciclomilenio%20Yopal&query_place_id=ChIJE5RlupoNa44R0GkFcmzWF90",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "abc8d044fcfc4f79",
@@ -9248,6 +11268,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Bocatos.com%20Yopal&query_place_id=ChIJP_NZNU8Na44RPzMJGbYwyT8",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "cb6c52291a93eb63",
+  "city": "yopal",
+  "name": "Compuoffice",
+  "category": "Papelería e impresión",
+  "address": "Cl. 9 #20-69, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Compuoffice%20Yopal&query_place_id=ChIJ58K2h0kMa44R1D442U46TIU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "d47e7062a6ff4a56",
@@ -9300,6 +11330,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "ff174e175b8984ed",
+  "city": "yopal",
+  "name": "Piñatería y Papelería - Festival de Colores",
+  "category": "Papelería e impresión",
+  "address": "Cra. 21 #9-75, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Pi%C3%B1ater%C3%ADa%20y%20Papeler%C3%ADa%20-%20Festival%20de%20Colores%20Yopal&query_place_id=ChIJKR2tkz0Na44ReYvs_J2waEI",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "d4570c2981761e5d",
   "city": "yopal",
   "name": "Asadero mi Llanurita",
@@ -9318,6 +11358,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Asadero%20y%20Estadero%20la%20Llanerita%20Yopal&query_place_id=ChIJrQEfDp4Na44RI8xVVR9fUIE",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "49a802f4525fa24f",
+  "city": "yopal",
+  "name": "Asadero y Restaurante El Chocotero",
+  "category": "Restaurantes",
+  "address": "Cl. 10 #18 - 48, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Asadero%20y%20Restaurante%20El%20Chocotero%20Yopal&query_place_id=ChIJH8dJ9yMNa44R9aA9FwjOq7s",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "d3edb43cbfc0a79b",
@@ -9800,6 +11850,16 @@
   "period": "2026-12-15"
  },
  {
+  "id": "c1d2ec0cedc42719",
+  "city": "yopal",
+  "name": "Black Store",
+  "category": "Tecnología",
+  "address": "Cra. 22 #9-69, Centro, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Black%20Store%20Yopal&query_place_id=ChIJQcvlb0kMa44RM1qaJoMGJWU",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
   "id": "e1d0d30957f47fac",
   "city": "yopal",
   "name": "CMYK-servicios Informáticos",
@@ -9818,6 +11878,16 @@
   "source": "https://www.google.com/maps/search/?api=1&query=Electroredes%20Casanare%20%7C%20Accesorios%20y%20repuestos%20para%20computadores%2C%20instalaci%C3%B3n%20de%20c%C3%A1maras%20Yopal&query_place_id=ChIJJwQkBRcNa44RmWCnheKeCJ8",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "0ec8f5acaa962bd8",
+  "city": "yopal",
+  "name": "iShop - Unicentro Yopal | Apple Authorized Reseller",
+  "category": "Tecnología",
+  "address": "Cra. 29 # 14 - 47 Centro Comercial Unicentro Yopal Local L 248, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=iShop%20-%20Unicentro%20Yopal%20%7C%20Apple%20Authorized%20Reseller%20Yopal&query_place_id=ChIJg5u5Zp4Na44RcrZfUrgahdk",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "df91ae9861d4627f",
@@ -9858,6 +11928,26 @@
   "source": "https://www.google.com/maps/search/?api=1&query=One%20Shop%20Technology%20%7C%20Iphone%20Yopal%2C%20Accesorios%20iPhone%2C%20JBL%2C%20Bose%2C%20Shokz%2C%20Xiaomi%20y%20Tecnolog%C3%ADa%20Premium%20Yopal&query_place_id=ChIJxwFyk0kMa44RL5fEpOyY1xo",
   "origin": "Google Maps",
   "period": "2026-12-15"
+ },
+ {
+  "id": "7e3ac18416ee8699",
+  "city": "yopal",
+  "name": "Samsung Experience Store",
+  "category": "Tecnología",
+  "address": "Calle 30 #26 - 29 Centro Comercial Gran Plaza Alcaraván Primer Piso. Pasillo Central, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Samsung%20Experience%20Store%20Yopal&query_place_id=ChIJfcMaWswNa44R4NL4UUaO_a8",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
+ },
+ {
+  "id": "adbfe6459861d029",
+  "city": "yopal",
+  "name": "Tecnomovilc (teléfonos celulares accesorios para celulares)",
+  "category": "Tecnología",
+  "address": "Cl. 9 #21-71, Yopal, Casanare",
+  "source": "https://www.google.com/maps/search/?api=1&query=Tecnomovilc%20%28tel%C3%A9fonos%20celulares%20accesorios%20para%20celulares%29%20Yopal&query_place_id=ChIJT-6Zzd4Na44RqaYv7rnxM6A",
+  "origin": "Google Maps",
+  "period": "2026-12-16"
  },
  {
   "id": "463fe33fb7405952",

@@ -59,3 +59,21 @@ fn demo_survives_restart_and_repeated_setup_without_restocking() {
     let count:i64=db.query_row("SELECT count(*) FROM products p JOIN shops s ON s.id=p.shop JOIN inventory i ON p.id=i.product WHERE s.listed AND s.id=? AND i.available=1",[id],|r|r.get(0)).unwrap();
     assert_eq!(count, 2);
 }
+
+#[test]
+fn regional_sources_are_unique_and_linked() {
+    let value: Value = serde_json::from_str(include_str!("../data/comercios.json")).unwrap();
+    let mut seen = std::collections::HashSet::new();
+    let mut places = std::collections::HashSet::new();
+    for shop in value.as_array().unwrap() {
+        let id = shop["id"].as_str().unwrap();
+        assert!(id.len() == 16 && id.bytes().all(|b| b.is_ascii_hexdigit()) && seen.insert(id));
+        let source = shop["source"].as_str().unwrap();
+        if source.starts_with("https://www.google.com/maps/search/") {
+            let (_, place) = source.split_once("&query_place_id=").unwrap();
+            assert!(place.starts_with("ChI") && places.insert(place));
+        } else {
+            assert!(source.starts_with("https://www.datos.gov.co/resource/"));
+        }
+    }
+}

@@ -144,6 +144,7 @@ pub(super) fn sale(db: &Connection, u: &User, d: &Fields) -> Result<String> {
     check(paid >= total, "El efectivo de prueba es insuficiente.")?;
     db.execute("INSERT INTO counter_sales(id,shop,actor,tag,digest,items,total,paid) VALUES(?,?,?,?,?,?,?,?)",
         params![id,shop,u.id,tag,digest,json!(items).to_string(),total,paid])?;
+    till::attach(db, u, d, &id)?;
     Ok(id)
 }
 
@@ -151,6 +152,10 @@ pub(super) fn void_sale(db: &Connection, u: &User, d: &Fields) -> Result<String>
     let shop = field(d, "shop");
     vendor(db, u, shop)?;
     let id = field(d, "id");
+    check(
+        till::can_void(db, u, id)?,
+        "Solo el cajero del turno activo puede anular esta venta.",
+    )?;
     check(db.execute("UPDATE counter_sales SET voided=unixepoch(),void_actor=? WHERE id=? AND shop=? AND voided IS NULL",params![u.id,id,shop])?==1,"Recibo inexistente o ya anulado.")?;
     restore(db, "sale", id)?;
     Ok(id.into())

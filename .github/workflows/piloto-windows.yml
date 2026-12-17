@@ -1,0 +1,40 @@
+name: Piloto portátil Windows x64
+on:
+  push:
+    branches: [main]
+    paths: ["lupin-vps/**", ".github/workflows/piloto-windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: lupin-vps
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: lupin-vps
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Construir y probar el servidor portable
+        run: |
+          cargo build --locked --release
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          python -X utf8 tests/e2e.py target/release/lupin.exe
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          New-Item -ItemType Directory -Path portable/data -Force | Out-Null
+          Copy-Item target/release/lupin.exe,windows/INICIAR.cmd,INICIO.md,CALIDAD.md,src/POS-LICENSE.txt portable/
+          Copy-Item data/comercios.json portable/data/
+          python -X utf8 tests/local.py portable/lupin.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LUPIN-Windows-x64
+          path: lupin-vps/portable/
+          retention-days: 14
+          if-no-files-found: error

@@ -70,3 +70,17 @@ CREATE TABLE IF NOT EXISTS counter_sales (
  voided INTEGER, void_actor TEXT REFERENCES accounts(id), UNIQUE(shop,tag)
 );
 CREATE INDEX IF NOT EXISTS shop_receipts ON counter_sales(shop,created DESC);
+
+CREATE TABLE IF NOT EXISTS kit_requests (tag TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS tills (
+ id TEXT PRIMARY KEY, shop TEXT NOT NULL REFERENCES shops(id), actor TEXT NOT NULL REFERENCES accounts(id),
+ opened INTEGER NOT NULL DEFAULT(unixepoch()), base INTEGER NOT NULL CHECK(base>=0),
+ closed INTEGER, expected INTEGER, counted INTEGER,
+ CHECK((closed IS NULL AND expected IS NULL AND counted IS NULL) OR
+       (closed IS NOT NULL AND expected IS NOT NULL AND counted IS NOT NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS current_till ON tills(shop,actor) WHERE closed IS NULL;
+CREATE TABLE IF NOT EXISTS till_sales (
+ sale TEXT PRIMARY KEY REFERENCES counter_sales(id), till TEXT NOT NULL REFERENCES tills(id)
+);
+CREATE INDEX IF NOT EXISTS till_receipts ON till_sales(till);

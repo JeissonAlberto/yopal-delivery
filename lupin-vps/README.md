@@ -1,8 +1,8 @@
-# LUPIN Express · VPS y Android 0.5
+# LUPIN Express · VPS y Android 0.6
 
 **[Empezar en PC o VPS, instalar las APK y probar la caja POS](INICIO.md)** · [Seguridad y validación de uso](CALIDAD.md)
 
-La caja está en el panel del proveedor. Incluye inventario opcional compartido con domicilios, cambio, recibos de prueba, resumen diario y anulaciones. No emite facturas ni documentos equivalentes ante la DIAN.
+La caja está en el panel del proveedor. Incluye inventario opcional compartido con domicilios, cambio, recibos de prueba, resumen diario, arqueo por turno y anulaciones. No emite facturas ni documentos equivalentes ante la DIAN.
 
 Este paquete prepara el piloto privado para un VPS Linux con Docker Engine y el complemento Compose v2. Incluye un servidor Rust, SQLite, dos APK compilables con Android SDK y el panel web de administración y proveedores. El servicio no procesa dinero, no contacta a comercios y no publica aplicaciones en Google Play.
 
@@ -31,7 +31,7 @@ curl -fsS "https://pedidos.tudominio.co/salud" -o /dev/null -w '%{http_code}\n'
 sed -n 's/^LUPIN_ADMIN_KEY=//p' .env
 ```
 
-Espera HTTP 200. Abre la raíz HTTPS en tu navegador. Usa la última orden únicamente desde una terminal privada para consultar la clave del administrador. El inicio web crea una sesión de ocho horas. Las operaciones web comprueban el token del formulario. Las cuentas de Android se conectan mediante claves personales revocables.
+Espera HTTP 200. Abre la raíz HTTPS en tu navegador. Usa la última orden únicamente desde una terminal privada para consultar la clave del administrador. El inicio web crea una sesión de ocho horas. Las operaciones web comprueban el token del formulario. Los cuatro perfiles pueden entrar por navegador. Las cuentas de Android se conectan mediante claves personales revocables.
 
 ## 2. Incorporar un comercio y hacer una prueba
 
@@ -63,7 +63,7 @@ Conserva el puerto de la aplicación privado. Compose habilita `LUPIN_CADDY=1` p
 
 ## 3. Origen y mantenimiento de los datos
 
-El archivo `data/comercios.json` reúne 1.051 fichas de 29 categorías. Yopal aporta 436, Saravena 201, Arauca 219 y Puerto Carreño 195. Hay 698 referencias a fichas locales de Google Maps consultadas el 15 de diciembre de 2026 y 353 referencias al [Registro Nacional de Turismo](https://www.datos.gov.co/d/thwd-ivmp) con corte de octubre de 2026. Las fichas no constituyen un censo, una lista de aliados ni una certificación de actividad actual. Pueden existir sucursales, nombres alternativos, ubicaciones parciales y establecimientos que hayan cerrado. Faltan puestos informales sin presencia pública. No se importaron teléfonos particulares, documentos ni correos.
+El archivo `data/comercios.json` reúne 1.260 fichas de 29 categorías. Yopal aporta 507, Saravena 254, Arauca 274 y Puerto Carreño 225. Hay 907 referencias a fichas locales de Google Maps consultadas el 15 y 16 de diciembre de 2026 y 353 referencias al [Registro Nacional de Turismo](https://www.datos.gov.co/d/thwd-ivmp) con corte de octubre de 2026. Las fichas no constituyen un censo, una lista de aliados ni una certificación de actividad actual. Pueden existir sucursales, nombres alternativos, ubicaciones parciales y establecimientos que hayan cerrado. Faltan puestos informales sin presencia pública. No se importaron teléfonos particulares, documentos ni correos.
 
 Cada registro tiene identificador estable, ciudad, nombre, categoría, dirección pública de referencia, enlace de procedencia, origen y periodo. Para corregirlo verifica primero la fuente, conserva el identificador y actualiza los campos. Al reiniciar, el servidor actualiza el directorio y mantiene autorizaciones y precios de identificadores existentes. Retirar una ficha del archivo la excluye del catálogo activo sin borrar pedidos históricos. No reutilices identificadores para otros negocios. Vuelve a compilar las APK para actualizar la copia sin conexión. La versión conectada consulta la base del VPS.
 

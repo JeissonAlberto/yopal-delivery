@@ -55,6 +55,18 @@ pub(super) async fn screen(
         return next.run(req).await;
     }
     let h = req.headers();
+    if env::var("LUPIN_LOCAL_HTTP").as_deref() == Ok("1") {
+        let authority = h
+            .get("host")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.parse::<axum::http::uri::Authority>().ok());
+        if !matches!(
+            authority.as_ref().map(|v| v.host()),
+            Some("127.0.0.1" | "localhost" | "[::1]")
+        ) {
+            return Issue(403, "Usa la dirección local del piloto.").into_response();
+        }
+    }
     if req.method() == axum::http::Method::POST {
         let cross = h
             .get("sec-fetch-site")

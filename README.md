@@ -2,11 +2,13 @@
 
 Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca capital y Puerto Carreño, Vichada.
 
-## Arranque rápido · Versión 0.5
+## Arranque rápido · Versión 0.6
 
 **[Prueba en tu PC, instalación en VPS y guía por perfil](lupin-vps/INICIO.md)** · [Pruebas y criterios de calidad](lupin-vps/CALIDAD.md)
 
-El servidor Rust incluye una tienda ficticia opcional por ciudad, caja POS del proveedor, inventario compartido, cambio, recibos de ensayo y anulaciones. Las apps nativas de comprador y repartidor utilizan el mismo servidor. Para ensayar la facturación hay una exportación simulada con verificación local. El piloto no emite documentos fiscales ni cobra dinero.
+En Windows con Docker Desktop, abre `lupin-vps/INICIAR_DOCKER.cmd`. En el panel, elige ciudad y pulsa **Primer ensayo → Crear equipo de prueba**. Los cuatro perfiles funcionan también en el navegador. Usa `DETENER_DOCKER.cmd` para parar el piloto.
+
+El servidor Rust incluye una tienda ficticia opcional por ciudad, caja POS del proveedor, inventario compartido, cambio, recibos de ensayo, turnos, arqueo y anulaciones. Las apps nativas de comprador y repartidor utilizan el mismo servidor. Para ensayar la facturación hay una exportación simulada con verificación local. El piloto no emite documentos fiscales ni cobra dinero.
 
 ## Piloto guiado de Saravena
 
@@ -31,14 +33,14 @@ En el laboratorio web, completa una entrega de prueba y abre **Mis pedidos**. Ca
 
 **[Instalación en Hostinger y guía de operación](lupin-vps/README.md)**. El servicio de [Rust](lupin-vps/src/main.rs) sirve la API de pedidos y los paneles de administración y proveedor. Las [dos aplicaciones Android](lupin-vps/android/src/co/lupin/app/MainActivity.java) usan controles nativos y se conectan por HTTPS. El directorio funciona sin iniciar sesión. Cada cuenta operativa se limita a su perfil y ciudad.
 
-El [directorio](lupin-vps/data/comercios.json) contiene 1.051 fichas públicas en 29 categorías. Se incluye la procedencia de cada ficha. Ninguna se habilita para ventas por aparecer en el listado.
+El [directorio](lupin-vps/data/comercios.json) contiene 1.260 fichas públicas en 29 categorías. Se incluye la procedencia de cada ficha. Ninguna se habilita para ventas por aparecer en el listado.
 
 | Ciudad | Departamento | Fichas |
 |---|---|---:|
-| Yopal | Casanare | 436 |
-| Saravena | Arauca | 201 |
-| Arauca | Arauca | 219 |
-| Puerto Carreño | Vichada | 195 |
+| Yopal | Casanare | 507 |
+| Saravena | Arauca | 254 |
+| Arauca | Arauca | 274 |
+| Puerto Carreño | Vichada | 225 |
 
 Para instalar en un VPS con Docker Compose v2, apunta un subdominio nuevo al servidor. Conserva el dominio de tu hosting si tienes otro sitio web. Sustituye el ejemplo por tu subdominio antes de ejecutar el instalador.
 

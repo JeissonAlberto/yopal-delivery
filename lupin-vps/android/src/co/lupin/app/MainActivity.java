@@ -140,7 +140,7 @@ public final class MainActivity extends Activity {
   }else if(rider)btn(content,"Ir a mis repartos",true,()->go("orders"));
   LinearLayout lead=card(content);section(lead,"Negocios y servicios");
   if(account==null)choose(lead,CITIES,Arrays.asList(CODES).indexOf(city),i->{city=CODES[i];prefs.edit().putString("city",city).apply();term=category="";local();limit=24;draw();});
-  note(lead,"La ficha no implica afiliación, cupos ni disponibilidad. Consulta la fuente de cada local.");
+  note(lead,"Directorio local · Las fichas públicas no implican convenio. Solo puedes pedir en locales habilitados para el piloto.");
   EditText q=input(lead,"Busca por nombre, dirección o categoría",term,InputType.TYPE_CLASS_TEXT,90);
   TreeSet<String> kinds=new TreeSet<>();for(int i=0;i<shops.length();i++)kinds.add(shops.optJSONObject(i).optString("category"));
   ArrayList<String> opts=new ArrayList<>();opts.add("Todas las categorías");opts.addAll(kinds);
@@ -177,7 +177,7 @@ public final class MainActivity extends Activity {
     else btn(c,score(rating)+"  ·  Ver reseñas",false,()->opinions(o));
    }
    String link=o.optString("source");String source=link.contains("datos.gov.co")?"Registro de Turismo":"Google Maps";
-   btn(c,"Fuente · "+source,false,()->external(link));
+   if(!kind.equals("Ensayo privado"))btn(c,"Fuente · "+source,false,()->external(link));
    if(!rider&&opened)btn(c,"Ver productos · Envío "+pesos(o.optInt("fee")),true,()->products(o));
   }
   amount.setText(n+" resultados en "+title().split(" · ")[0]);
@@ -217,7 +217,7 @@ public final class MainActivity extends Activity {
  }
  void bag(){
   if(selection.isEmpty()){section(content,"Tu bolsa está vacía");note(content,"Para comprar, conecta tu cuenta y selecciona un negocio habilitado.");btn(content,"Explorar",true,()->go("home"));return;}
-  section(content,bagTitle);
+  section(content,bagTitle);note(content,"Pago simulado contra entrega. No entregues dinero.");
   int sub=0;JSONArray lines=new JSONArray();
   for(JSONObject p:selection.values()){
    String id=p.optString("id");int n=quantities.get(id),price=p.optInt("price");sub+=n*price;
@@ -261,6 +261,7 @@ public final class MainActivity extends Activity {
  void history(){
   if(account==null){section(content,rider?"Tus repartos":"Tus pedidos");note(content,"Inicia sesión para consultar la operación de tu ciudad.");btn(content,"Conectar cuenta",true,()->go("login"));return;}
   btn(content,"Actualizar",false,()->refresh(false));
+  if(rider)note(content,"Ensayo sin recaudo. No recibas dinero del comprador.");
 
   int done=0,active=0;long cost=0;
   for(int i=0;i<orders.length();i++){JSONObject o=orders.optJSONObject(i);String st=o.optString("stage");if(st.equals("done")){done++;cost+=o.optInt(rider?"fee":"total");}else if(!st.equals("cancelled")&&!st.equals("ready"))active++;}
@@ -273,7 +274,7 @@ public final class MainActivity extends Activity {
    JSONObject o=orders.optJSONObject(i);String st=o.optString("stage"),name=o.optString("name");
    if(rider&&active>0&&st.equals("ready"))continue;
    LinearLayout c=card(content);text(c,stage(st)+"  ·  "+o.optString("id"),13,GREEN,true);section(c,name);
-   if(rider&&!st.equals("done")&&!st.equals("cancelled")){note(c,"Recoger · "+o.optString("pickup"));btn(c,"Ver punto de recogida",false,()->external("https://www.google.com/maps/search/?api=1&query="+Uri.encode(name+" "+o.optString("pickup")+" "+title()+" Colombia")));}
+   if(rider&&!st.equals("done")&&!st.equals("cancelled")){note(c,"Recoger · "+o.optString("pickup"));if(!o.optString("shop").startsWith("de0000000000000"))btn(c,"Ver punto de recogida",false,()->external("https://www.google.com/maps/search/?api=1&query="+Uri.encode(name+" "+o.optString("pickup")+" "+title()+" Colombia")));}
    if(!rider||st.equals("assigned")||st.equals("route")){
     note(c,o.optString("summary"));note(c,"Entrega · "+o.optString("dest"));
    }note(c,"Total "+pesos(o.optInt("total"))+" · Envío "+pesos(o.optInt("fee")));

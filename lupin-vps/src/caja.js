@@ -29,6 +29,7 @@ const sale = byId("sale");
 byId("print")?.addEventListener("click", () => window.print());
 if (sale) {
   const money = amount => "$ " + amount.toLocaleString("es-CO");
+  const delivery = sale.hasAttribute("data-fee");
   const cart = new Map();
   const products = Array.from(byId("products").querySelectorAll("button"));
   const filter = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -64,6 +65,11 @@ if (sale) {
     }));
   }
   function generateTheBalance(total) {
+    if (delivery) {
+      byId("balance").value = total ? "Envío incluido" : "Selecciona un producto";
+      byId("confirm").disabled = !total;
+      return;
+    }
     const paidAmount = Number(byId("paidAmount").value);
     const balance = paidAmount - total;
     byId("balance").value = !total ? "Selecciona un producto" :
@@ -99,18 +105,19 @@ if (sale) {
       }
       table.append(row);
     }
+    if (total && delivery) total += Number(sale.dataset.fee);
     sale.elements.cart.value = JSON.stringify(lines);
     sale.elements.total.value = String(total);
     byId("total-order").value = money(total);
     generateTheBalance(total);
   }
-  byId("paidAmount").addEventListener("input", () => generateTheBalance(Number(sale.elements.total.value)));
-  byId("exact").onclick = () => {
+  byId("paidAmount")?.addEventListener("input", () => generateTheBalance(Number(sale.elements.total.value)));
+  if (!delivery) byId("exact").onclick = () => {
     byId("paidAmount").value = sale.elements.total.value;
     generateTheBalance(Number(sale.elements.total.value));
   };
   sale.addEventListener("submit", event => {
-    if (byId("confirm").disabled || !window.confirm("¿Registrar prueba por " + byId("total-order").value + "?")) {
+    if (byId("confirm").disabled || !window.confirm((delivery ? "¿Confirmar pedido de prueba por " : "¿Registrar prueba por ") + byId("total-order").value + "?")) {
       event.preventDefault();
       return;
     }

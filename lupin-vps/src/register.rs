@@ -9,7 +9,7 @@ pub(super) async fn script() -> impl IntoResponse {
         include_str!("caja.js"),
     )
 }
-fn cop(n: i64) -> String {
+pub(super) fn cop(n: i64) -> String {
     let mut s = n.to_string();
     let mut i = s.len();
     while i > 3 {
@@ -54,18 +54,18 @@ fn receipt(db: &Connection, u: &User, id: &str, form: &str) -> Result<String> {
     if !voided && u.shop.starts_with("de0000000000000") {
         write!(out,"<details><summary>Ensayar facturación electrónica</summary><p>Descarga un ejemplo de Factus para su entorno de pruebas. Solo conserva cantidades y precios. Usa productos ficticios e impuestos simulados. LUPIN no envía ni valida facturas.</p><a download href='/caja/ensayo?ticket={}'>Descargar JSON de ensayo</a></details>",e(id)).unwrap();
     }
-    if !voided {
+    if !voided && till::can_void(db, u, id)? {
         write!(out,"<details><summary>Anular esta prueba</summary><p>Se devuelven las unidades descontadas. El registro queda en el historial.</p><form method=post action='/panel'>{form}{}{}<button>Confirmar anulación</button></form></details>",hidden("action","void_sale"),hidden("id",id)).unwrap();
     }
     out.push_str("</article>");
     Ok(out)
 }
-fn checkout(db: &Connection, u: &User, form: &str) -> Result<String> {
+pub(super) fn catalog(db: &Connection, shop: &str) -> Result<String> {
     let mut out = String::from(
-        r#"<div class="checkout"><article><small>1 · Productos</small><h2>Agregar a la venta</h2><label>Buscar en el catálogo<input type=search id=search placeholder="Nombre del producto" autocomplete=off></label><p id=matches role=status></p><div id=products>"#,
+        r#"<div class="checkout"><article><small>1 · Productos</small><h2>Elige productos</h2><label>Buscar en el catálogo<input type=search id=search placeholder="Nombre del producto" autocomplete=off></label><p id=matches role=status></p><div id=products>"#,
     );
     let mut st=db.prepare("SELECT p.id,p.name,p.price,i.available FROM products p LEFT JOIN inventory i ON i.product=p.id WHERE p.shop=? AND p.active AND COALESCE(i.available,1)>0 ORDER BY p.name COLLATE NOCASE")?;
-    let mut rows = st.query([&u.shop])?;
+    let mut rows = st.query([shop])?;
     let mut found = false;
     while let Some(row) = rows.next()? {
         found = true;
@@ -79,8 +79,12 @@ fn checkout(db: &Connection, u: &User, form: &str) -> Result<String> {
         write!(out,"<button type=button data-code='{}' data-price='{price}' data-limit='{}'><span>{}</span><small>+ {}{note}</small></button>",e(&id),stock.unwrap_or(20).min(20),e(&name),cop(price)).unwrap();
     }
     if !found {
-        out.push_str("<p>Sin productos disponibles. <a href='/#catalogo'>Revisa el catálogo y las existencias</a>.</p>");
+        out.push_str("<p>Sin productos disponibles. Revisa el catálogo o vuelve más tarde.</p>");
     }
+    Ok(out)
+}
+fn checkout(db: &Connection, u: &User, form: &str) -> Result<String> {
+    let mut out = catalog(db, &u.shop)?;
     write!(out,r#"</div></article><article><small>2 · Efectivo simulado</small><h2>Tu venta</h2>
     <noscript>Activa JavaScript para calcular el cambio en esta caja.</noscript>
     <form id="sale" method=post action="/panel" autocomplete=off>{form}{}{}
@@ -114,7 +118,16 @@ pub(super) async fn home(
     let mut body=format!("<div class=tools><a href='/'>← Pedidos y catálogo</a><a href='#historial'>Ver historial</a></div><section><small>Caja POS · Solo pruebas · COP</small><h1>{}</h1><p>Sin cobros reales ni emisión DIAN</p></section>",e(&name));
     let id = field(&q, "ticket");
     if id.is_empty() {
-        body += &checkout(&db, &u, &form)?;
+        let (summary, shift) = till::panel(&db, &u, &form)?;
+        body += &summary.replace(
+            "<details class=guide id=turnos>",
+            if field(&q, "turno") == "1" {
+                "<details class=guide id=turnos open>"
+            } else {
+                "<details class=guide id=turnos>"
+            },
+        );
+        body += &checkout(&db, &u, &format!("{form}{}", hidden("shift", &shift)))?;
     } else {
         body += &receipt(&db, &u, id, &form)?;
     }

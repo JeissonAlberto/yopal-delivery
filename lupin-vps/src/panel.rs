@@ -7,10 +7,10 @@ pub(super) fn e(s: &str) -> String {
         .replace('"', "&quot;")
         .replace('\'', "&#39;")
 }
-fn v<'a>(a: &'a Value, k: &str) -> &'a str {
+pub(super) fn v<'a>(a: &'a Value, k: &str) -> &'a str {
     a[k].as_str().unwrap_or("")
 }
-fn arr<'a>(a: &'a Value, k: &str) -> &'a [Value] {
+pub(super) fn arr<'a>(a: &'a Value, k: &str) -> &'a [Value] {
     a[k].as_array().map(Vec::as_slice).unwrap_or(&[])
 }
 pub(super) fn page(title: &str, body: &str) -> Response {
@@ -20,18 +20,22 @@ fn login_page(msg: &str) -> Response {
     page(
         "Acceso",
         &format!(
-            r#"<section class="intro"><small>Yopal · Saravena · Arauca · Puerto Carreño</small><h1>Tu centro de operación</h1><p>Administración y proveedores</p></section><article><h2>Acceso al piloto</h2><p>{}</p><form method="post" action="/entrada"><label>Clave privada<input type="password" name="key" minlength="40" autocomplete="current-password" required></label><button>Entrar</button></form></article>"#,
+            r#"<section class="intro"><small>Yopal · Saravena · Arauca · Puerto Carreño</small><h1>Tu centro de operación</h1><p>Administración, comercios, compradores y reparto</p></section><article><h2>Acceso al piloto</h2><p>{}</p><form method="post" action="/entrada"><label>Clave privada<input type="password" name="key" minlength="40" autocomplete="current-password" required></label><button>Entrar</button></form></article>"#,
             e(msg)
         ),
     )
 }
-pub async fn enter(State(s): State<Store>, Form(d): Form<Fields>) -> Result<Response> {
+pub async fn enter(
+    State(s): State<Store>,
+    h: HeaderMap,
+    Form(d): Form<Fields>,
+) -> Result<Response> {
     let db = s.lock().unwrap();
     let Ok(u) = login(&db, field(&d, "key")) else {
         return Ok(login_page("Revisa tu clave."));
     };
-    if !u.admin() && u.role != "proveedor" {
-        return Ok(login_page("Usa la aplicación Android de tu perfil."));
+    if !cookie(&h).is_empty() {
+        db.execute("DELETE FROM sessions WHERE token=?", [hash(cookie(&h))])?;
     }
     let token = random(32);
     db.execute("DELETE FROM sessions WHERE expires<=unixepoch()", [])?;
@@ -96,7 +100,14 @@ pub async fn post_form(
     if matches!(action, "sale" | "void_sale") {
         back = "/caja".into();
     }
+    if matches!(u.role.as_str(), "comprador" | "repartidor") {
+        back = "/#pedidos".into();
+    }
+    if matches!(action, "open_shift" | "close_shift") {
+        back = "/caja?turno=1#turnos".into();
+    }
     let response=match actions::mutate(&mut db,&u,&d){
+  Ok(a) if action=="kit"=>journey::credentials(&a,c),
   Ok(a) if a["access"].is_string()=>page("Acceso creado",&format!("<article><small>Clave de acceso · {} · {}</small><h2>{}</h2><p>Guarda esta clave ahora. Solo se muestra una vez. Úsala únicamente en el servidor de tu piloto.</p><code>{}</code><a href='{}'>Volver al panel</a></article>",e(field(&d,"role")),e(c),e(field(&d,"name")),v(&a,"access"),e(&back))),
   Ok(a) if matches!(action,"sale"|"void_sale")=>Redirect::to(&format!("/caja?ticket={}",v(&a,"id"))).into_response(),
   Ok(a) if action=="demo"=>Redirect::to(&format!("/?city={c}&shop={}#tienda",v(&a,"id"))).into_response(),
@@ -108,7 +119,7 @@ pub async fn post_form(
 pub(super) fn hidden(k: &str, x: &str) -> String {
     format!("<input type=hidden name='{k}' value='{}'>", e(x))
 }
-fn status(s: &str) -> &str {
+pub(super) fn status(s: &str) -> &str {
     match s {
         "new" => "Nuevo",
         "preparing" => "En preparación",
@@ -120,7 +131,7 @@ fn status(s: &str) -> &str {
         _ => "Pendiente",
     }
 }
-fn score(item: &Value) -> String {
+pub(super) fn score(item: &Value) -> String {
     let rating = &item["rating"];
     let Some(n) = rating["scoreTenths"].as_i64() else {
         return "Sin calificaciones".into();
@@ -153,6 +164,9 @@ pub async fn home(
     } else {
         &u.city
     };
+    if matches!(u.role.as_str(), "comprador" | "repartidor") {
+        return journey::home(&db, &u, &h, &q);
+    }
     let data = board(&db, &u, city)?;
     drop(db);
     let shops = arr(&data, "shops");
@@ -203,7 +217,7 @@ pub async fn home(
     }
     body.push_str("</div>");
     if u.admin() {
-        body+=&format!("<details class=guide><summary>Primer ensayo en {town}</summary><p>Usa una tienda ficticia con dos productos. En su ficha crea un acceso de proveedor. Después, en Accesos por ciudad, crea un comprador y un repartidor. Cada persona usa su propia clave.</p>{}</details>",f("demo","","Preparar o ver tienda ficticia"));
+        body+=&format!("<details class=guide><summary>Primer ensayo en {town}</summary><p>Crea la tienda ficticia y tres accesos individuales en un paso. Cada pulsación genera un equipo nuevo. Si ya tienes tus claves, usa la segunda opción.</p>{}{}</details>",f("kit",&hidden("tag",&random(16)),"Crear equipo de prueba"),f("demo","","Preparar o ver tienda ficticia"));
     } else if let Some(shop) = shops.first() {
         write!(body,"<article><small>Mi establecimiento</small><h2>{}</h2><p>{}</p></article>",e(v(shop,"name")),if shop["approved"]!=1{"Pide al administrador que valide el negocio."}else if shop["open"]==1{"Recibes pedidos. Pulsa Actualizar para consultar los nuevos. La caja registra solo ventas de mostrador."}else{"Domicilios cerrados. Puedes ensayar en caja. Para recibir pedidos revisa el catálogo y abre el negocio."}).unwrap();
     }
@@ -447,63 +461,98 @@ pub async fn home(
             )
             .unwrap();
         }
-        let clean = |s: &str| {
-            s.to_lowercase()
-                .replace('á', "a")
-                .replace('é', "e")
-                .replace('í', "i")
-                .replace('ó', "o")
-                .replace('ú', "u")
-        };
-        let query = field(&q, "q");
-        let needle = clean(query);
-        let page_num = field(&q, "pagina")
-            .parse::<usize>()
-            .unwrap_or(1)
-            .clamp(1, shops.len().max(1));
-        let offset = (page_num - 1) * 24;
-        write!(body,"</article><h2 id=directorio>Directorio de {town}</h2><form method=get action='/#directorio'>{}<input aria-label='Buscar negocio' name=q placeholder='Nombre, categoría o dirección' value='{}'><button>Buscar</button></form><div class=grid>",hidden("city",city),e(query)).unwrap();
-        let mut results = 0;
-        for a in shops.iter().filter(|a| {
-            ["category", "name", "address"]
-                .iter()
-                .any(|k| clean(v(a, k)).contains(&needle))
-        }) {
-            results += 1;
-            if results <= offset || results > offset + 24 {
-                continue;
-            }
-            write!(body,"<article><small>{} · {}</small><h3>{}</h3><p class=stars>{}</p><p>{}</p><a href='/?city={city}&amp;shop={}#tienda'>Gestionar</a> · <a target=_blank rel=noopener href='{}'>Fuente</a></article>",e(v(a,"category")),if a["open"]==1{"Abierto"}else if a["approved"]==1{"Cerrado"}else{"Sin validar"},e(v(a,"name")),score(a),e(v(a,"address")),e(v(a,"id")),e(v(a,"source"))).unwrap();
-        }
-        if results == 0 {
-            body.push_str(
-                "<p>No encontramos negocios. Prueba con menos palabras o elige otra ciudad.</p>",
-            );
-        }
-        body.push_str("</div>");
-        let pages = results.div_ceil(24).max(1);
-        if pages > 1 || page_num > 1 {
-            let link = |n: usize, label: &str| {
-                format!(
-                    "<form method=get action='/#directorio'>{}{}{}<button>{label}</button></form>",
-                    hidden("city", city),
-                    hidden("q", query),
-                    hidden("pagina", &n.to_string())
-                )
-            };
-            write!(
-                body,
-                "<div class=tools>{results} resultados · Página {page_num} de {pages}"
-            )
-            .unwrap();
-            if page_num > 1 {
-                body += &link((page_num - 1).min(pages), "Anterior");
-            }
-            if page_num < pages {
-                body += &link(page_num + 1, "Siguiente");
-            }
-            body.push_str("</div>");
-        }
+        body.push_str("</article>");
+        body += &directory(shops, &q, city, town, true);
     }
     Ok(page("Operación", &body))
+}
+
+pub(super) fn directory(
+    shops: &[Value],
+    q: &Fields,
+    city: &str,
+    town: &str,
+    admin: bool,
+) -> String {
+    let mut body = String::new();
+    let clean = |s: &str| {
+        s.to_lowercase()
+            .replace('á', "a")
+            .replace('é', "e")
+            .replace('í', "i")
+            .replace('ó', "o")
+            .replace('ú', "u")
+    };
+    let query = field(q, "q");
+    let needle = clean(query);
+    let page_num = field(q, "pagina")
+        .parse::<usize>()
+        .unwrap_or(1)
+        .clamp(1, shops.len().max(1));
+    let offset = (page_num - 1) * 24;
+    write!(body,"<h2 id=directorio>Directorio de {town}</h2><p>Las fichas públicas son informativas. Solo los locales habilitados permiten pedidos de prueba.</p><form method=get action='/#directorio'>{}<input aria-label='Buscar negocio' name=q placeholder='Nombre, categoría o dirección' value='{}'><button>Buscar</button></form><div class=grid>",hidden("city",city),e(query)).unwrap();
+    let mut results = 0;
+    for a in shops.iter().filter(|a| {
+        ["category", "name", "address"]
+            .iter()
+            .any(|k| clean(v(a, k)).contains(&needle))
+    }) {
+        results += 1;
+        if results <= offset || results > offset + 24 {
+            continue;
+        }
+        let sid = e(v(a, "id"));
+        let url = e(v(a, "source"));
+        let demo = v(a, "category") == "Ensayo privado";
+        let source = if demo {
+            String::new()
+        } else {
+            format!(
+                "<a target=_blank rel='noopener noreferrer' href='{url}'>{}</a>",
+                if url.contains("datos.gov.co") {
+                    "Registro de Turismo"
+                } else {
+                    "Google Maps"
+                }
+            )
+        };
+        let action = if admin {
+            format!("<a href='/?city={city}&amp;shop={sid}#tienda'>Gestionar</a>")
+        } else if a["approved"] == 1 && a["open"] == 1 {
+            format!("<a href='/?shop={sid}'>Pedir en prueba</a>")
+        } else {
+            String::new()
+        };
+        write!(body,"<article><small>{} · {}</small><h3>{}</h3><p class=stars>{}</p><p>{}</p><div class=tools>{action}{source}</div></article>",e(v(a,"category")),if a["open"]==1{"Abierto en piloto"}else if a["approved"]==1{"Cerrado"}else{"Solo directorio"},e(v(a,"name")),score(a),e(v(a,"address"))).unwrap();
+    }
+    if results == 0 {
+        body.push_str(
+            "<p>No encontramos negocios. Prueba con menos palabras o elige otra ciudad.</p>",
+        );
+    }
+    body.push_str("</div>");
+    let pages = results.div_ceil(24).max(1);
+    if pages > 1 || page_num > 1 {
+        let link = |n: usize, label: &str| {
+            format!(
+                "<form method=get action='/#directorio'>{}{}{}<button>{label}</button></form>",
+                hidden("city", city),
+                hidden("q", query),
+                hidden("pagina", &n.to_string())
+            )
+        };
+        write!(
+            body,
+            "<div class=tools>{results} resultados · Página {page_num} de {pages}"
+        )
+        .unwrap();
+        if page_num > 1 {
+            body += &link((page_num - 1).min(pages), "Anterior");
+        }
+        if page_num < pages {
+            body += &link(page_num + 1, "Siguiente");
+        }
+        body.push_str("</div>");
+    }
+    body
 }

@@ -1,4 +1,4 @@
-# Pruebas y criterios para el piloto 0.5
+# Pruebas y criterios para el piloto 0.6
 
 La referencia a una norma indica el criterio que orienta el trabajo. No existe certificación, evaluación formal de conformidad ni resultado medido con usuarios reales. La prueba histórica `test_iso_25000_compliance.js` de la raíz evalúa aspectos técnicos del simulador Node. No valida la facilidad de uso de estas APK ni acredita a la organización.
 
@@ -34,10 +34,14 @@ cargo clippy --release --all-targets --locked -- -D warnings
 cargo build --release --locked
 python3 tests/e2e.py target/release/lupin
 python3 tests/pos_ui.py target/release/lupin
+python3 tests/journey_ui.py target/release/lupin
+python3 tests/local.py target/release/lupin
 ```
 
+- [Prueba local](tests/local.py). Arranque en 127.0.0.1 con clave temporal, cuatro ciudades y catálogo desactivado. Detén otras pruebas del puerto 3276 antes de ejecutarla.
+- [Recorrido por ciudad](tests/journey_ui.py). Alta de tres accesos, sesiones independientes, precio con envío, privacidad de dirección, PIN, reseñas y moderación en las cuatro ciudades.
 - [Pruebas de operación](tests/e2e.py). Controles por perfil y tienda, CSRF, claves revocadas, sesión, límites por IP, reclamo simultáneo de repartos, PIN limitado, evaluación tras entrega, moderación, inventario y competencia entre venta de mostrador y domicilio. Se comprueba que un reintento no descuente dos veces y que una anulación no reponga dos veces.
-- [Prueba de navegador](tests/pos_ui.py). Acceso, directorio paginado, alta de tienda ficticia, búsqueda sin tildes, escape de nombres, cambio, recibo, ensayo de exportación local y anulación. Comprueba anchos de 320, 360, 768 y 1280 px en la caja.
+- [Prueba de navegador](tests/pos_ui.py). Acceso, directorio paginado, alta de tienda ficticia, búsqueda sin tildes, escape de nombres, cambio, recibo, ensayo de exportación local y anulación, apertura y cierre de turnos con cuadre y diferencia. Comprueba anchos de 320, 360, 768 y 1280 px en la caja.
 - [Android](android/build.sh). Compilación, firma, permisos y alineación. La [guía de accesibilidad de Android](https://developer.android.com/guide/topics/ui/accessibility/views/apps-views) orienta los objetivos táctiles. Validar TalkBack, giro de pantalla, escalado de texto, teclado, pérdida de conexión y proceso terminado en dispositivos físicos.
 - [Seguridad de sesión](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html). En VPS comprobar HTTPS, cookies seguras, rechazo de formularios de otro origen, rotación y revocación. Confirmar aislamiento del puerto de aplicación, custodia de claves, restauración con copias cifradas e incidentes. El modo local usa HTTP solo en la misma máquina.
 

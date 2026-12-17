@@ -19,10 +19,12 @@ use subtle::ConstantTimeEq;
 mod actions;
 mod billing;
 mod guard;
+mod journey;
 mod panel;
 mod pos;
 mod register;
 mod reviews;
+mod till;
 
 type Fields = HashMap<String, String>;
 type Store = Arc<Mutex<Connection>>;
@@ -285,9 +287,25 @@ async fn health(State(s): State<Store>) -> StatusCode {
 }
 #[tokio::main]
 async fn main() {
+    let local = env::args().nth(1).as_deref() == Some("--prueba-local");
+    if local {
+        assert!(
+            env::var("LUPIN_LOCAL_HTTP").as_deref() == Ok("1")
+                && env::var("LUPIN_BIND").as_deref() == Ok("127.0.0.1:3276")
+                && env::var("LUPIN_DB").is_ok(),
+            "Usa el iniciador local con una base privada"
+        );
+    }
+    let addr = env::var("LUPIN_BIND").unwrap_or("127.0.0.1:8080".into());
+    // Reserve the port before changing the local key. Starting twice must not log users out.
+    let listener = tokio::net::TcpListener::bind(addr).await.expect("Puerto");
     let mut db = Connection::open(env::var("LUPIN_DB").unwrap_or("lupin.sqlite".into()))
         .expect("Base SQLite");
-    let key = env::var("LUPIN_ADMIN_KEY").expect("Falta LUPIN_ADMIN_KEY");
+    let key = if local {
+        random(32)
+    } else {
+        env::var("LUPIN_ADMIN_KEY").expect("Falta LUPIN_ADMIN_KEY")
+    };
     let catalog =
         std::fs::read_to_string(env::var("LUPIN_CATALOG").unwrap_or("data/comercios.json".into()))
             .expect("Falta el directorio");
@@ -301,8 +319,15 @@ async fn main() {
  h.entry("content-security-policy").or_insert("default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'".parse().unwrap());
  h.insert("referrer-policy","same-origin".parse().unwrap());h.insert("x-content-type-options","nosniff".parse().unwrap());response
  })).with_state(Arc::new(Mutex::new(db)));
-    let addr = env::var("LUPIN_BIND").unwrap_or("127.0.0.1:8080".into());
-    let listener = tokio::net::TcpListener::bind(addr).await.expect("Puerto");
+    if local {
+        println!("Clave de administrador para esta prueba: {key}");
+        #[cfg(windows)]
+        if env::var("LUPIN_NO_BROWSER").as_deref() != Ok("1") {
+            let _ = std::process::Command::new("explorer.exe")
+                .arg("http://127.0.0.1:3276/")
+                .spawn();
+        }
+    }
     println!(
         "LUPIN · piloto privado en {}",
         listener.local_addr().unwrap()

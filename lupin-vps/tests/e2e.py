@@ -89,6 +89,7 @@ def test(path):
      for _ in range(4):move(winner,'route','done',422,pin='0000')
      move(winner,'route','done',409,pin=pin)
      with sqlite3.connect(db) as fixture:fixture.execute('UPDATE orders SET lock_until=unixepoch()-1 WHERE id=?',(receipt['id'],))
+     fixture.close()
     move(winner,'route','done',pin=pin);move(winner,'route','done',409,pin=pin)
     assert board(winner)['orders'][0]['stage']=='done'
     assert 'pin' not in board(buyer)['orders'][0]
@@ -222,6 +223,7 @@ def test(path):
     assert conn.execute("SELECT COUNT(*) FROM counter_sales WHERE voided IS NOT NULL").fetchone()[0]==4
     assert conn.execute("PRAGMA foreign_key_check").fetchall()==[]
     assert conn.execute("PRAGMA integrity_check").fetchone()[0]=='ok'
+   conn.close()
    for _ in range(14):call('/entrada',data={'key':'no'})
    call('/entrada',data={'key':'no'},headers={'X-Lupin-Peer':'10.1.1.1'},code=429)
    call('/salud')

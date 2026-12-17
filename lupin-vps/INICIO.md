@@ -1,8 +1,21 @@
-# LUPIN Express 0.5 · Primera prueba
+# LUPIN Express 0.6 · Primera prueba
 
 Usa datos ficticios. La caja registra operaciones simuladas. El sistema no procesa pagos ni emite documentos fiscales. Los comercios del directorio siguen deshabilitados de forma predeterminada.
 
-## Opción A · Probar la caja hoy en Windows
+## Prueba rápida en Windows x64
+
+- **Paquete portátil**. Si descargaste el artefacto de Windows con `lupin.exe`, extrae el ZIP completo y abre `INICIAR.cmd`. Usa la clave que aparece en la consola. El navegador del mismo PC abre [el panel privado](http://127.0.0.1:3276). Deja la consola abierta. Ctrl+C detiene el servidor. Cada inicio cambia la clave del administrador. Tu base local se conserva en `%LOCALAPPDATA%\LupinExpressPiloto\privado.sqlite`. La carpeta del programa debe contener `data/comercios.json`. Usa solo binarios de una compilación de confianza.
+- **Código fuente**. Si descargaste el repositorio de GitHub y tienes Docker Desktop abierto, entra en `lupin-vps` y ejecuta `INICIAR_DOCKER.cmd`. La primera ejecución necesita Internet para compilar. Copia la clave de la consola. Al terminar, ejecuta `DETENER_DOCKER.cmd`. Los datos se guardan en un volumen distinto al portátil. Ejecuta solo una opción a la vez.
+
+### Probar los cuatro perfiles en el PC
+
+1. Entra con la clave de administración. Elige la ciudad y abre **Primer ensayo → Crear equipo de prueba**. Se crea una tienda ficticia si no existía y se generan tres claves nuevas. Guárdalas en privado. La tienda conserva existencias y precios al repetir. Cada equipo tiene cuentas independientes y comparte la misma operación de ciudad.
+2. Inicia sesión con cada clave en un perfil diferente del navegador. También puedes cerrar sesión y cambiar la clave en una sola ventana. Las pestañas de un mismo perfil comparten la sesión.
+3. Como comprador selecciona **Elegir local → Ver productos → Café de prueba**. Escribe un destino ficticio y confirma el total inicial de $6.500. En **Directorio local** también puedes consultar comercios reales y abrir su fuente. No envíes pedidos reales.
+4. Como proveedor, actualiza, acepta y marca listo. Como repartidor, acepta la entrega y confirma la recogida. El comprador actualiza **Pedidos** y facilita el PIN al recibir. Tras confirmar la entrega, el comprador califica y administración revisa el texto.
+5. Cuando termines, cierra las sesiones. Revoca los accesos que ya no necesites. Los totales y reseñas del piloto incluyen las simulaciones.
+
+## Opción A · Instalar desde consola en Windows
 
 Necesitas Git y Docker Desktop con contenedores Linux y Compose v2. Abre Docker Desktop y ejecuta estas órdenes en PowerShell desde una carpeta donde puedas guardar el proyecto. Si ya tienes el repositorio actualizado, entra en su carpeta `lupin-vps` y omite la descarga.
 
@@ -46,13 +59,17 @@ La aplicación Rust sirve los dos paneles web. El POS comparte base con los domi
 
 ## Primera venta de mostrador
 
+Si ya creaste el equipo, usa la clave del proveedor y empieza en el paso 3.
+
 1. Entra como administrador y elige una ciudad. Abre **Primer ensayo** y pulsa **Preparar o ver tienda ficticia**. Se crean café y pan con 20 unidades de cada uno. Repetir el paso conserva los cambios. Las pruebas cuentan en las cifras del piloto.
 2. En la ficha, escribe un alias en **Alias del proveedor** y pulsa **Crear acceso de proveedor**. Guarda la clave individual antes de salir. Abre otra ventana privada para iniciar sesión como proveedor.
 3. Selecciona **Abrir caja POS**. Agrega dos cafés de $3.000 y un pan de $1.500. Escribe 10000 en efectivo. Debes ver $7.500 de total y $2.500 de cambio. Confirma **Registrar prueba** una sola vez.
 4. Imprime el recibo si lo necesitas. Verifica que quedan 18 cafés y 19 panes. En **Ver historial**, abre el recibo, pulsa **Anular esta prueba** y confirma. El inventario vuelve a 20 y 20. Ante un corte de red revisa primero el historial.
 5. Para productos propios entra en **Catálogo e inventario**. Al crearlos la disponibilidad es manual. Elige **Activar conteo** para descontar automáticamente en ambos canales. Contabiliza unidades libres, sin sumar las reservadas. Una venta o pedido nuevo descuenta stock. Una anulación o cancelación lo devuelve una sola vez. Un pedido anterior a la activación no cambia existencias retroactivamente.
 
-Los domicilios cerrados permiten seguir usando el mostrador de un negocio validado. Pausar un producto lo retira de ambos canales. El resumen diario usa hora de Colombia y excluye domicilios y anulaciones. Muestra los últimos 30 movimientos. El POS no maneja arqueo por turno, devoluciones parciales, contabilidad ni conciliación bancaria.
+Los domicilios cerrados permiten seguir usando el mostrador de un negocio validado. Pausar un producto lo retira de ambos canales. El resumen diario usa hora de Colombia y excluye domicilios y anulaciones. Muestra los últimos 30 movimientos. El POS no maneja devoluciones parciales, contabilidad ni conciliación bancaria.
+
+En **Turno y arqueo de caja** puedes indicar el fondo inicial. Si no lo haces, la primera venta abre el turno con base cero. El cierre compara el efectivo contado con la base más las ventas netas de mostrador de esa cuenta. Registra el faltante o sobrante y bloquea anulaciones posteriores en el turno cerrado. Las ventas de versiones anteriores sin turno quedan fuera del arqueo. No ingreses dinero real.
 
 ## Primer domicilio con dos Android
 
