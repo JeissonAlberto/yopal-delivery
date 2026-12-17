@@ -5,7 +5,7 @@ use register::cop;
 use std::fmt::Write;
 
 pub(super) fn credentials(a: &Value, city: &str) -> Response {
-    let mut body=String::from("<section><small>Equipo privado · Solo ensayo</small><h1>Tu tienda de prueba</h1><p>Guarda las tres claves ahora. Cada una se muestra una vez. No compartas la de administración.</p></section><div class=grid>");
+    let mut body=String::from("<section><small>Equipo privado · Solo ensayo</small><h1>Tu tienda de prueba</h1><p>Estas tres claves son para el navegador. Guarda cada una en privado. Para usar Android, vuelve al panel y genera un código en Accesos por ciudad.</p></section><div class=grid>");
     for profile in arr(a, "profiles") {
         let task = match v(profile, "role") {
             "comprador" => {

@@ -93,7 +93,11 @@ pub(super) async fn screen(
     } else {
         remote.ip()
     };
-    if !guard.admit(ip, path == "/entrada", Instant::now()) {
+    if !guard.admit(
+        ip,
+        matches!(path, "/entrada" | "/api/mobile/activate"),
+        Instant::now(),
+    ) {
         let mut r = Issue(429, "Demasiadas solicitudes. Espera un minuto.").into_response();
         r.headers_mut().insert("retry-after", "60".parse().unwrap());
         return r;

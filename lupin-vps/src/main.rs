@@ -20,6 +20,7 @@ mod actions;
 mod billing;
 mod guard;
 mod journey;
+mod mobile;
 mod panel;
 mod pos;
 mod register;
@@ -221,7 +222,7 @@ async fn state_api(
     Query(q): Query<Fields>,
 ) -> Result<Json<Value>> {
     let db = s.lock().unwrap();
-    let u = login(&db, credential(&h))?;
+    let u = mobile::authenticate(&db, credential(&h))?;
     let c = if u.admin() {
         field(&q, "city")
     } else {
@@ -243,7 +244,7 @@ async fn change_api(
     Form(d): Form<Fields>,
 ) -> Result<Json<Value>> {
     let mut db = s.lock().unwrap();
-    let u = login(&db, credential(&h))?;
+    let u = mobile::authenticate(&db, credential(&h))?;
     Ok(Json(actions::mutate(&mut db, &u, &d)?))
 }
 fn initialize(db: &mut Connection, key: &str, source: &str) -> Result<()> {
@@ -258,6 +259,7 @@ fn initialize(db: &mut Connection, key: &str, source: &str) -> Result<()> {
     check(!list.is_empty(), "Directorio vacío.")?;
     db.execute_batch(include_str!("schema.sql"))?;
     let tx = db.transaction()?;
+    tx.execute("DELETE FROM sessions WHERE token LIKE 'invite:%'", [])?;
     tx.execute("UPDATE shops SET listed=0 WHERE NOT (category='Ensayo privado' AND id GLOB 'de0000000000000[0-3]')", [])?;
     for a in list {
         check(
@@ -312,6 +314,7 @@ async fn main() {
     initialize(&mut db, &key, &catalog).expect("Inicio del directorio");
     let app=Router::new().route("/",get(panel::home)).route("/entrada",post(panel::enter)).route("/panel",post(panel::post_form))
  .route("/caja/ensayo",get(billing::download)).route("/caja",get(register::home)).route("/caja.js",get(register::script))
+ .route("/api/mobile/activate",post(mobile::activate)).route("/api/mobile/exit",post(mobile::exit))
  .route("/salud",get(health)).route("/api/state",get(state_api)).route("/api/action",post(change_api))
  .layer(axum::middleware::from_fn_with_state(guard::Guard::new(),guard::screen))
  .layer(DefaultBodyLimit::max(16384)).layer(axum::middleware::map_response(|mut response:Response|async move{

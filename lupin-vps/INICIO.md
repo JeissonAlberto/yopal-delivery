@@ -1,6 +1,16 @@
-# LUPIN Express 0.6 · Primera prueba
+# LUPIN Express 0.7 · Primera prueba
 
 Usa datos ficticios. La caja registra operaciones simuladas. El sistema no procesa pagos ni emite documentos fiscales. Los comercios del directorio siguen deshabilitados de forma predeterminada.
+
+## Prueba en Android sin cuenta
+
+Instala la app de tu perfil en Android 8 o superior y elige tu ciudad. Usa una APK de confianza. Si el sistema pide permiso para instalar desde esa fuente, retíralo después. Dos APK con firmas distintas no se pueden instalar una encima de otra. Al desinstalar se pierden el acceso y los ensayos locales.
+
+- **Comprador**. Toca **Probar un pedido**, agrega algo a la bolsa y revisa el total con envío. Confirma, mira el pedido en camino, marca la recepción y elige estrellas para el comercio y el reparto. También puedes consultar el directorio desde el inicio.
+- **Repartidor**. Toca **Practicar una entrega**, acepta, confirma la recogida y escribe **4321** al entregar. La app te muestra este número de ejemplo durante la práctica.
+- **Practicar otra vez** reinicia el ejemplo. **Salir de práctica** vuelve al inicio. Si sales tras confirmar un pedido o aceptar una entrega, puedes continuar en esa misma ciudad.
+
+Cada celular simula su propio pedido. Las estrellas de práctica quedan en el teléfono. Puedes completar ambos ejercicios sin Internet, VPS ni cuenta. Para compartir un mismo pedido usa el piloto conectado.
 
 ## Prueba rápida en Windows x64
 
@@ -28,9 +38,9 @@ docker compose -f compose.local.yaml exec -T prueba cat /tmp/clave
 
 Abre [el panel local](http://127.0.0.1:3276) y pega la clave que apareció en tu terminal. No la compartas. Al reiniciar el contenedor vuelve a consultar la clave. El inventario y los pedidos se conservan en un volumen local independiente del VPS. Para parar, ejecuta `docker compose -f compose.local.yaml down`. Para volver, ejecuta las dos últimas órdenes del bloque.
 
-Esta opción funciona en el navegador del mismo PC. Las aplicaciones Android requieren un servidor HTTPS accesible desde el teléfono. No publiques el puerto local ni reutilices este archivo de Compose en Internet.
+Esta opción funciona en el navegador del mismo PC. Para sincronizar las aplicaciones Android se requiere un servidor HTTPS accesible desde el teléfono. No publiques el puerto local ni reutilices este archivo de Compose en Internet.
 
-## Opción B · Probar también los teléfonos
+## Opción B · Conectar los teléfonos al mismo pedido
 
 Usa un VPS Linux con SSH, Git, Docker Engine, Compose v2 con soporte de `--wait`, OpenSSL y curl. Necesitas un subdominio con registro A hacia la IP pública, puertos TCP 80 y 443 libres y respaldo fuera del servidor. Elige un subdominio distinto al de tu página existente. Para un primer ensayo propongo 2 vCPU, 4 GB de RAM y 30 GB de SSD como punto de partida. Mide el uso durante la compilación y la prueba. No es un dimensionamiento validado bajo carga.
 
@@ -73,15 +83,23 @@ En **Turno y arqueo de caja** puedes indicar el fondo inicial. Si no lo haces, l
 
 ## Primer domicilio con dos Android
 
-1. En **Accesos por ciudad** crea un comprador y un repartidor en la misma ciudad del establecimiento. Entrega a cada uno su clave por un canal privado. Nunca uses la clave de administrador en las apps.
-2. Android 8 o superior. Instala la APK correspondiente en cada teléfono. Si Android solicita permiso para instalar desde esa fuente, habilítalo únicamente tras comprobar el origen y vuelve a desactivarlo después. Las APK de GitHub Actions usan firmas temporales y podrían requerir desinstalar una compilación anterior de otra firma. Guarda el acceso antes de cambiar de versión.
-3. En **Acceso**, escribe el dominio sin rutas y pega la clave. La conexión utiliza HTTPS. Android conserva el dominio, pero la clave se pierde al cerrar sesión o terminar el proceso.
+### Configuración única para quien administra
+
+Despliega el servidor de esta versión en un dominio HTTPS válido (opción B) y comprueba la ruta `/salud`. En [android/servidor.txt](android/servidor.txt) sustituye `PENDIENTE` por el nombre de tu servidor, por ejemplo `pedidos.tudominio.co`, en una sola línea. Omite el protocolo, puerto, rutas y credenciales. Publica ese cambio en `main` de `JeissonAlberto/yopal-delivery` y comprueba que la [copia pública](https://raw.githubusercontent.com/JeissonAlberto/yopal-delivery/main/lupin-vps/android/servidor.txt) refleja tu dominio. Protege los permisos de escritura en ese repositorio. Las APK distribuidas con `PENDIENTE` consultan esa ruta únicamente al intentar entrar con un código. La disponibilidad de esa ruta y su caché afectan al primer acceso.
+
+Para una distribución con dominio fijo, compila con `LUPIN_MOBILE_HOST=pedidos.tudominio.co bash android/build.sh` o después de cambiar el archivo. Así las apps ignoran la configuración remota. Si migras una sesión existente a otra dirección, cierra la sesión y activa otra vez en la versión que apunte al nuevo servidor.
+
+### Prueba entre personas
+
+1. En **Primer ensayo → Crear equipo de prueba** prepara el comercio y las cuentas de una ciudad. El proveedor usa la clave de navegador. En **Accesos por ciudad**, abre el comprador y pulsa **Generar código para la app**. Haz lo mismo con el repartidor.
+2. Envía a cada persona solo sus ocho números por un canal privado. Cada código sirve para un perfil, funciona una vez y vence en diez minutos. Generar otro anula el anterior. Reiniciar el servidor invalida los códigos pendientes.
+3. Cada persona abre su app y toca **Tengo un código → Entrar** tras escribir sus ocho números. La cuenta establece la ciudad. Se conserva una sesión por cuenta en el teléfono durante un máximo de 30 días, cifrada con una clave de Android Keystore. Activar otro celular invalida el acceso móvil anterior. Puedes cerrar desde **Cuenta**. Si pierdes el teléfono, pide al administrador que revoque o rote el acceso.
 4. **Comprador**. Busca la tienda ficticia, añade un café, escribe un punto de entrega ficticio y confirma. Con la tarifa inicial el total es $6.500. El pedido ya descuenta una unidad. No lo registres otra vez en caja.
 5. **Comercio**. Abre **Pedidos activos**, pulsa **Actualizar**, acepta, prepara y marca **Listo para recoger**.
 6. **Repartidor**. Abre **Repartos**, acepta, revisa la dirección y confirma la recogida. El pedido activo tiene prioridad. El seguimiento se actualiza en primer plano. Si no ves cambios, pulsa **Actualizar**.
 7. **Comprador**. En **Pedidos**, revela el PIN solo al recibir el pedido. **Repartidor**. Introduce los cuatro dígitos y confirma. El comprador puede calificar comercio y reparto por separado. El administrador modera el texto.
 
-Si falla la entrada, revisa dominio, ciudad, perfil y conexión. El administrador puede cambiar una clave perdida en **Accesos por ciudad**. El acceso anterior se invalida. Al terminar, cierra los domicilios de prueba, revoca los accesos que ya no uses y conserva las copias necesarias.
+Si la entrada falla, comprueba tu conexión y que abriste la app correcta. Pide otro código si el anterior venció o fue usado. Si persiste, administración debe comprobar la configuración del servicio. El administrador puede cambiar una clave perdida en **Accesos por ciudad**. El acceso anterior se invalida. Al terminar, cierra los domicilios de prueba, revoca los accesos que ya no uses y conserva las copias necesarias.
 
 ## Facturación en Colombia
 

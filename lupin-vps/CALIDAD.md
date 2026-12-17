@@ -1,4 +1,4 @@
-# Pruebas y criterios para el piloto 0.6
+# Pruebas y criterios para el piloto 0.7
 
 La referencia a una norma indica el criterio que orienta el trabajo. No existe certificación, evaluación formal de conformidad ni resultado medido con usuarios reales. La prueba histórica `test_iso_25000_compliance.js` de la raíz evalúa aspectos técnicos del simulador Node. No valida la facilidad de uso de estas APK ni acredita a la organización.
 
@@ -11,7 +11,7 @@ La referencia a una norma indica el criterio que orienta el trabajo. No existe c
 
 ## Ensayo con personas
 
-Invita a participantes de las cuatro ciudades. Incluye personas con poca experiencia digital, lectores de pantalla y distintos tamaños de letra. Usa solo alias y datos ficticios. Antes de cronometrar comprueba acceso y conectividad. Mide el alta inicial por separado para no ocultar la dificultad de transcribir la clave. El observador lee la tarea sin indicar dónde pulsar.
+Invita a participantes de las cuatro ciudades. Incluye personas con poca experiencia digital, lectores de pantalla y distintos tamaños de letra. Usa solo alias y datos ficticios. Antes de cronometrar comprueba acceso y conectividad. Mide el alta inicial por separado para no ocultar la dificultad de introducir los ocho números de la invitación. El observador lee la tarea sin indicar dónde pulsar.
 
 | Perfil | Tarea | Criterio de éxito | Meta inicial propuesta |
 |---|---|---|---|
@@ -42,6 +42,8 @@ python3 tests/local.py target/release/lupin
 - [Recorrido por ciudad](tests/journey_ui.py). Alta de tres accesos, sesiones independientes, precio con envío, privacidad de dirección, PIN, reseñas y moderación en las cuatro ciudades.
 - [Pruebas de operación](tests/e2e.py). Controles por perfil y tienda, CSRF, claves revocadas, sesión, límites por IP, reclamo simultáneo de repartos, PIN limitado, evaluación tras entrega, moderación, inventario y competencia entre venta de mostrador y domicilio. Se comprueba que un reintento no descuente dos veces y que una anulación no reponga dos veces.
 - [Prueba de navegador](tests/pos_ui.py). Acceso, directorio paginado, alta de tienda ficticia, búsqueda sin tildes, escape de nombres, cambio, recibo, ensayo de exportación local y anulación, apertura y cierre de turnos con cuadre y diferencia. Comprueba anchos de 320, 360, 768 y 1280 px en la caja.
+- [Recorrido en emulador Android](tests/phones.py). En un emulador nuevo de pruebas, con las dos APK en `android/out`, ejecuta `python3 tests/phones.py`. Esta prueba modifica la pantalla y desactiva los datos y el Wi-Fi del emulador. Comprueba inicio sin campos técnicos, invitación con un campo, compra, estrellas, reparto, reinicio de proceso y PIN de ejemplo. Es independiente de los ensayos del servidor. No certifica la conexión en un dispositivo físico.
+- [Acceso móvil](src/mobile.rs). Pruebas de invitación de un solo uso, perfil, revocación y caducidad. [Panel y API](tests/journey_ui.py) comprueba dos activaciones simultáneas, lectura de cuenta y cierre de sesión.
 - [Android](android/build.sh). Compilación, firma, permisos y alineación. La [guía de accesibilidad de Android](https://developer.android.com/guide/topics/ui/accessibility/views/apps-views) orienta los objetivos táctiles. Validar TalkBack, giro de pantalla, escalado de texto, teclado, pérdida de conexión y proceso terminado en dispositivos físicos.
 - [Seguridad de sesión](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html). En VPS comprobar HTTPS, cookies seguras, rechazo de formularios de otro origen, rotación y revocación. Confirmar aislamiento del puerto de aplicación, custodia de claves, restauración con copias cifradas e incidentes. El modo local usa HTTP solo en la misma máquina.
 

@@ -2,9 +2,11 @@
 
 Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca capital y Puerto Carreño, Vichada.
 
-## Arranque rápido · Versión 0.6
+## Arranque rápido · Versión 0.7
 
 **[Prueba en tu PC, instalación en VPS y guía por perfil](lupin-vps/INICIO.md)** · [Pruebas y criterios de calidad](lupin-vps/CALIDAD.md)
+
+En Android abre **Probar un pedido** o **Practicar una entrega**. El ensayo funciona sin cuenta ni internet. Cada práctica es independiente. Para que dos teléfonos compartan un pedido, administración configura el servicio una vez y entrega una invitación de ocho números por persona. [Activar las aplicaciones](lupin-vps/INICIO.md#primer-domicilio-con-dos-android).
 
 En Windows con Docker Desktop, abre `lupin-vps/INICIAR_DOCKER.cmd`. En el panel, elige ciudad y pulsa **Primer ensayo → Crear equipo de prueba**. Los cuatro perfiles funcionan también en el navegador. Usa `DETENER_DOCKER.cmd` para parar el piloto.
 
@@ -31,7 +33,7 @@ En el laboratorio web, completa una entrega de prueba y abre **Mis pedidos**. Ca
 
 [Instalación en Oracle Cloud Always Free](lupin-vps/ORACLE.md) · [Pruebas del VPS para x86 y ARM](.github/workflows/vps.yml)
 
-**[Instalación en Hostinger y guía de operación](lupin-vps/README.md)**. El servicio de [Rust](lupin-vps/src/main.rs) sirve la API de pedidos y los paneles de administración y proveedor. Las [dos aplicaciones Android](lupin-vps/android/src/co/lupin/app/MainActivity.java) usan controles nativos y se conectan por HTTPS. El directorio funciona sin iniciar sesión. Cada cuenta operativa se limita a su perfil y ciudad.
+**[Instalación en Hostinger y guía de operación](lupin-vps/README.md)**. El servicio de [Rust](lupin-vps/src/main.rs) sirve la API de pedidos y los paneles de administración y proveedor. Las [dos aplicaciones Android](lupin-vps/android/src/co/lupin/app/MainActivity.java) usan controles nativos y se conectan por HTTPS. El directorio del comprador funciona sin iniciar sesión. Cada cuenta operativa se limita a su perfil y ciudad.
 
 El [directorio](lupin-vps/data/comercios.json) contiene 1.260 fichas públicas en 29 categorías. Se incluye la procedencia de cada ficha. Ninguna se habilita para ventas por aparecer en el listado.
 

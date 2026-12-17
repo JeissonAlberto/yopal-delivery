@@ -1,4 +1,4 @@
-# LUPIN Express · VPS y Android 0.6
+# LUPIN Express · VPS y Android 0.7
 
 **[Empezar en PC o VPS, instalar las APK y probar la caja POS](INICIO.md)** · [Seguridad y validación de uso](CALIDAD.md)
 
@@ -31,7 +31,7 @@ curl -fsS "https://pedidos.tudominio.co/salud" -o /dev/null -w '%{http_code}\n'
 sed -n 's/^LUPIN_ADMIN_KEY=//p' .env
 ```
 
-Espera HTTP 200. Abre la raíz HTTPS en tu navegador. Usa la última orden únicamente desde una terminal privada para consultar la clave del administrador. El inicio web crea una sesión de ocho horas. Las operaciones web comprueban el token del formulario. Los cuatro perfiles pueden entrar por navegador. Las cuentas de Android se conectan mediante claves personales revocables.
+Espera HTTP 200. Abre la raíz HTTPS en tu navegador. Usa la última orden únicamente desde una terminal privada para consultar la clave del administrador. El inicio web crea una sesión de ocho horas. Las operaciones web comprueban el token del formulario. Los cuatro perfiles pueden entrar por navegador. El administrador genera invitaciones de un solo uso para los teléfonos.
 
 ## 2. Incorporar un comercio y hacer una prueba
 
@@ -39,7 +39,7 @@ Espera HTTP 200. Abre la raíz HTTPS en tu navegador. Usa la última orden únic
 2. Solo con el acuerdo confirmado, escribe el valor de envío por pedido en pesos, marca la confirmación y guarda. En esta versión se usa una tarifa fija por negocio. Mantén los servicios informativos, financieros, de salud y los productos sujetos a restricciones fuera de la venta durante el piloto.
 3. En la ficha crea el acceso del proveedor. El proveedor entra en la misma URL con su clave. Carga productos con precios autorizados, cambia existencias y abre el negocio para la prueba. Para actualizar precios conserva el nombre exacto del producto.
 4. En **Accesos por ciudad** crea un comprador y dos repartidores con alias de prueba. Cada clave se muestra una sola vez. Guárdala en un gestor seguro. Usa una cuenta distinta por participante y revócala al terminar.
-5. Instala la APK de cada rol en un dispositivo Android 8 o posterior. El directorio incluido funciona sin servidor. Para conectarte, abre **Acceso**, introduce la raíz HTTPS de tu dominio y la clave del rol correspondiente. La clave permanece solo en memoria hasta que cierres sesión o Android termine el proceso.
+5. Instala la APK de cada rol en Android 8 o posterior. Para una práctica independiente no hace falta conexión. Para compartir pedidos, [configura el dominio una vez](INICIO.md#primer-domicilio-con-dos-android). En **Accesos por ciudad**, abre cada cuenta, elige **Generar código para la app** y envía solo los ocho números a su titular. Este toca **Tengo un código**, escribe los números y entra.
 6. El comprador agrega productos de un mismo local, indica un punto ficticio y confirma. El proveedor acepta, prepara y marca listo. El administrador puede asignar el pedido o el repartidor aceptarlo. Tras recogerlo, el repartidor confirma la entrega con el PIN que el comprador ve en **Pedidos**. No uses datos privados de clientes en esta fase.
 7. Actualiza el panel para revisar el cierre. El precio y el total se recalculan en Rust. Un repartidor no puede tener dos entregas en curso. El historial visible incluye hasta 250 pedidos con prioridad a los activos. Las cifras del administrador se calculan sobre todos los registros. La aplicación de reparto muestra los envíos completados, sin liquidaciones bancarias.
 

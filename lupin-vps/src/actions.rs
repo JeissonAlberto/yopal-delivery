@@ -164,6 +164,7 @@ pub(super) fn mutate(db: &mut Connection, u: &User, d: &Fields) -> Result<Value>
             }
             id
         }
+        "invite" if u.admin() => mobile::issue(&tx, d, &mut reply)?,
         "account" if u.admin() => {
             let role = field(d, "role");
             let name = label(d, "name", 54)?;

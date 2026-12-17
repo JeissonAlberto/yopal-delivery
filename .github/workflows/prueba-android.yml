@@ -1,0 +1,53 @@
+name: Recorridos Android sin conexión
+on:
+  push:
+    branches: [main, master]
+    paths: ["lupin-vps/android/**", "lupin-vps/tests/phones.py", ".github/workflows/prueba-android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recorridos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    defaults:
+      run:
+        working-directory: lupin-vps
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Preparar emulador Android 15 y APK de ensayo
+        run: |
+          set -eu
+          sudo chown "$(id -un)" /dev/kvm
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          img="system-images;android-35;google_apis;x86_64"
+          "$sdk/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" "emulator" "$img" >/tmp/sdk.log
+          echo no | "$sdk/avdmanager" create avd -n lupin -k "$img" -d pixel_6 --force
+          bash android/build.sh
+      - name: Comprobar compra, calificación y entrega con PIN
+        run: |
+          set -eu
+          "$ANDROID_HOME/emulator/emulator" -avd lupin -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-metrics -camera-back none -camera-front none > /tmp/avd.log 2>&1 &
+          avd=$!
+          trap 'kill "$avd" 2>/dev/null || true' EXIT
+          timeout 100 adb wait-for-device || { tail /tmp/avd.log; exit 1; }
+          for i in {1..100}; do
+            if adb shell getprop sys.boot_completed | grep -q 1; then break; fi
+            sleep 2
+          done
+          adb shell getprop sys.boot_completed | grep -q 1
+          sleep 6
+          python3 -u tests/phones.py || { adb logcat -b crash -d | tail -45; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lupin-recorridos-android
+          path: lupin-vps/android/screens/*.png
+          if-no-files-found: ignore
+          retention-days: 7

@@ -16,6 +16,7 @@ fi
 : "${PILOT_PASSWORD:?Define PILOT_PASSWORD para el almacén de pruebas}"
 mkdir -p "$WORK"/{classes,assets,dex}
 cp ../data/comercios.json "$WORK/assets/"
+printf '%s\n' "${LUPIN_MOBILE_HOST:-$(cat servidor.txt)}" > "$WORK/assets/servidor.txt"
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -source 8 -target 8 -bootclasspath "$BT/core-lambda-stubs.jar:$PLATFORM" -d "$WORK/classes" src/co/lupin/app/*.java
 "$BT/d8" --min-api 26 --lib "$PLATFORM" --output "$WORK/dex" "$WORK"/classes/co/lupin/app/*.class
 for NAME in Comprador Repartidor; do
@@ -32,11 +33,11 @@ for NAME in Comprador Repartidor; do
 </vector>
 XML
   cat > "$DIR/AndroidManifest.xml" <<XML
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="co.lupin.$ROLE" android:versionCode="6" android:versionName="0.6.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="co.lupin.$ROLE" android:versionCode="7" android:versionName="0.7.0">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
  <uses-permission android:name="android.permission.INTERNET"/>
  <application android:label="LUPIN $NAME" android:icon="@drawable/logo" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false" android:debuggable="false">
-  <activity android:name="co.lupin.app.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+  <activity android:name="co.lupin.app.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
  </application>

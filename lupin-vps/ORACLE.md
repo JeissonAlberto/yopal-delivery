@@ -24,7 +24,8 @@ docker compose ps
 curl -fsS "https://pedidos.tudominio.co/salud" -o /dev/null -w '%{http_code}\n'
 ```
 
-Espera HTTP 200. Consulta el [manual de operación](README.md) para recuperar el acceso inicial en una terminal privada, crear perfiles, verificar cada negocio y realizar las copias. Las aplicaciones Android necesitan el dominio HTTPS y una clave individual de su perfil para gestionar pedidos. El directorio sin conexión funciona sin una clave.
+Espera HTTP 200. Consulta el [manual de operación](README.md) para recuperar el acceso inicial en una terminal privada, crear perfiles, verificar cada negocio y realizar las copias. Las aplicaciones permiten practicar sin cuenta. Para compartir pedidos [configura el dominio y genera un código por teléfono](INICIO.md#primer-domicilio-con-dos-android).
+
 
 ## Alcance de la gratuidad
 

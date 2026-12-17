@@ -39,7 +39,7 @@ pub async fn enter(
     }
     let token = random(32);
     db.execute("DELETE FROM sessions WHERE expires<=unixepoch()", [])?;
-    db.execute("DELETE FROM sessions WHERE uid=?1 AND rowid NOT IN (SELECT rowid FROM sessions WHERE uid=?1 ORDER BY rowid DESC LIMIT 4)",[&u.id])?;
+    db.execute("DELETE FROM sessions WHERE uid=?1 AND length(token)=64 AND rowid NOT IN (SELECT rowid FROM sessions WHERE uid=?1 AND length(token)=64 ORDER BY rowid DESC LIMIT 4)",[&u.id])?;
     db.execute(
         "INSERT INTO sessions VALUES(?,?,unixepoch()+28800)",
         params![hash(&token), u.id],
@@ -107,6 +107,10 @@ pub async fn post_form(
         back = "/caja?turno=1#turnos".into();
     }
     let response=match actions::mutate(&mut db,&u,&d){
+  Ok(a) if action=="invite"=>{
+    let t=&a["invitation"];
+    page("Invitar al celular",&format!("<article><small>Acceso a la app de {}</small><h2>{}</h2><p>Código de un solo uso. Vence en 10 minutos.</p><code style='letter-spacing:0.1em;font-size:24px'>{}</code><p>Envía solo los ocho números por un canal privado. La persona abre su app, toca «Tengo un código» y los escribe. Al entrar se cerrará el acceso del celular anterior.</p><a href='{}#accesos'>Volver a accesos</a></article>",e(v(t,"role")),e(v(t,"name")),e(v(t,"code")),e(&back)))
+  },
   Ok(a) if action=="kit"=>journey::credentials(&a,c),
   Ok(a) if a["access"].is_string()=>page("Acceso creado",&format!("<article><small>Clave de acceso · {} · {}</small><h2>{}</h2><p>Guarda esta clave ahora. Solo se muestra una vez. Úsala únicamente en el servidor de tu piloto.</p><code>{}</code><a href='{}'>Volver al panel</a></article>",e(field(&d,"role")),e(c),e(field(&d,"name")),v(&a,"access"),e(&back))),
   Ok(a) if matches!(action,"sale"|"void_sale")=>Redirect::to(&format!("/caja?ticket={}",v(&a,"id"))).into_response(),
@@ -430,7 +434,7 @@ pub async fn home(
         body.push_str("</article>");
     }
     if u.admin() {
-        body.push_str("<h2 id=accesos>Accesos por ciudad</h2><article>");
+        body.push_str("<h2 id=accesos>Accesos por ciudad</h2><p>Para conectar un teléfono, abre la cuenta y selecciona Generar código para la app. Las claves largas son para el navegador.</p><article>");
         body+=&f("account","<label>Perfil<select name=role><option value=comprador>Comprador</option><option value=repartidor>Repartidor</option></select></label><label>Alias<input name=name required maxlength=54></label>","Crear acceso");
         for a in accounts {
             let biz = shops
@@ -445,7 +449,16 @@ pub async fn home(
                 e(v(a, "role")),
                 e(biz),
                 format_args!(
-                    "{}{}",
+                    "{}{}{}",
+                    if matches!(v(a, "role"), "comprador" | "repartidor") {
+                        f(
+                            "invite",
+                            &hidden("id", v(a, "id")),
+                            "Generar código para la app",
+                        )
+                    } else {
+                        String::new()
+                    },
                     f(
                         "rotate",
                         &format!(

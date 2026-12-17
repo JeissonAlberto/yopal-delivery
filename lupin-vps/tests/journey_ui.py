@@ -77,6 +77,37 @@ def run(binary):
                 click(admin,'Publicar texto')
                 buyer.reload()
                 assert 'Buen servicio de prueba' in buyer.content()
+                if city=='yopal':
+                    # Only the single-use code is needed. Both clients use the real HTTP endpoints.
+                    from concurrent.futures import ThreadPoolExecutor
+                    from urllib import request, parse, error
+                    import json
+                    def invite():
+                        admin.goto(url+'/?city=yopal')
+                        account=admin.locator('details').filter(has=admin.locator('summary',has_text='comprador')).first
+                        account.locator('summary').first.click()
+                        account.get_by_text('Generar código para la app',exact=True).click()
+                        result=admin.locator('code').first.inner_text().strip()
+                        assert len(result)==8 and result.isdigit()
+                        return result
+                    def activate(role):
+                        body=parse.urlencode(dict(role=role,code=code)).encode()
+                        try:
+                            with request.urlopen(url+'/api/mobile/activate',data=body,timeout=5) as r:
+                                return r.status,json.load(r)['token']
+                        except error.HTTPError as ex:
+                            return ex.code,None
+                    code=invite()
+                    assert activate('repartidor')[0]==401
+                    with ThreadPoolExecutor(2) as pool:
+                        claimed=sorted(pool.map(activate,['comprador','comprador']))
+                    assert [r[0] for r in claimed]==[200,401]
+                    headers={'Authorization':'Bearer '+claimed[0][1]}
+                    state=admin.request.get(url+'/api/state',headers=headers).json()
+                    assert state['user']['role']=='comprador' and state['city']==city
+                    assert admin.request.post(url+'/api/mobile/exit',headers=headers,form={'exit':'1'}).json()['ok']
+                    assert admin.request.get(url+'/api/state',headers=headers).status==401
+                    print('OK invitación por panel, perfil, consumo simultáneo y cierre de sesión')
                 for page in (buyer,vendor,rider):
                     click(page,'Salir')
                     assert 'Acceso al piloto' in page.content()
