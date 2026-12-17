@@ -1,5 +1,4 @@
 """Android UI rehearsal. Use only with a fresh, disposable Android emulator."""
-import os
 import re
 import subprocess
 import time
@@ -61,6 +60,7 @@ def start(role,install=True):
     if install:
         initial='Practicar una entrega' if role=='Repartidor' else 'Probar un pedido'
         locate(initial,scroll=False)
+        screen('00-'+role.lower())
         assert not any(n.get('class')=='android.widget.EditText' for n in nodes())
         tap('Tengo un código')
         assert sum(n.get('class')=='android.widget.EditText' for n in nodes())==1
@@ -93,7 +93,9 @@ tap('Experiencia con el reparto, 4 de 5')
 tap('Enviar calificación')
 locate('Guardado solo en este celular')
 screen('04-opinion')
-tap('Salir de práctica')
+shell('input','keyevent','KEYCODE_BACK')
+locate('Probar un pedido',scroll=False)
+assert not any(n.get('text')=='Salir de práctica' for n in nodes())
 start('Repartidor')
 locate('Aceptar entrega')
 screen('05-aceptar')

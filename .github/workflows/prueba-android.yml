@@ -28,17 +28,32 @@ jobs:
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           img="system-images;android-35;google_apis;x86_64"
           "$sdk/sdkmanager" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" "$img" >/tmp/sdk.log
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$sdk/avdmanager" create avd -n lupin -k "$img" -d pixel_6 --force
+          if [ ! -f "$ANDROID_AVD_HOME/lupin.ini" ]; then
+            manifest=$(find "$HOME" -type f -name lupin.ini -print -quit)
+            test -n "$manifest"
+            ANDROID_AVD_HOME=$(dirname "$manifest")
+          fi
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x lupin
           bash android/build.sh
       - name: Comprobar compra, calificación y entrega con PIN
         run: |
           set -eu
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           adb start-server
-          "$ANDROID_HOME/emulator/emulator" -avd lupin -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-metrics -camera-back none -camera-front none > /tmp/avd.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd lupin -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot -no-metrics -camera-back none -camera-front none > /tmp/avd.log 2>&1 &
           avd=$!
           trap 'kill "$avd" 2>/dev/null || true' EXIT
-          timeout 100 adb wait-for-device || { tail /tmp/avd.log; exit 1; }
+          for i in {1..50}; do
+            kill -0 "$avd" || { tail -30 /tmp/avd.log; exit 1; }
+            if adb devices | grep -q 'emulator-'; then break; fi
+            sleep 2
+          done
+          timeout 30 adb wait-for-device || { tail -30 /tmp/avd.log; exit 1; }
           for i in {1..100}; do
             if adb shell getprop sys.boot_completed | grep -q 1; then break; fi
             sleep 2

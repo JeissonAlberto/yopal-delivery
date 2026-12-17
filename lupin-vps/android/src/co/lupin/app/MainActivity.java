@@ -23,12 +23,12 @@ public final class MainActivity extends Activity {
  static final int INK=0xff232320, MUTED=0xff605f58, PAPER=0xfff6f6f3, WHITE=0xffffffff, ORANGE=0xffff723e, GREEN=0xff00654a;
  static final String[] CODES={"yopal","saravena","arauca","puerto-carreno"};
  static final String[] CITIES={"Yopal · Casanare","Saravena · Arauca","Arauca · Capital","Puerto Carreño · Vichada"};
- final ExecutorService executor=Executors.newSingleThreadExecutor();
+ final ExecutorService executor=Executors.newFixedThreadPool(2);
  final Handler handler=new Handler(Looper.getMainLooper());
  final Map<String,Integer> quantities=new LinkedHashMap<>();
  final Map<String,JSONObject> selection=new LinkedHashMap<>();
  boolean onlyOpen=false,rider,busy=false,resumed=false;
- boolean temporary;
+ boolean temporary,polling;
  String role,base="",token="",city="yopal",term="",category="",tab="home",bagShop="",bagTitle="",draft="",point="",notice="";
  int fee,limit=24,version=0;
  JSONArray offline=new JSONArray(),shops=new JSONArray(),products=new JSONArray(),orders=new JSONArray();
@@ -107,7 +107,7 @@ public final class MainActivity extends Activity {
  Button btn(LinearLayout p,String s,boolean active,Runnable action){
   Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setTextSize(active?17:15);
   b.setTypeface(Typeface.DEFAULT_BOLD);b.setTextColor(active?(rider?WHITE:INK):0xff273a35);b.setBackground(box(active?(rider?GREEN:ORANGE):0xffe6ebe6,15));space(b,9,12);
-  b.setOnClickListener(v->{if(!busy)action.run();});put(p,b,9);return b;
+  b.setOnClickListener(v->{if(!busy){stopPoll();action.run();}});put(p,b,9);return b;
  }
  EditText input(LinearLayout p,String hint,String value,int flags,int max){
   EditText v=new EditText(this);v.setSingleLine(true);v.setHint(hint);v.setMinimumHeight(dp(48));v.setId(View.generateViewId());v.setSaveEnabled(false);
@@ -126,16 +126,31 @@ public final class MainActivity extends Activity {
  void local(){index.clear();shops=new JSONArray();for(int i=0;i<offline.length();i++){JSONObject a=offline.optJSONObject(i);if(a.optString("city").equals(city))shops.put(a);}}
  String firstTab(){return rider&&(account!=null||training!=null)?"orders":"home";}
  boolean connected(){return account!=null&&training==null;}
+ void stopPoll(){
+  if(polling){++version;polling=false;}
+ }
+ void hideKeyboard(){
+  View view=getCurrentFocus();
+  if(view instanceof EditText){
+   android.view.inputmethod.InputMethodManager keyboard=getSystemService(android.view.inputmethod.InputMethodManager.class);
+   if(keyboard!=null)keyboard.hideSoftInputFromWindow(view.getWindowToken(),0);
+  }
+ }
  void back(){
   if(busy)return;
-  if(training!=null&&tab.equals(firstTab())){stopPractice();return;}
-  if(tab.equals("products")&&training!=null){stopPractice();return;}
-  if(tab.equals("bag")&&training!=null){products(training.shop());return;}
+  stopPoll();
+  if(training!=null){
+   if(tab.equals("bag"))products(training.shop());
+   else stopPractice();
+   return;
+  }
   if(tab.equals(firstTab())){finish();return;}
   go(firstTab());
  }
  void go(String dest){
-  handler.removeCallbacks(searchLater);tab=dest;notice="";draw();
+  stopPoll();hideKeyboard();handler.removeCallbacks(searchLater);
+  if(tab.equals("directory")||dest.equals("directory")){category=term="";limit=24;}
+  tab=dest;notice="";draw();
   if(connected()&&dest.equals("orders"))refresh(false);
  }
  void message(String s){
@@ -152,8 +167,8 @@ public final class MainActivity extends Activity {
  void draw(){
   if(isDestroyed())return;
   page.removeAllViews();results=null;
-  // The standalone walk-through contains only illustrative, public data.
-  if(training!=null)getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+  // Only the unconnected welcome view and the fictional practice can be shared.
+  if(training!=null||(!connected()&&token.isEmpty()&&!busy&&tab.equals("home")))getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
   else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
   LinearLayout head=group(page,true,0);head.setBackgroundColor(WHITE);space(head,15,9);
   text(head,"LUPIN",21,rider?GREEN:0xffad3c12,true).setLetterSpacing(.055f);
@@ -197,7 +212,7 @@ public final class MainActivity extends Activity {
   });
   btn(content,rider?"Practicar una entrega":"Probar un pedido",true,this::startPractice);
   btn(content,"Tengo un código",false,()->go("login"));
-  if(!rider)btn(content,"Ver negocios cercanos por ciudad",false,()->go("directory"));
+  if(!rider)btn(content,"Ver negocios de mi ciudad",false,()->go("directory"));
  }
  void startPractice(){
   clear();notice="";training=new Practice(getSharedPreferences("walk-"+city,MODE_PRIVATE),rider,city);
@@ -300,8 +315,8 @@ public final class MainActivity extends Activity {
  }
  void menu(JSONObject s){
   if(training!=null){eyebrow(content,"PASO 1 DE 3  ·  "+title());heading(content,"Elige algo rico");}
-  else
-  btn(content,"Volver a locales",false,()->go("home"));section(content,s.optString("name"));
+  else btn(content,"Volver a locales",false,()->go("home"));
+  section(content,s.optString("name"));
   if(s.has("rating"))btn(content,score(s.optJSONObject("rating"))+"  ·  Ver reseñas",false,()->opinions(s));
   note(content,"Envío por pedido · "+pesos(s.optInt("fee")));int found=0;
   for(int i=0;i<products.length();i++){
@@ -346,7 +361,7 @@ public final class MainActivity extends Activity {
     training.total=total;training.summary=TextUtils.join(" · ",items);clear();practiceStep("preparing");return;
    }
    if(point.trim().length()<2){message("Indica el punto de entrega de prueba.");return;}
-   submit(new Uri.Builder().appendQueryParameter("action","order").appendQueryParameter("tag",draft).appendQueryParameter("shop",bagShop).appendQueryParameter("cart",lines.toString()).appendQueryParameter("dest",point).appendQueryParameter("total",String.valueOf(total)),true);
+   hideKeyboard();submit(new Uri.Builder().appendQueryParameter("action","order").appendQueryParameter("tag",draft).appendQueryParameter("shop",bagShop).appendQueryParameter("cart",lines.toString()).appendQueryParameter("dest",point).appendQueryParameter("total",String.valueOf(total)),true);
   });
   btn(content,"Seguir en este local",false,()->{
    for(int i=0;i<shops.length();i++){JSONObject s=shops.optJSONObject(i);if(bagShop.equals(s.optString("id"))){products(s);return;}}
@@ -371,7 +386,7 @@ public final class MainActivity extends Activity {
   Runnable enter=()->{
    String digits=code.getText().toString().trim();
    if(!digits.matches("[0-9]{8}")){code.setError("Completa los 8 números.");code.requestFocus();return;}
-   activate(digits);
+   hideKeyboard();activate(digits);
   };
   btn(c,"Entrar",true,enter);
   code.setOnEditorActionListener((v,id,e)->{if(id!=EditorInfo.IME_ACTION_DONE)return false;enter.run();return true;});
@@ -388,7 +403,7 @@ public final class MainActivity extends Activity {
    }).show();
  }
  void logout(){
-  version++;prefs.edit().remove("session").remove("url").apply();
+  version++;polling=false;prefs.edit().remove("session").remove("url").apply();
   onlyOpen=false;topRated=false;reviews=new JSONArray();driverStats=null;ratingsAvailable=false;orderLimit=25;
   account=null;visibleShop=null;base=token="";products=new JSONArray();orders=new JSONArray();clear();term=category="";local();
  }
@@ -453,7 +468,7 @@ public final class MainActivity extends Activity {
       String n=pin.getText().toString();
       if(!n.matches("[0-9]{4}")){pin.setError("Faltan números.");pin.requestFocus();return;}
       if(demo&&!n.equals("4321")){pin.setError("Para practicar usa 4321.");pin.selectAll();pin.requestFocus();return;}
-      move(o,"done",n);
+      hideKeyboard();move(o,"done",n);
      };
      btn(c,"Confirmar entrega",true,confirm);
      pin.setImeOptions(EditorInfo.IME_ACTION_DONE|EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
@@ -639,7 +654,10 @@ public final class MainActivity extends Activity {
  static class Rejected extends Exception{Rejected(String s){super(s);}}
  void request(String form,boolean purchase,boolean silent){
   if(busy||token.isEmpty()||training!=null)return;
-  boolean entering=account==null;busy=true;final int task=++version;String server=base,key=token;
+  if(silent&&polling)return;
+  if(!silent)stopPoll();
+  boolean entering=account==null;polling=silent;busy=!silent;
+  final int task=++version;String server=base,key=token;
   if(!silent){progress.setVisibility(View.VISIBLE);message("");}
   executor.execute(()->{
    boolean sent=false;
@@ -651,6 +669,8 @@ public final class MainActivity extends Activity {
     if(!state.optBoolean("partial")){state.getJSONArray("shops");state.getJSONArray("products");}
     runOnUiThread(()->{
      if(task!=version||isDestroyed())return;
+     polling=false;
+     if(silent&&(!tab.equals("orders")||reviewing||getCurrentFocus() instanceof EditText))return;
      boolean same=orders.toString().equals(state.optJSONArray("orders").toString())&&Objects.equals(String.valueOf(driverStats),String.valueOf(state.optJSONObject("driverStats")));
      ratingsAvailable=state.optInt("reviewVersion")==1;driverStats=state.optJSONObject("driverStats");
      if(!state.optBoolean("partial")){
@@ -665,7 +685,7 @@ public final class MainActivity extends Activity {
      }
      if(entering||form!=null)tab=rider||form!=null?"orders":"home";
      busy=false;progress.setVisibility(View.GONE);
-     if(!silent||!same){
+     if(!silent||!same||notice.startsWith("Sin conexión.")){
       int y=silent?scrolling.getScrollY():0;
       notice="";draw();
       if(silent)scrolling.post(()->scrolling.scrollTo(0,y));
@@ -678,7 +698,7 @@ public final class MainActivity extends Activity {
    }catch(Exception ex){
     final boolean committed=sent;
     runOnUiThread(()->{
-     if(task!=version||isDestroyed())return;busy=false;progress.setVisibility(View.GONE);
+     if(task!=version||isDestroyed())return;busy=false;polling=false;progress.setVisibility(View.GONE);
      if(ex instanceof SecurityException){logout();tab="login";draw();message("Se cerró tu sesión. Pide un código nuevo para entrar.");}
      else if(ex instanceof Rejected){if(entering){tab="home";draw();}message(ex.getMessage());}
      else if(committed){if(purchase)clear();tab="orders";draw();message("Cambio guardado. Actualiza para ver el resultado.");}
