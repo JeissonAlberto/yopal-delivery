@@ -1,7 +1,20 @@
 #!/usr/bin/env bash
-# Build the unified LUPIN Express APK using Android SDK 36 and the JDK, without a WebView.
+# Build the unified Lupin Expres APK using Android SDK 36 and the JDK, without a WebView.
 set -euo pipefail
 cd "$(dirname "$0")"
+HOST="${LUPIN_MOBILE_HOST:?Define LUPIN_MOBILE_HOST con el dominio HTTPS del piloto, sin esquema ni ruta.}"
+# Only a fully-qualified DNS hostname can enter the APK; the app always uses HTTPS.
+if (( ${#HOST} > 253 )) || [[ ! "$HOST" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]]; then
+  echo "LUPIN_MOBILE_HOST no es un nombre DNS válido en minúsculas." >&2
+  exit 2
+fi
+if [[ "${LUPIN_BUILD_TEST:-0}" == 1 ]]; then
+  [[ "$HOST" == *.invalid ]] || { echo "La compilación de prueba requiere un dominio .invalid." >&2; exit 2; }
+else
+  [[ "$HOST" != *.invalid && -n "${PILOT_KEYSTORE:-}" && -f "$PILOT_KEYSTORE" ]] || {
+    echo "El piloto requiere su dominio real y un almacén de firma existente." >&2; exit 2;
+  }
+fi
 BT="${BUILD_TOOLS:-${ANDROID_HOME:-}/build-tools/36.0.0}"
 PLATFORM="${ANDROID_JAR:-${ANDROID_HOME:-}/platforms/android-36/android.jar}"
 OUT="${APK_OUTPUT:-$PWD/out}"
@@ -10,13 +23,14 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 KEY="${PILOT_KEYSTORE:-$WORK/test.jks}"
 if [[ ! -f "$KEY" ]];then
+  [[ "${LUPIN_BUILD_TEST:-0}" == 1 ]] || { echo "No se encontró el almacén de firma del piloto." >&2; exit 2; }
   export PILOT_PASSWORD="${PILOT_PASSWORD:-$(openssl rand -hex 24)}"
-  keytool -genkeypair -alias piloto -dname 'CN=LUPIN Express Pilot' -keystore "$KEY" -storetype PKCS12 -storepass:env PILOT_PASSWORD -keyalg RSA -keysize 3072 -validity 3650 >/dev/null
+  keytool -genkeypair -alias piloto -dname 'CN=Lupin Expres Pilot' -keystore "$KEY" -storetype PKCS12 -storepass:env PILOT_PASSWORD -keyalg RSA -keysize 3072 -validity 3650 >/dev/null
 fi
 : "${PILOT_PASSWORD:?Define PILOT_PASSWORD para el almacén de pruebas}"
 mkdir -p "$WORK"/{classes,assets,dex}
-cp ../data/comercios.json "$WORK/assets/"
-printf '%s\n' "${LUPIN_MOBILE_HOST:-$(cat servidor.txt)}" > "$WORK/assets/servidor.txt"
+
+printf '%s\n' "$HOST" > "$WORK/assets/servidor.txt"
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -source 8 -target 8 -bootclasspath "$BT/core-lambda-stubs.jar:$PLATFORM" -d "$WORK/classes" src/co/lupin/app/*.java
 "$BT/d8" --min-api 26 --lib "$PLATFORM" --output "$WORK/dex" "$WORK"/classes/co/lupin/app/*.class
 # Preserve the package and signing identity of the buyer app for in-place upgrades.
@@ -30,10 +44,10 @@ cat > "$DIR/res/drawable/logo.xml" <<XML
 </vector>
 XML
 cat > "$DIR/AndroidManifest.xml" <<XML
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="co.lupin.comprador" android:versionCode="8" android:versionName="0.8.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="co.lupin.comprador" android:versionCode="9" android:versionName="0.8.2">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
  <uses-permission android:name="android.permission.INTERNET"/>
- <application android:label="LUPIN Express" android:icon="@drawable/logo" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false" android:debuggable="false">
+ <application android:label="Lupin Expres" android:icon="@drawable/logo" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false" android:debuggable="false">
   <activity android:name="co.lupin.app.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
  <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
@@ -46,7 +60,13 @@ XML
 "$BT/zipalign" -f -p 4 "$DIR/raw.apk" "$DIR/aligned.apk"
 APK="$OUT/LUPIN_Express.apk"
 "$BT/apksigner" sign --ks "$KEY" --ks-key-alias piloto --ks-pass env:PILOT_PASSWORD --v4-signing-enabled false --out "$APK" "$DIR/aligned.apk"
-"$BT/apksigner" verify --verbose "$APK"
+"$BT/apksigner" verify --verbose --print-certs "$APK"
+[[ "$(unzip -Z1 "$APK" | grep '^assets/[^/].*[^/]
+"$BT/zipalign" -c -p 4 "$APK"
+"$BT/aapt" dump badging "$APK"|grep -E '^(package:|sdkVersion|targetSdkVersion|application-label:|launchable-activity:|uses-permission:)'
+sha256sum "$APK"
+)" == 'assets/servidor.txt' ]]
+[[ "$(unzip -p "$APK" assets/servidor.txt)" == "$HOST" ]]
 "$BT/zipalign" -c -p 4 "$APK"
 "$BT/aapt" dump badging "$APK"|grep -E '^(package:|sdkVersion|targetSdkVersion|application-label:|launchable-activity:|uses-permission:)'
 sha256sum "$APK"

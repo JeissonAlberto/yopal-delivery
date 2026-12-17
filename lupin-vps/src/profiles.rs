@@ -117,7 +117,7 @@ mod tests {
     fn only_the_approved_mobile_customer_gets_their_own_delivery_profile() {
         let mut db = Connection::open_in_memory().unwrap();
         let key = random(32);
-        initialize(&mut db, &key, include_str!("../data/comercios.json")).unwrap();
+        initialize(&mut db, &key, "[]").unwrap();
         let admin = login(&db, &key).unwrap();
         let kit = actions::mutate(
             &mut db,

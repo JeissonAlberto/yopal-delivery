@@ -1,4 +1,4 @@
-LUPIN Express 0.8.1  |  Prueba privada en Windows de 64 bits
+Lupin Expres  |  Prueba privada en Windows de 64 bits
 
 1. Extrae todo el ZIP. Haz doble clic en LUPIN.exe.
 2. Deja abierta la ventana de LUPIN. El navegador abre el panel sin pedir clave.
@@ -29,5 +29,5 @@ Para actualizar, detén LUPIN, extrae la nueva versión en otra carpeta
 y abre el nuevo LUPIN.exe con el mismo usuario de Windows.
 
 Usa un PC de confianza. Quien acceda a tu sesión puede administrar el piloto.
-Esta práctica local funciona sin VPS. No sincroniza con los teléfonos.
+Esta práctica local incluye solo comercios ficticios y funciona sin VPS. No sincroniza con los teléfonos.
 Usa datos ficticios. No hay cobros, facturación DIAN ni envíos reales.

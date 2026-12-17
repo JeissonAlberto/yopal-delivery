@@ -1,4 +1,4 @@
-# LUPIN Express · Servidor 0.8.1 y Android 0.8
+# Lupin Expres · Servidor 0.8.1 y Android 0.8
 
 **[Empezar en PC o VPS, instalar la APK y probar la caja POS](INICIO.md)** · [Seguridad y validación de uso](CALIDAD.md)
 
@@ -37,7 +37,7 @@ Cuando HTTPS esté verificado, ejecuta `bash lupin.sh` y elige **7** en una term
 2. Solo con el acuerdo confirmado, escribe el valor de envío por pedido en pesos, marca la confirmación y guarda. En esta versión se usa una tarifa fija por negocio. Mantén los servicios informativos, financieros, de salud y los productos sujetos a restricciones fuera de la venta durante el piloto.
 3. En la ficha crea el acceso del proveedor. El proveedor entra en la misma URL con su clave. Carga productos con precios autorizados, cambia existencias y abre el negocio para la prueba. Para actualizar precios conserva el nombre exacto del producto.
 4. En **Accesos por ciudad** crea un comprador y dos repartidores con alias de prueba. Cada clave se muestra una sola vez. Guárdala en un gestor seguro. Usa una cuenta distinta por participante y revócala al terminar.
-5. Instala LUPIN Express en Android 8 o posterior. Para una práctica independiente no hace falta conexión. Para compartir pedidos, [configura el dominio una vez](INICIO.md#primer-domicilio-con-dos-android). En **Accesos por ciudad**, abre cada cuenta, elige **Generar código para la app** y envía solo los ocho números a su titular. Este toca **Tengo un código**, escribe los números y entra.
+5. Instala Lupin Expres en Android 8 o posterior. Para una práctica independiente no hace falta conexión. Para compartir pedidos, [configura el dominio una vez](INICIO.md#primer-domicilio-con-dos-android). En **Accesos por ciudad**, abre cada cuenta, elige **Generar código para la app** y envía solo los ocho números a su titular. Este toca **Tengo un código**, escribe los números y entra.
 6. El comprador agrega productos de un mismo local, indica un punto ficticio y confirma. El proveedor acepta, prepara y marca listo. El administrador puede asignar el pedido o el repartidor aceptarlo. Tras recogerlo, el repartidor confirma la entrega con el PIN que el comprador ve en **Pedidos**. No uses datos privados de clientes en esta fase.
 7. Actualiza el panel para revisar el cierre. El precio y el total se recalculan en Rust. Un repartidor no puede tener dos entregas en curso. El historial visible incluye hasta 250 pedidos con prioridad a los activos. Las cifras del administrador se calculan sobre todos los registros. La aplicación de reparto muestra los envíos completados, sin liquidaciones bancarias.
 
@@ -61,9 +61,9 @@ Conserva el puerto de la aplicación privado. Compose habilita `LUPIN_CADDY=1` p
 
 ## 3. Origen y mantenimiento de los datos
 
-El archivo `data/comercios.json` reúne 1.260 fichas de 29 categorías. Yopal aporta 507, Saravena 254, Arauca 274 y Puerto Carreño 225. Hay 907 referencias a fichas locales de Google Maps consultadas el 15 y 16 de diciembre de 2026 y 353 referencias al [Registro Nacional de Turismo](https://www.datos.gov.co/d/thwd-ivmp) con corte de octubre de 2026. Las fichas no constituyen un censo, una lista de aliados ni una certificación de actividad actual. Pueden existir sucursales, nombres alternativos, ubicaciones parciales y establecimientos que hayan cerrado. Faltan puestos informales sin presencia pública. No se importaron teléfonos particulares, documentos ni correos.
+El servicio arranca con un catálogo vacío. Ninguna APK, imagen de VPS ni ejecutable de Windows incluye fichas importadas. En Windows solo se añaden comercios de ensayo ficticios en la práctica local; no están conectados a los móviles.
 
-Cada registro tiene identificador estable, ciudad, nombre, categoría, dirección pública de referencia, enlace de procedencia, origen y periodo. Para corregirlo verifica primero la fuente, conserva el identificador y actualiza los campos. Al reiniciar, el servidor actualiza el directorio y mantiene autorizaciones y precios de identificadores existentes. Retirar una ficha del archivo la excluye del catálogo activo sin borrar pedidos históricos. No reutilices identificadores para otros negocios. Vuelve a compilar la APK para actualizar la copia sin conexión. La versión conectada consulta la base del VPS.
+Para incorporar un comercio participante, prepara fuera del repositorio un archivo JSON con `id` hexadecimal estable, `city`, `name`, `category`, `address`, `source` (HTTPS autorizado) y `merchant_authorized: true`. Conserva constancia de autorización fuera de la app. No ingreses datos privados de clientes. En Linux directo, establece `LUPIN_CATALOG` con la ruta privada; en Docker, usa una sobreescritura local de Compose para montar solo ese archivo, en modo lectura, y definir la ruta interna. La cuenta UID 10001 requiere acceso de lectura. Comprueba la ficha y apruébala en el panel; solo después se puede abrir. Retirar el archivo o una ficha deshabilita el listado sin eliminar pedidos históricos.
 
 ## 4. Operación, respaldo y recuperación
 
@@ -73,7 +73,7 @@ Entra por SSH en la carpeta `lupin/lupin-vps` con el usuario que hizo la instala
 |---|---|
 | 1 | Estado de los contenedores, últimas copias, HTTPS y comparación del dominio publicado para Android. |
 | 2 | Copia manual verificada en `backups/`. |
-| 3 | Actualiza la rama `main` con `git pull --ff-only`. Rechaza cambios locales en archivos bajo control de versiones. El instalador respalda la base existente antes de desplegar la nueva imagen. |
+| 3 | Actualiza solo a una revisión de piloto validada (no descarga `main` automáticamente). Consulta [Inicio](INICIO.md) antes de actualizar. |
 | 4 | Recupera una copia por número. Pide escribir `RESTAURAR`. Valida el archivo antes de detener el servicio y genera una copia previa con el servicio detenido. |
 | 5 | Inicia o vuelve a instalar con la misma configuración, incluso si se interrumpió la primera instalación. |
 | 6 | Comprueba una copia inicial y programa una diaria a las 02:15 del servidor en el crontab del usuario. Conserva 14 automáticas. Verifica que cron esté activo y revisa `backups/ultimo.log`. Usa la misma carpeta y usuario para modificar el horario. |
@@ -89,15 +89,15 @@ Para pausar el piloto puedes usar `docker compose stop`. Para rotar la clave de 
 
 ## 5. Pruebas técnicas
 
-El entorno de desarrollo necesita Rust estable, un compilador de C, Python 3 y el directorio de datos. La comprobación de extremo a extremo crea una base temporal, agrega cuatro negocios ficticios, recorre la operación completa y comprueba que las fichas públicas siguen deshabilitadas.
+El entorno de desarrollo necesita Rust estable, un compilador de C, Python 3 sin catálogo de producción. La comprobación de extremo a extremo crea una base temporal, usa únicamente una ficha ficticia y comprueba pedido, entrega, PIN, reseña y copia.
 
 ```bash
 cargo test --locked
 cargo build --locked --release
-python3 tests/e2e.py target/release/lupin
+python3 tests/pilot_order_smoke.py target/release/lupin
 ```
 
-La APK se construye con JDK 21, Android SDK 36, Build Tools 36.0.0, OpenSSL y zip. Define `ANDROID_HOME` y ejecuta `bash android/build.sh`. El resultado está en `android/out/LUPIN_Express.apk`. Por defecto se genera una firma temporal para pruebas. Para mantener la continuidad de instalación usa un almacén PKCS12 privado con alias `piloto` y configura `PILOT_KEYSTORE` y `PILOT_PASSWORD` fuera del repositorio. Una compilación de prueba con otra firma exige desinstalar la anterior. La firma de prueba no es una clave de publicación de Google Play.
+La APK unificada se construye con JDK 21, Android SDK 36, Build Tools 36.0.0, OpenSSL y zip. Para emitir una APK de piloto, quien opera el servicio configura `ANDROID_HOME`, `LUPIN_MOBILE_HOST` (solo el dominio del piloto con TLS válido), `PILOT_KEYSTORE` (ruta absoluta al PKCS12 privado con alias `piloto`) y `PILOT_PASSWORD` por un método privado, fuera de Git. Luego ejecuta `bash android/build.sh`. El usuario final no escribe el dominio; el acceso se hace con una invitación. Confirma la huella del firmante de la APK anterior antes de ofrecer una actualización en el mismo dispositivo. CI usa otro modo con un servidor irreal `.invalid`, firma de laboratorio y sin publicación de binarios.
 
 ## Alcance pendiente
 

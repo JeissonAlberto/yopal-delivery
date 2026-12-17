@@ -1,23 +1,27 @@
 use super::*;
+const AUTHORIZED_SHOP: &str = r#"[{"id":"abc1","name":"Ensayo ficticio","address":"Punto ficticio","city":"yopal","category":"Prueba","source":"https://example.org","merchant_authorized":true}]"#;
 #[test]
-fn imported_catalog_is_consistent_and_not_enabled() {
+fn clean_catalog_is_empty_until_operator_imports_a_shop() {
     let mut db = Connection::open_in_memory().unwrap();
-    let list = include_str!("../data/comercios.json");
-    let items: Vec<Shop> = serde_json::from_str(list).unwrap();
     let key = random(32);
-    initialize(&mut db, &key, list).unwrap();
-    initialize(&mut db, &key, list).unwrap();
-    let u = login(&db, &key).unwrap();
-    assert!(u.admin());
-    let mut count = 0;
+    initialize(&mut db, &key, "[]").unwrap();
+    let admin = login(&db, &key).unwrap();
     for (city, _) in CITIES {
-        let view = board(&db, &u, city).unwrap();
-        let arr = view["shops"].as_array().unwrap();
-        assert!(!arr.is_empty());
-        count += arr.len();
-        assert!(arr.iter().all(|s| s["approved"] == 0 && s["open"] == 0));
+        assert!(board(&db, &admin, city).unwrap()["shops"].as_array().unwrap().is_empty());
     }
-    assert_eq!(items.len(), count);
+    initialize(&mut db, &key, AUTHORIZED_SHOP).unwrap();
+    let view = board(&db, &admin, "yopal").unwrap();
+    let shop = &view["shops"][0];
+    assert_eq!(shop["id"], "abc1");
+    assert_eq!(shop["approved"], 0);
+    assert_eq!(shop["open"], 0);
+    db.execute("UPDATE shops SET approved=1,opened=1 WHERE id='abc1'", []).unwrap();
+    initialize(&mut db, &key, AUTHORIZED_SHOP).unwrap();
+    assert_eq!(board(&db, &admin, "yopal").unwrap()["shops"][0]["approved"], 1);
+    initialize(&mut db, &key, "[]").unwrap();
+    assert!(board(&db, &admin, "yopal").unwrap()["shops"].as_array().unwrap().is_empty());
+    initialize(&mut db, &key, AUTHORIZED_SHOP).unwrap();
+    assert_eq!(board(&db, &admin, "yopal").unwrap()["shops"][0]["approved"], 0);
 }
 #[test]
 fn city_and_role_isolation() {
@@ -43,7 +47,7 @@ fn rejects_short_bootstrap_keys_and_unsafe_sources() {
 #[test]
 fn demo_survives_restart_and_repeated_setup_without_restocking() {
     let mut db = Connection::open_in_memory().unwrap();
-    let catalog = include_str!("../data/comercios.json");
+    let catalog = "[]";
     let key = random(32);
     initialize(&mut db, &key, catalog).unwrap();
     let root = login(&db, &key).unwrap();
@@ -61,19 +65,11 @@ fn demo_survives_restart_and_repeated_setup_without_restocking() {
 }
 
 #[test]
-fn regional_sources_are_unique_and_linked() {
-    let value: Value = serde_json::from_str(include_str!("../data/comercios.json")).unwrap();
-    let mut seen = std::collections::HashSet::new();
-    let mut places = std::collections::HashSet::new();
-    for shop in value.as_array().unwrap() {
-        let id = shop["id"].as_str().unwrap();
-        assert!(id.len() == 16 && id.bytes().all(|b| b.is_ascii_hexdigit()) && seen.insert(id));
-        let source = shop["source"].as_str().unwrap();
-        if source.starts_with("https://www.google.com/maps/search/") {
-            let (_, place) = source.split_once("&query_place_id=").unwrap();
-            assert!(place.starts_with("ChI") && places.insert(place));
-        } else {
-            assert!(source.starts_with("https://www.datos.gov.co/resource/"));
-        }
-    }
+fn authorization_marker_is_required_for_import() {
+    let mut db = Connection::open_in_memory().unwrap();
+    let key = random(32);
+    let missing = AUTHORIZED_SHOP.replace(",\"merchant_authorized\":true", "");
+    let denied = AUTHORIZED_SHOP.replace("true", "false");
+    assert!(initialize(&mut db, &key, &missing).is_err());
+    assert!(initialize(&mut db, &key, &denied).is_err());
 }

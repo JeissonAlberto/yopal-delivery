@@ -6,6 +6,3 @@
 !public/
 !public/**
 
-!lupin-vps/
-!lupin-vps/data/
-!lupin-vps/data/comercios.json

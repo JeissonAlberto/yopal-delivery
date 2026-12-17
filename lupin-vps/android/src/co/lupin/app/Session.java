@@ -6,19 +6,15 @@ import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
 import java.io.*;
-import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import javax.crypto.*;
 import javax.crypto.spec.GCMParameterSpec;
-import javax.net.ssl.HttpsURLConnection;
 
-/** Only the *public* service host is resolved, once per activation. Never send
- * an invitation or a session to GitHub. Bind subsequent traffic to the same origin. */
+/** The pilot HTTPS host is fixed at build time. */
 final class Session {
     private static final String ALIAS="lupin.mobile.v1";
-    private static final String CONFIG="https://raw.githubusercontent.com/JeissonAlberto/yopal-delivery/main/lupin-vps/android/servidor.txt";
     private static final String HOST="(?=.{4,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}";
     private static String readHost(InputStream in) throws IOException {
         try (InputStream stream=in) {
@@ -31,15 +27,6 @@ final class Session {
     }
     static String origin(Context ctx)throws IOException {
         String host=readHost(ctx.getAssets().open("servidor.txt"));
-        if(host.equals("PENDIENTE")){
-            HttpsURLConnection c=(HttpsURLConnection)new URL(CONFIG).openConnection();
-            try{
-                c.setConnectTimeout(6500);c.setReadTimeout(6500);
-                c.setInstanceFollowRedirects(false);c.setUseCaches(false);
-                if(c.getResponseCode()!=200)throw new IOException();
-                host=readHost(c.getInputStream());
-            } finally {c.disconnect();}
-        }
         if(!host.matches(HOST))return "";
         return "https://"+host;
     }
@@ -64,13 +51,13 @@ final class Session {
             return prefs.edit().putString("session", Base64.encodeToString(stored,Base64.NO_WRAP)).commit();
         }catch(Exception e){return false;}
     }
-    static String[] restore(SharedPreferences prefs){
+    static String[] restore(Context ctx, SharedPreferences prefs){
         try{
             byte[] b=Base64.decode(prefs.getString("session",""),Base64.NO_WRAP);
             Cipher c=Cipher.getInstance("AES/GCM/NoPadding");
             c.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,b,0,12));
             String[] pair=new String(c.doFinal(b,12,b.length-12),StandardCharsets.UTF_8).split("\n",-1);
-            if(pair.length==2&&pair[0].startsWith("https://")&&pair[0].substring(8).matches(HOST)
+            if(pair.length==2&&!pair[0].isEmpty()&&pair[0].equals(origin(ctx))
               &&pair[1].matches("[0-9a-f]{64}"))return pair;
         }catch(Exception ignored){}
         prefs.edit().remove("session").apply();

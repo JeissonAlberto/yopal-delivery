@@ -1,8 +1,7 @@
 name: Piloto portátil Windows x64
 on:
   push:
-    branches: [main]
-    paths: ["lupin-vps/**", ".github/workflows/piloto-windows.yml"]
+    branches: [main, 'fix/lupin-expres-unificado']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,14 +29,7 @@ jobs:
           New-Item -ItemType Directory -Path portable -Force | Out-Null
           Copy-Item target/x86_64-pc-windows-msvc/release/lupin.exe portable/LUPIN.exe
           Copy-Item windows/MANTENIMIENTO.cmd,windows/LEEME.txt,src/POS-LICENSE.txt portable/
-          python -X utf8 tests/e2e.py portable/LUPIN.exe
-          if ($LASTEXITCODE) {exit $LASTEXITCODE}
           python -X utf8 tests/local.py portable/LUPIN.exe
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
-          python -X utf8 tests/desktop.py portable/LUPIN.exe
-      - uses: actions/upload-artifact@v4
-        with:
-          name: LUPIN-Windows-x64
-          path: lupin-vps/portable/
-          retention-days: 14
-          if-no-files-found: error
+          python -X utf8 tests/pilot_order_smoke.py portable/LUPIN.exe
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}

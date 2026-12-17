@@ -39,7 +39,7 @@ jobs:
           fi
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x lupin
-          bash android/build.sh
+          LUPIN_BUILD_TEST=1 LUPIN_MOBILE_HOST=piloto.example.invalid bash android/build.sh
       - name: Comprobar compra, calificación y entrega con PIN
         run: |
           set -eu

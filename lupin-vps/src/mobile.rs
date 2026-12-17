@@ -113,7 +113,7 @@ mod tests {
     fn short_codes_are_single_use_scoped_and_revocable() {
         let mut db = Connection::open_in_memory().unwrap();
         let key = random(32);
-        initialize(&mut db, &key, include_str!("../data/comercios.json")).unwrap();
+        initialize(&mut db, &key, "[]").unwrap();
         let admin = login(&db, &key).unwrap();
         let mut d = Fields::from([
             ("action".into(), "kit".into()),

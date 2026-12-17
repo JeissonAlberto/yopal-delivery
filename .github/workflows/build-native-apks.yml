@@ -1,8 +1,7 @@
-name: Android nativo de LUPIN Express
+name: Android nativo de Lupin Expres
 on:
   push:
-    branches: [main, master]
-    paths: ["lupin-vps/android/**", "lupin-vps/data/**", ".github/workflows/build-native-apks.yml"]
+    branches: [main, master, 'fix/lupin-expres-unificado']
   pull_request:
     paths: ["lupin-vps/android/**", "lupin-vps/data/**", ".github/workflows/build-native-apks.yml"]
   workflow_dispatch:
@@ -26,10 +25,6 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
           fi
       - name: Compilar y verificar LUPIN Express
-        run: bash lupin-vps/android/build.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lupin-android-piloto
-          path: lupin-vps/android/out/LUPIN_Express.apk
-          if-no-files-found: error
-          retention-days: 7
+        run: |
+          env -u LUPIN_MOBILE_HOST -u PILOT_KEYSTORE bash lupin-vps/android/build.sh >/dev/null 2>&1 && exit 1
+          LUPIN_BUILD_TEST=1 LUPIN_MOBILE_HOST=piloto.example.invalid bash lupin-vps/android/build.sh

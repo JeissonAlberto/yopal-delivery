@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as tmp:
         for city in ['yopal','saravena','arauca','puerto-carreno']:
             req=urllib.request.Request('http://127.0.0.1:3276/api/state?city='+city,headers={'Authorization':'Bearer '+key})
             data=json.load(client.open(req,timeout=8))
-            assert data['user']['role']=='admin' and len(data['shops'])>0
+            assert data['user']['role']=='admin' and len(data['shops'])==0
             assert all(not s['open'] and not s['approved'] for s in data['shops'])
             print('OK',city,len(data['shops']))
     finally:

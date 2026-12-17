@@ -78,7 +78,7 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Piloto sin pagos, registros ni acceso a las API internas.
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, '../public/piloto/index.html')));
-app.get('/piloto/comercios.json', (req,res) => res.sendFile(path.join(__dirname,'../lupin-vps/data/comercios.json')));
+app.get('/piloto/comercios.json', (req,res) => res.set('Cache-Control','no-store').json([]));
 app.use('/piloto', express.static(path.join(__dirname, '../public/piloto'), {maxAge: 0}));
 app.use('/api/piloto', require('./routes/pilot'));
 if (!pilotOnly) {

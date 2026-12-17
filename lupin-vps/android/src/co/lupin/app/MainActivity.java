@@ -31,7 +31,7 @@ public final class MainActivity extends Activity {
  boolean temporary,polling;
  String role,base="",token="",city="yopal",term="",category="",tab="home",bagShop="",bagTitle="",draft="",point="",notice="";
  int fee,limit=24,version=0;
- JSONArray offline=new JSONArray(),shops=new JSONArray(),products=new JSONArray(),orders=new JSONArray();
+ JSONArray shops=new JSONArray(),products=new JSONArray(),orders=new JSONArray();
  SharedPreferences prefs,settings;
  boolean linked;
  String application="",reference="",applicationCity="";
@@ -70,10 +70,6 @@ public final class MainActivity extends Activity {
     back();
    });
   initialMode();
-  executor.execute(()->{try(InputStream s=getAssets().open("comercios.json")){
-   final JSONArray data=new JSONArray(read(s));
-   runOnUiThread(()->{if(isDestroyed())return;offline=data;if(!rider&&account==null&&training==null){local();if(tab.equals("directory"))draw();}});
-  }catch(Exception e){runOnUiThread(()->message("El directorio no está disponible."));}});
  }
  SharedPreferences profilePrefs(boolean delivery){
   // Keep the buyer storage and package name used by 0.7 to allow an in-place upgrade.
@@ -149,7 +145,7 @@ public final class MainActivity extends Activity {
   }
   busy=true;draw();final int task=version;SharedPreferences source=prefs;
   executor.execute(()->{
-   String[] saved=Session.restore(source);
+   String[] saved=Session.restore(getApplicationContext(),source);
    runOnUiThread(()->{
     if(task!=version||isDestroyed())return;
     busy=false;
@@ -164,7 +160,7 @@ public final class MainActivity extends Activity {
   SharedPreferences buyer=profilePrefs(false);
   executor.execute(()->{
    try{
-    String[] saved=Session.restore(buyer);
+    String[] saved=Session.restore(getApplicationContext(),buyer);
     if(saved==null)throw new SecurityException();
     JSONObject data=exchange(saved[0],"/api/state?view=roles",saved[1],null);
     String town=data.getString("city");
@@ -259,7 +255,7 @@ public final class MainActivity extends Activity {
    public void onNothingSelected(AdapterView<?> x){}
   });put(p,v,3);
  }
- void local(){index.clear();shops=new JSONArray();for(int i=0;i<offline.length();i++){JSONObject a=offline.optJSONObject(i);if(a.optString("city").equals(city))shops.put(a);}}
+ void local(){index.clear();shops=new JSONArray();}
  String firstTab(){return rider&&(account!=null||training!=null)?"orders":"home";}
  boolean connected(){return account!=null&&training==null;}
  void stopPoll(){

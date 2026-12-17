@@ -104,6 +104,7 @@ struct Shop {
     category: String,
     address: String,
     source: String,
+    merchant_authorized: bool,
 }
 #[derive(Serialize)]
 struct User {
@@ -267,21 +268,44 @@ fn initialize(db: &mut Connection, key: &str, source: &str) -> Result<()> {
     )?;
     let list: Vec<Shop> =
         serde_json::from_str(source).map_err(|_| Issue(400, "Directorio inválido."))?;
-    check(!list.is_empty(), "Directorio vacío.")?;
     db.execute_batch(include_str!("schema.sql"))?;
     let tx = db.transaction()?;
     tx.execute("DELETE FROM sessions WHERE token LIKE 'invite:%'", [])?;
+    // Withdraw old listings without changing order history. Desktop practice entries are synthetic.
+    tx.execute("CREATE TABLE IF NOT EXISTS catalog_admissions (id TEXT PRIMARY KEY)", [])?;
     tx.execute("UPDATE shops SET listed=0 WHERE NOT (category='Ensayo privado' AND id GLOB 'de0000000000000[0-3]')", [])?;
+    tx.execute("UPDATE shops SET approved=0,opened=0 WHERE listed=0 AND id NOT IN (SELECT id FROM catalog_admissions)", [])?;
+    let mut ids = std::collections::HashSet::new();
     for a in list {
         check(
-            city_ok(&a.city)
+            a.merchant_authorized
+                && city_ok(&a.city)
                 && !a.id.starts_with("de0000000000000")
                 && a.source.starts_with("https://")
-                && !a.id.is_empty(),
-            "Ficha incompleta.",
+                && (1..=32).contains(&a.id.len())
+                && a.id.bytes().all(|b| b.is_ascii_hexdigit())
+                && ids.insert(a.id.clone())
+                && !a.name.trim().is_empty()
+                && !a.category.trim().is_empty()
+                && !a.address.trim().is_empty(),
+            "Ficha sin autorización del comercio o con datos inválidos.",
         )?;
-        tx.execute("INSERT INTO shops(id,city,name,category,address,source,listed) VALUES(?,?,?,?,?,?,1) ON CONFLICT(id) DO UPDATE SET listed=1,name=excluded.name,address=excluded.address,category=excluded.category,source=excluded.source",params![a.id,a.city,a.name,a.category,a.address,a.source])?;
+        let existing: Option<String> = tx
+            .query_row("SELECT city FROM shops WHERE id=?", [&a.id], |r| r.get(0))
+            .optional()?;
+        check(existing.as_ref().map_or(true, |city| city == &a.city), "No reutilices el ID de otro comercio.")?;
+        tx.execute(
+            "INSERT INTO shops(id,city,name,category,address,source,listed) VALUES(?,?,?,?,?,?,1)
+             ON CONFLICT(id) DO UPDATE SET listed=1,
+             approved=CASE WHEN name=excluded.name AND address=excluded.address AND source=excluded.source THEN approved ELSE 0 END,
+             opened=CASE WHEN name=excluded.name AND address=excluded.address AND source=excluded.source THEN opened ELSE 0 END,
+             name=excluded.name,address=excluded.address,category=excluded.category,source=excluded.source",
+            params![a.id,a.city,a.name,a.category,a.address,a.source],
+        )?;
+        tx.execute("INSERT OR IGNORE INTO catalog_admissions(id) VALUES(?)", [&a.id])?;
     }
+    tx.execute("UPDATE shops SET approved=0,opened=0 WHERE listed=0", [])?;
+    tx.execute("DELETE FROM catalog_admissions WHERE id IN (SELECT id FROM shops WHERE listed=0)", [])?;
     tx.execute("DELETE FROM sessions WHERE expires<=unixepoch() OR (uid='root' AND NOT EXISTS(SELECT 1 FROM accounts WHERE id='root' AND keyhash=?))",[hash(key)])?;
     tx.execute("INSERT INTO accounts(id,role,name,city,shop,keyhash) VALUES('root','admin','Administración','','',?) ON CONFLICT(id) DO UPDATE SET keyhash=excluded.keyhash",[hash(key)])?;
     tx.commit()?;
@@ -311,7 +335,7 @@ async fn main() {
     let pc = command.as_deref() == Some("--escritorio")
         || (cfg!(windows) && command.is_none() && env::var_os("LUPIN_ADMIN_KEY").is_none());
     if let Err(err) = run(pc, command.as_deref() == Some("--prueba-local")).await {
-        eprintln!("LUPIN Express · {}", err.1);
+        eprintln!("Lupin Expres · {}", err.1);
         if pc && env::var("LUPIN_NO_BROWSER").as_deref() != Ok("1") {
             eprintln!("Pulsa Enter para cerrar.");
             let _ = std::io::stdin().read_line(&mut String::new());
@@ -358,13 +382,10 @@ async fn run(pc: bool, local: bool) -> Result<()> {
     } else {
         env::var("LUPIN_ADMIN_KEY").map_err(|_| Issue(500, "Falta LUPIN_ADMIN_KEY"))?
     };
-    let catalog = if pc {
-        include_str!("../data/comercios.json").to_owned()
-    } else {
-        std::fs::read_to_string(
-            env::var_os("LUPIN_CATALOG").unwrap_or("data/comercios.json".into()),
-        )
-        .map_err(|_| Issue(500, "Falta el directorio de comercios."))?
+    let catalog = match if pc { None } else { env::var_os("LUPIN_CATALOG") } {
+        Some(path) => std::fs::read_to_string(path)
+            .map_err(|_| Issue(500, "No se pudo leer el catálogo privado configurado."))?,
+        None => "[]".to_owned(),
     };
     initialize(&mut db, &key, &catalog)?;
     if pc {

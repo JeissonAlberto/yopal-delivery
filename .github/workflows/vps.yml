@@ -1,8 +1,7 @@
 name: Prueba de VPS x86 y ARM
 on:
   push:
-    branches: [main]
-    paths: ["lupin-vps/**", ".github/workflows/vps.yml"]
+    branches: [main, 'fix/lupin-expres-unificado']
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,7 +44,8 @@ jobs:
           curl --retry 5 --retry-all-errors --retry-delay 2 -fsS "$api/salud"
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$api/api/state")" = 401
           key="$(sed -n 's/^LUPIN_ADMIN_KEY=//p' .env)"
-          curl -fsS -H "Authorization: Bearer $key" "$api/api/state?city=saravena" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert len(d["shops"])>0 and not any(s["open"] for s in d["shops"])'
+          curl -fsS -H "Authorization: Bearer $key" "$api/api/state?city=saravena" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["shops"] == []'
+          docker compose exec -T app sh -c 'test ! -e /srv/data/comercios.json'
           db() { docker compose exec -T app sqlite3 /var/lib/lupin/piloto.sqlite "$1"; }
           db "INSERT INTO sessions VALUES('control','root',unixepoch()+60); INSERT INTO audit(actor,action,subject) VALUES('root','fixture','before');"
           bash ops/backup.sh
@@ -67,6 +67,12 @@ jobs:
           curl -fsS "$api/salud"
           docker compose restart app
           curl --retry 6 --retry-all-errors --retry-delay 2 -fsS "$api/salud"
+      - name: Pedido y reseña sin cobros con una ficha ficticia autorizada
+        run: |
+          set -euo pipefail
+          docker compose cp app:/usr/local/bin/lupin ./lupin-ci
+          chmod +x ./lupin-ci
+          python3 tests/pilot_order_smoke.py ./lupin-ci
       - name: Diagnóstico
         if: failure()
         run: docker compose logs --tail 30 app proxy
