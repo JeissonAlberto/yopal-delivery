@@ -2,6 +2,7 @@ FROM rust:1-bookworm AS builder
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
+COPY data/comercios.json ./data/comercios.json
 ENV CARGO_BUILD_JOBS=2
 RUN cargo build --locked --release
 FROM debian:bookworm-slim

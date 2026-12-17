@@ -30,3 +30,30 @@ input:not([type=checkbox]),select,button{min-height:48px;font-size:16px}
 .ticket{max-width:620px;margin:14px auto}
 @media(max-width:760px){.checkout{grid-template-columns:minmax(0,1fr);gap:0}#products{max-height:29vh}.tools{gap:6px}.tools a{padding:10px}.bar{overflow-wrap:anywhere}}
 @media print{header,footer,aside,.tools,details,#historial,.checkout{display:none!important}section,section small{background:white;color:black}body{background:white}h1{font-size:24px}.ticket{border:none;padding:0}}
+.pcback{background:#dceee6;color:#144c3b;border-radius:14px;padding:12px 20px;text-decoration:none}
+.desktop .welcome{background:#123e34;border:0;border-radius:24px;padding:clamp(18px,4vw,42px)}
+.desktop .welcome small{color:#ffc4a0;letter-spacing:.12em}
+.desktop .welcome h1{font-size:clamp(30px,4.1vw,53px);margin:.26em 0}
+.desktop .welcome nav{margin-top:24px}
+.desktop nav a{padding:13px 9px;text-align:center;text-decoration:none}
+.desktop nav a:hover,.desktop nav a.selected{color:#143a31;background:#e5f7e8}
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0}
+.roles form{margin:0;align-items:stretch}
+.roles button{width:100%;text-align:left;background:white;border:1px solid #e0e6dd;padding:22px;border-radius:19px;display:flex;flex-direction:column;transition:border-color .1s}
+.roles button:hover{border-color:#177051;background:#f2fbf5}
+.roles span{width:100%;display:flex;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums;color:#61716a}
+.roles svg{box-sizing:content-box;padding:12px;border-radius:15px;background:#dee8ff;color:#354f8b}
+.roles .comprador svg{background:#ffe2d1;color:#a83209}
+.roles .proveedor svg{background:#fff0be;color:#8e5900}
+.roles .repartidor svg{background:#d6f2e4;color:#005a40}
+.roles strong{font-size:1.37rem;letter-spacing:-.03em;margin:19px 0 5px}
+.roles small,.maintenance small,.pcnote{font-size:.96rem;line-height:1.43;color:#505e57;font-weight:450}
+.maintenance{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.maintenance div{min-width:0}
+.maintenance h3,.maintenance form{margin:0}
+.maintenance button{color:white;background:#075a45}
+.saved{background:#d5f3df;color:#094938;font-weight:700;border-radius:15px;padding:14px;overflow-wrap:anywhere}
+.pcnote{margin:20px 0}
+@media(max-width:900px){.roles{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.roles{grid-template-columns:1fr;gap:10px}.roles strong{margin:7px 0 2px}.roles button{padding:16px}.roles svg{padding:7px}.pcback{padding:12px}.desktop nav a{font-size:15px}}
+@media print{.pcback{display:none}}

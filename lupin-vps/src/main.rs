@@ -18,6 +18,7 @@ use std::{
 use subtle::ConstantTimeEq;
 mod actions;
 mod billing;
+mod desktop;
 mod guard;
 mod journey;
 mod mobile;
@@ -26,6 +27,7 @@ mod pos;
 mod profiles;
 mod register;
 mod reviews;
+mod snapshots;
 mod till;
 
 type Fields = HashMap<String, String>;
@@ -298,7 +300,26 @@ async fn health(State(s): State<Store>) -> StatusCode {
 }
 #[tokio::main]
 async fn main() {
-    let local = env::args().nth(1).as_deref() == Some("--prueba-local");
+    let command = env::args().nth(1);
+    if command.as_deref() == Some("--mantenimiento") {
+        if let Err(err) = desktop::folder().and_then(|root| snapshots::maintain(&root)) {
+            eprintln!("No se pudo completar la operación. {}", err.1);
+            std::process::exit(1);
+        }
+        return;
+    }
+    let pc = command.as_deref() == Some("--escritorio")
+        || (cfg!(windows) && command.is_none() && env::var_os("LUPIN_ADMIN_KEY").is_none());
+    if let Err(err) = run(pc, command.as_deref() == Some("--prueba-local")).await {
+        eprintln!("LUPIN Express · {}", err.1);
+        if pc && env::var("LUPIN_NO_BROWSER").as_deref() != Ok("1") {
+            eprintln!("Pulsa Enter para cerrar.");
+            let _ = std::io::stdin().read_line(&mut String::new());
+        }
+        std::process::exit(1);
+    }
+}
+async fn run(pc: bool, local: bool) -> Result<()> {
     if local {
         assert!(
             env::var("LUPIN_LOCAL_HTTP").as_deref() == Ok("1")
@@ -307,21 +328,51 @@ async fn main() {
             "Usa el iniciador local con una base privada"
         );
     }
-    let addr = env::var("LUPIN_BIND").unwrap_or("127.0.0.1:8080".into());
+    let addr = if pc {
+        desktop::ADDR.into()
+    } else {
+        env::var("LUPIN_BIND").unwrap_or("127.0.0.1:8080".into())
+    };
     // Reserve the port before changing the local key. Starting twice must not log users out.
-    let listener = tokio::net::TcpListener::bind(addr).await.expect("Puerto");
-    let mut db = Connection::open(env::var("LUPIN_DB").unwrap_or("lupin.sqlite".into()))
-        .expect("Base SQLite");
-    let key = if local {
+    let listener = tokio::net::TcpListener::bind(addr).await.map_err(|_| Issue(409,if pc{"El puerto 3276 está ocupado. Si ya abriste LUPIN, pulsa Enter en la primera ventana."}else{"Puerto ocupado o no disponible."}))?;
+    let db_path = if pc {
+        let root = desktop::folder()?;
+        desktop::setup(&root)?;
+        root.join("privado.sqlite")
+    } else {
+        env::var_os("LUPIN_DB")
+            .map(std::path::PathBuf::from)
+            .unwrap_or("lupin.sqlite".into())
+    };
+    let mut db = Connection::open(db_path).map_err(|_| {
+        Issue(
+            500,
+            "No se pudo abrir la base. Revisa el espacio y los permisos de tu usuario.",
+        )
+    })?;
+    if pc {
+        desktop::protect(&db)?;
+    }
+    let key = if local || pc {
         random(32)
     } else {
-        env::var("LUPIN_ADMIN_KEY").expect("Falta LUPIN_ADMIN_KEY")
+        env::var("LUPIN_ADMIN_KEY").map_err(|_| Issue(500, "Falta LUPIN_ADMIN_KEY"))?
     };
-    let catalog =
-        std::fs::read_to_string(env::var("LUPIN_CATALOG").unwrap_or("data/comercios.json".into()))
-            .expect("Falta el directorio");
-    initialize(&mut db, &key, &catalog).expect("Inicio del directorio");
-    let app=Router::new().route("/",get(panel::home)).route("/entrada",post(panel::enter)).route("/panel",post(panel::post_form))
+    let catalog = if pc {
+        include_str!("../data/comercios.json").to_owned()
+    } else {
+        std::fs::read_to_string(
+            env::var_os("LUPIN_CATALOG").unwrap_or("data/comercios.json".into()),
+        )
+        .map_err(|_| Issue(500, "Falta el directorio de comercios."))?
+    };
+    initialize(&mut db, &key, &catalog)?;
+    if pc {
+        desktop::init(&db)?;
+    }
+    let store = Arc::new(Mutex::new(db));
+    let extra = if pc { desktop::routes() } else { Router::new() };
+    let app=extra.route("/",get(panel::home)).route("/entrada",post(panel::enter)).route("/panel",post(panel::post_form))
  .route("/caja/ensayo",get(billing::download)).route("/caja",get(register::home)).route("/caja.js",get(register::script))
  .route("/api/mobile/activate",post(mobile::activate)).route("/api/mobile/exit",post(mobile::exit))
  .route("/salud",get(health)).route("/api/state",get(state_api)).route("/api/action",post(change_api))
@@ -330,7 +381,7 @@ async fn main() {
  let h=response.headers_mut();h.insert("cache-control","private, no-store".parse().unwrap());
  h.entry("content-security-policy").or_insert("default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'".parse().unwrap());
  h.insert("referrer-policy","same-origin".parse().unwrap());h.insert("x-content-type-options","nosniff".parse().unwrap());response
- })).with_state(Arc::new(Mutex::new(db)));
+ })).with_state(store.clone());
     if local {
         println!("Clave de administrador para esta prueba: {key}");
         #[cfg(windows)]
@@ -340,19 +391,33 @@ async fn main() {
                 .spawn();
         }
     }
-    println!(
-        "LUPIN · piloto privado en {}",
-        listener.local_addr().unwrap()
-    );
+    let stop = if pc {
+        Some(desktop::start(store))
+    } else {
+        println!(
+            "LUPIN · piloto privado en {}",
+            listener.local_addr().unwrap()
+        );
+        None
+    };
     axum::serve(
         listener,
         app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
-    .with_graceful_shutdown(async {
-        let _ = tokio::signal::ctrl_c().await;
+    .with_graceful_shutdown(async move {
+        let console = async move {
+            if let Some(rx) = stop {
+                if rx.await.is_ok() {
+                    return;
+                }
+            }
+            std::future::pending::<()>().await;
+        };
+        tokio::select! { _=tokio::signal::ctrl_c()=>{}, _=console=>{} }
     })
     .await
-    .unwrap();
+    .map_err(|_| Issue(500, "No se pudo iniciar el servicio."))?;
+    Ok(())
 }
 
 #[cfg(test)]

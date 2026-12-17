@@ -33,6 +33,7 @@ jobs:
               ports: !override
                 - "127.0.0.1:18080:80"
           EOF
+          for script in lupin.sh ops/*.sh; do bash -n "$script"; done
           docker compose config --quiet
           uname -m
       - name: Construir la imagen e iniciar el servicio
@@ -54,6 +55,16 @@ jobs:
           test "$(db "SELECT COUNT(*) FROM sessions;")" = 0
           test "$(db "SELECT COUNT(*) FROM audit WHERE subject='before';")" = 1
           test "$(db "SELECT COUNT(*) FROM audit WHERE subject='after';")" = 0
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$api/pc")" = 404
+          bash lupin.sh copia
+          bash lupin.sh auto
+          sha256sum -c backups/*.sha256
+          printf '1\nCANCELAR\n' | bash lupin.sh restaurar | grep -F 'Cancelado.'
+          printf 'not a db' >backups/lupin-mal.sqlite
+          sha256sum backups/lupin-mal.sqlite > backups/lupin-mal.sqlite.sha256
+          if bash ops/restaurar.sh backups/lupin-mal.sqlite --confirmar; then exit 1; fi
+          test "$(db "SELECT COUNT(*) FROM audit WHERE subject='before';")" = 1
+          curl -fsS "$api/salud"
           docker compose restart app
           curl --retry 6 --retry-all-errors --retry-delay 2 -fsS "$api/salud"
       - name: Diagnóstico

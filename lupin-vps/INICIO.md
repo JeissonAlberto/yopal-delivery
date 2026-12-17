@@ -1,4 +1,4 @@
-# LUPIN Express 0.8 · Primera prueba
+# LUPIN Express 0.8.1 · Primera prueba
 
 Usa datos ficticios. La caja registra operaciones simuladas. El sistema no procesa pagos ni emite documentos fiscales. Los comercios del directorio siguen deshabilitados de forma predeterminada.
 
@@ -31,16 +31,30 @@ El servidor autoriza cada cambio y evita que un repartidor vinculado reciba sus 
 
 ## Prueba rápida en Windows x64
 
-- **Paquete portátil**. Si descargaste el artefacto de Windows con `lupin.exe`, extrae el ZIP completo y abre `INICIAR.cmd`. Usa la clave que aparece en la consola. El navegador del mismo PC abre [el panel privado](http://127.0.0.1:3276). Deja la consola abierta. Ctrl+C detiene el servidor. Cada inicio cambia la clave del administrador. Tu base local se conserva en `%LOCALAPPDATA%\LupinExpressPiloto\privado.sqlite`. La carpeta del programa debe contener `data/comercios.json`. Usa solo binarios de una compilación de confianza.
-- **Código fuente**. Si descargaste el repositorio de GitHub y tienes Docker Desktop abierto, entra en `lupin-vps` y ejecuta `INICIAR_DOCKER.cmd`. La primera ejecución necesita Internet para compilar. Copia la clave de la consola. Al terminar, ejecuta `DETENER_DOCKER.cmd`. Los datos se guardan en un volumen distinto al portátil. Ejecuta solo una opción a la vez.
+1. Extrae todo el ZIP de Windows. Si necesitas descargar el ejecutable desde GitHub, entra con tu cuenta en [Compilaciones de Windows](https://github.com/JeissonAlberto/yopal-delivery/actions/workflows/piloto-windows.yml), abre la última ejecución correcta y busca el artefacto **LUPIN-Windows-x64**.
+2. Haz doble clic en **LUPIN.exe**. El directorio va incluido. El panel abre en el navegador del mismo PC con un enlace de un solo uso, válido durante 90 segundos. Si lo cierras, pulsa **Enter** en la ventana de LUPIN.
+3. Elige Yopal, Saravena, Arauca o Puerto Carreño. Pulsa **Comprar**. Se prepara un equipo ficticio para esa ciudad. Mantén la misma ciudad y usa **Cambiar perfil** para continuar.
+4. Para detener el programa, escribe **S** en la ventana de LUPIN y pulsa **Enter**.
 
-### Probar los cuatro perfiles en el PC
+El modo de escritorio escucha únicamente en `127.0.0.1:3276`. Usa tu propio usuario de Windows, bloquea la pantalla al ausentarte y no compartas la sesión. Quien tenga acceso a ella puede administrar el piloto. La base local se guarda en `%LOCALAPPDATA%\LupinExpressPiloto\privado.sqlite` y es independiente del VPS y de las prácticas de Android.
 
-1. Entra con la clave de administración. Elige la ciudad y abre **Primer ensayo → Crear equipo de prueba**. Se crea una tienda ficticia si no existía y se generan tres claves nuevas. Guárdalas en privado. La tienda conserva existencias y precios al repetir. Cada equipo tiene cuentas independientes y comparte la misma operación de ciudad.
-2. Inicia sesión con cada clave en un perfil diferente del navegador. También puedes cerrar sesión y cambiar la clave en una sola ventana. Las pestañas de un mismo perfil comparten la sesión.
-3. Como comprador selecciona **Elegir local → Ver productos → Café de prueba**. Escribe un destino ficticio y confirma el total inicial de $6.500. En **Directorio local** también puedes consultar comercios reales y abrir su fuente. No envíes pedidos reales.
-4. Como proveedor, actualiza, acepta y marca listo. Como repartidor, acepta la entrega y confirma la recogida. El comprador actualiza **Pedidos** y facilita el PIN al recibir. Tras confirmar la entrega, el comprador califica y administración revisa el texto.
-5. Cuando termines, cierra las sesiones. Revoca los accesos que ya no necesites. Los totales y reseñas del piloto incluyen las simulaciones.
+### Un pedido completo en el PC
+
+| Perfil | Qué hacer |
+|---|---|
+| Comprar | Abre los productos. Pide un café con dirección ficticia. |
+| Tienda y POS | Acepta y prepara. Pulsa **Listo para recoger**. El domicilio ya descontó inventario. |
+| Repartir | Acepta el reparto y confirma la recogida. |
+| Comprar | Consulta el PIN de ese pedido al recibirlo. |
+| Repartir | Escribe el PIN y confirma la entrega. |
+| Comprar | Califica la tienda y el reparto. |
+| Administrar | Comprueba la entrega y revisa el comentario. |
+
+### Copiar, actualizar y recuperar en Windows
+
+- En **Cambiar perfil** pulsa **Crear copia**. Se conserva una copia automática por día de uso y versión, hasta 14 automáticas. Las manuales y las previas a una recuperación se conservan aparte. Pulsa Windows + R, pega `%LOCALAPPDATA%\LupinExpressPiloto\Copias` y pulsa Enter. Guarda los dos archivos `.sqlite` y `.sqlite.sha256` en otra unidad privada. Las copias incluyen pedidos, cuentas y direcciones. No incluyen sesiones.
+- Para actualizar crea una copia, cierra el programa con **S** y **Enter**, extrae la nueva versión en otra carpeta y abre el nuevo **LUPIN.exe** con el mismo usuario. Las versiones anteriores que usaban esa misma base conservan sus datos. El piloto de Docker usa otro almacenamiento.
+- Para recuperar detén el programa. Abre **MANTENIMIENTO.cmd** en la misma carpeta del ejecutable. Elige **2** para verificar o **3** para recuperar. Selecciona el número del archivo. Escribe **RESTAURAR** solo si quieres reemplazar los datos actuales. Se comprueba la copia y se guarda una copia previa de la base existente. Si falla la verificación, conserva la carpeta y prueba otro respaldo.
 
 ## Opción A · Instalar desde consola en Windows
 
@@ -61,17 +75,17 @@ Esta opción funciona en el navegador del mismo PC. Para sincronizar la aplicaci
 
 Usa un VPS Linux con SSH, Git, Docker Engine, Compose v2 con soporte de `--wait`, OpenSSL y curl. Necesitas un subdominio con registro A hacia la IP pública, puertos TCP 80 y 443 libres y respaldo fuera del servidor. Elige un subdominio distinto al de tu página existente. Para un primer ensayo propongo 2 vCPU, 4 GB de RAM y 30 GB de SSD como punto de partida. Mide el uso durante la compilación y la prueba. No es un dimensionamiento validado bajo carga.
 
-Desde una terminal SSH privada del VPS, sustituye el dominio de ejemplo.
+En la terminal SSH del VPS ejecuta estas tres líneas una sola vez.
 
 ```bash
 git clone https://github.com/JeissonAlberto/yopal-delivery.git lupin
 cd lupin/lupin-vps
-bash ops/instalar.sh pedidos.tudominio.co
-curl -fsS -o /dev/null -w '%{http_code}\n' https://pedidos.tudominio.co/salud
-sed -n 's/^LUPIN_ADMIN_KEY=//p' .env
+bash lupin.sh
 ```
 
-Espera HTTP 200 y abre la raíz HTTPS. Guarda la clave en un gestor de contraseñas. El instalador conserva el cortafuegos existente. Limita SSH a administradores, no publiques el puerto interno 8080 y verifica DNS, HTTPS y copias antes del ensayo. Si ya tenías el VPS, conserva la carpeta, el nombre del proyecto, el volumen y `.env`. [Actualización, copias y recuperación](README.md).
+Escribe tu subdominio real, sin `https://`. Espera a que aparezca **HTTPS verificado**. Vuelve a escribir `bash lupin.sh`. Con la opción **7** y la palabra **VER** consulta la clave en privado. Guárdala en un gestor de contraseñas y abre el panel en tu dominio HTTPS. Si la conexión falla, revisa las opciones **1** y **8**. Para conectar los teléfonos, sigue la [configuración de Android](#configuración-única-para-quien-administra).
+
+La opción **6** guarda una copia inicial y configura el horario diario. Confirma que cron esté activo. Mantén una copia protegida fuera del servidor. Limita SSH a administradores y conserva cerrado el puerto interno 8080. Si ya tienes el VPS instalado, conserva la carpeta, el volumen y `.env`. [Menú de mantenimiento](README.md#4-operación-respaldo-y-recuperación).
 
 ```mermaid
 flowchart TD

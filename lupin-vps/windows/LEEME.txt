@@ -1,0 +1,33 @@
+LUPIN Express 0.8.1  |  Prueba privada en Windows de 64 bits
+
+1. Extrae todo el ZIP. Haz doble clic en LUPIN.exe.
+2. Deja abierta la ventana de LUPIN. El navegador abre el panel sin pedir clave.
+3. Elige tu ciudad. Usa Cambiar perfil para continuar el mismo pedido.
+
+   Comprar        Pide un café con una dirección ficticia.
+   Tienda y POS   Acepta y prepara el pedido. Márcalo listo para recoger.
+   Repartir       Acepta el reparto y confirma la recogida.
+   Comprar        Mira el PIN de cuatro cifras.
+   Repartir       Escribe ese PIN y confirma la entrega.
+   Comprar        Califica al comercio y al repartidor.
+   Administrar    Revisa el pedido y la reseña.
+
+Para reabrir el panel, pulsa Enter en la ventana de LUPIN.
+Para detenerlo, escribe S en esa ventana y pulsa Enter.
+
+DATOS Y COPIAS
+El programa guarda datos fuera de la carpeta del ZIP. Pulsa Windows + R,
+pega %LOCALAPPDATA%\LupinExpressPiloto\Copias y pulsa Enter.
+Cada día que se usa, se crea una copia. Se conservan 14 automáticas.
+Crea otra con el botón Crear copia antes de actualizar. Guarda el archivo
+.sqlite junto con su .sha256 en una unidad privada aparte.
+
+Para verificar o recuperar, detén LUPIN y abre MANTENIMIENTO.cmd.
+Elige 2 para verificar o 3 para recuperar. Selecciona una copia.
+Solo escribe RESTAURAR si deseas reemplazar los datos actuales.
+Para actualizar, detén LUPIN, extrae la nueva versión en otra carpeta
+y abre el nuevo LUPIN.exe con el mismo usuario de Windows.
+
+Usa un PC de confianza. Quien acceda a tu sesión puede administrar el piloto.
+Esta práctica local funciona sin VPS. No sincroniza con los teléfonos.
+Usa datos ficticios. No hay cobros, facturación DIAN ni envíos reales.

@@ -14,7 +14,12 @@ pub(super) fn arr<'a>(a: &'a Value, k: &str) -> &'a [Value] {
     a[k].as_array().map(Vec::as_slice).unwrap_or(&[])
 }
 pub(super) fn page(title: &str, body: &str) -> Response {
-    Html(format!(r#"<!doctype html><html lang="es-CO"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LUPIN Express · {title}</title><style>{}</style><main><header><b>LUPIN <i>express</i></b><small>Operación privada · COP</small></header>{body}<footer>Piloto privado · Pedidos sin cobros. La presencia en el directorio no acredita un convenio.</footer></main></html>"#,include_str!("panel.css"))).into_response()
+    let shortcut = if desktop::active() {
+        "<a class=pcback href='/pc'>Cambiar perfil</a>"
+    } else {
+        "<small>Operación privada · COP</small>"
+    };
+    Html(format!(r#"<!doctype html><html lang="es-CO"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LUPIN Express · {title}</title><style>{}</style><main><header><b>LUPIN <i>express</i></b>{shortcut}</header>{body}<footer>Piloto privado · Pedidos sin cobros. La presencia en el directorio no acredita un convenio.</footer></main></html>"#,include_str!("panel.css"))).into_response()
 }
 fn login_page(msg: &str) -> Response {
     page(
@@ -45,7 +50,7 @@ pub async fn enter(
         params![hash(&token), u.id],
     )?;
     let mut r = Redirect::to("/").into_response();
-    let secure = if env::var("LUPIN_LOCAL_HTTP").as_deref() == Ok("1") {
+    let secure = if desktop::local_http() {
         "".to_string()
     } else {
         "; Secure".to_string()

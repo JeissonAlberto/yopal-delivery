@@ -1,4 +1,4 @@
-# Pruebas y criterios para el piloto 0.8
+# Pruebas y criterios para el piloto 0.8.1
 
 La referencia a una norma indica el criterio que orienta el trabajo. No existe certificación, evaluación formal de conformidad ni resultado medido con usuarios reales. La prueba histórica `test_iso_25000_compliance.js` de la raíz evalúa aspectos técnicos del simulador Node. No valida la facilidad de uso de esta APK ni acredita a la organización.
 
@@ -36,7 +36,12 @@ python3 tests/e2e.py target/release/lupin
 python3 tests/pos_ui.py target/release/lupin
 python3 tests/journey_ui.py target/release/lupin
 python3 tests/local.py target/release/lupin
+python3 tests/desktop.py target/release/lupin
+python3 tests/desktop_ui.py target/release/lupin
 ```
+
+- [Escritorio](tests/desktop.py) y [recorrido del PC](tests/desktop_ui.py). Puerto privado, inicio de un solo uso, formularios de sesión, cuatro perfiles, compra hasta reseña, reinicio y recuperación de datos con rechazo de copias dañadas. El ejecutable de Windows se comprueba por consola con apertura automática del navegador desactivada. Verificar también la apertura del navegador predeterminado en el PC de destino.
+- [Prueba de VPS](../.github/workflows/vps.yml). Docker en x86 y ARM, acceso local por Caddy, exclusión de las rutas del escritorio, respaldo, recuperación sin sesiones, cancelación y rechazo de un archivo ajeno con hash correcto. Comprobar DNS, TLS público y horario de copias en el VPS elegido.
 
 - [Prueba local](tests/local.py). Arranque en 127.0.0.1 con clave temporal, cuatro ciudades y catálogo desactivado. Detén otras pruebas del puerto 3276 antes de ejecutarla.
 - [Recorrido por ciudad](tests/journey_ui.py). Alta de tres accesos, sesiones independientes, precio con envío, privacidad de dirección, PIN, reseñas y moderación en las cuatro ciudades.

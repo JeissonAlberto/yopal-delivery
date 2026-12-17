@@ -38,3 +38,5 @@ lupin-vps/target/
 *.apk
 *.apk.idsig
 __pycache__/
+lupin-vps/backups/
+lupin-vps/portable/

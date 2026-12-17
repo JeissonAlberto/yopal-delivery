@@ -30,6 +30,7 @@ def test(path):
     assert r.status==code,(endpoint,r.status,code,b[:80])
     return json.loads(b) if b and 'json' in r.headers['Content-Type'] else b
    call('/salud');call('/api/state','x',code=401)
+   call('/pc',code=404);call('/pc/entrar',data={'pass':'ignored'},code=404)
    web=http.build_opener(http.ProxyHandler({}),http.HTTPCookieProcessor(CookieJar()))
    call('/entrada',data={'key':key},headers={'Sec-Fetch-Site':'cross-site'},web=web,code=403)
    call('/entrada',data={'key':key},headers={'Origin':'https://example.org'},web=web,code=403)

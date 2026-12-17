@@ -24,14 +24,17 @@ jobs:
           python-version: '3.12'
       - name: Construir y probar el servidor portable
         run: |
-          cargo build --locked --release
+          $env:RUSTFLAGS = "-C target-feature=+crt-static"
+          cargo build --locked --release --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
-          python -X utf8 tests/e2e.py target/release/lupin.exe
+          New-Item -ItemType Directory -Path portable -Force | Out-Null
+          Copy-Item target/x86_64-pc-windows-msvc/release/lupin.exe portable/LUPIN.exe
+          Copy-Item windows/MANTENIMIENTO.cmd,windows/LEEME.txt,src/POS-LICENSE.txt portable/
+          python -X utf8 tests/e2e.py portable/LUPIN.exe
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
-          New-Item -ItemType Directory -Path portable/data -Force | Out-Null
-          Copy-Item target/release/lupin.exe,windows/INICIAR.cmd,INICIO.md,CALIDAD.md,src/POS-LICENSE.txt portable/
-          Copy-Item data/comercios.json portable/data/
-          python -X utf8 tests/local.py portable/lupin.exe
+          python -X utf8 tests/local.py portable/LUPIN.exe
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          python -X utf8 tests/desktop.py portable/LUPIN.exe
       - uses: actions/upload-artifact@v4
         with:
           name: LUPIN-Windows-x64

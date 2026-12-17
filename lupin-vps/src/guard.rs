@@ -55,7 +55,7 @@ pub(super) async fn screen(
         return next.run(req).await;
     }
     let h = req.headers();
-    if env::var("LUPIN_LOCAL_HTTP").as_deref() == Ok("1") {
+    if desktop::local_http() {
         let authority = h
             .get("host")
             .and_then(|v| v.to_str().ok())
@@ -72,7 +72,7 @@ pub(super) async fn screen(
             .get("sec-fetch-site")
             .is_some_and(|v| v != "same-origin" && v != "none");
         let invalid_origin = h.get("origin").is_some_and(|o| {
-            let scheme = if env::var("LUPIN_LOCAL_HTTP").as_deref() == Ok("1") {
+            let scheme = if desktop::local_http() {
                 "http"
             } else {
                 "https"
@@ -95,7 +95,7 @@ pub(super) async fn screen(
     };
     if !guard.admit(
         ip,
-        matches!(path, "/entrada" | "/api/mobile/activate"),
+        matches!(path, "/entrada" | "/api/mobile/activate" | "/pc/entrar"),
         Instant::now(),
     ) {
         let mut r = Issue(429, "Demasiadas solicitudes. Espera un minuto.").into_response();

@@ -1,4 +1,4 @@
-# LUPIN Express · VPS y Android 0.8
+# LUPIN Express · Servidor 0.8.1 y Android 0.8
 
 **[Empezar en PC o VPS, instalar la APK y probar la caja POS](INICIO.md)** · [Seguridad y validación de uso](CALIDAD.md)
 
@@ -15,23 +15,17 @@ En Hostinger selecciona un VPS Linux con Docker y acceso SSH. La aplicación nec
 - Crea el registro A de `pedidos` hacia la IP pública del VPS en el servicio que controla el DNS. Si existe un AAAA de ese subdominio, comprueba que llegue al mismo servidor por IPv6.
 - Usa puertos TCP 80 y 443 disponibles en el VPS. Si tienes otro proxy, adapta su configuración para compartir esos puertos antes de iniciar este paquete. El servidor Rust y SQLite quedan detrás de Caddy. No expongas el 8080 en Internet.
 - Mantén el acceso SSH autorizado. El instalador conserva el cortafuegos, el DNS, las cuentas del sistema y los otros proyectos.
-- Una vez que el DNS resuelva al VPS, copia allí el archivo y entra por SSH. Los comandos siguientes requieren Git, OpenSSL, curl y Docker con Compose v2.
+- Cuando el DNS resuelva al VPS, entra por SSH. Los comandos siguientes requieren Git, OpenSSL, curl y Docker con Compose v2.
 
 ```bash
 git clone https://github.com/JeissonAlberto/yopal-delivery.git lupin
 cd lupin/lupin-vps
-bash ops/instalar.sh pedidos.tudominio.co
+bash lupin.sh
 ```
 
-Sustituye el dominio de ejemplo. Si ya tienes el repositorio, haz copia con `bash ops/backup.sh` desde `lupin-vps` antes de actualizar un servicio activo. Revisa los cambios locales, actualiza con `git pull --ff-only` desde la rama principal y repite el comando de instalación en el mismo directorio. El primer inicio descarga las imágenes y compila Rust. El archivo `.env` se crea en el VPS con permisos privados y una clave aleatoria. En una actualización se conservan esa clave y el volumen de datos. No subas ese archivo a Git ni lo envíes por chat.
+Al primer inicio escribe el subdominio, sin protocolo ni rutas. El instalador crea `.env` con permisos privados y una clave aleatoria, descarga las imágenes, compila Rust e intenta validar HTTPS. Mantén `.env` fuera del repositorio, los mensajes y las capturas. Si falta algún requisito, corrígelo y ejecuta `bash lupin.sh` otra vez. Si ya aparece el menú, usa la opción **5**.
 
-```bash
-docker compose ps
-curl -fsS "https://pedidos.tudominio.co/salud" -o /dev/null -w '%{http_code}\n'
-sed -n 's/^LUPIN_ADMIN_KEY=//p' .env
-```
-
-Espera HTTP 200. Abre la raíz HTTPS en tu navegador. Usa la última orden únicamente desde una terminal privada para consultar la clave del administrador. El inicio web crea una sesión de ocho horas. Las operaciones web comprueban el token del formulario. Los cuatro perfiles pueden entrar por navegador. El administrador genera invitaciones de un solo uso para los teléfonos.
+Cuando HTTPS esté verificado, ejecuta `bash lupin.sh` y elige **7** en una terminal privada. Escribe **VER** y guarda la clave del administrador en un gestor de contraseñas. Abre el panel en tu dominio HTTPS. Las sesiones de navegador duran ocho horas. El administrador genera invitaciones de un solo uso para los teléfonos. [Vincula la app](INICIO.md#configuración-única-para-quien-administra).
 
 ### Un teléfono, dos modos
 
@@ -73,14 +67,25 @@ Cada registro tiene identificador estable, ciudad, nombre, categoría, direcció
 
 ## 4. Operación, respaldo y recuperación
 
-```bash
-docker compose logs --tail 60 app proxy
-bash ops/backup.sh
-docker compose stop
-docker compose up -d --wait
-```
+Entra por SSH en la carpeta `lupin/lupin-vps` con el usuario que hizo la instalación. Usa `bash lupin.sh` cada vez que quieras realizar una operación.
 
-Guarda fuera del VPS las copias SQLite y sus comprobantes SHA-256, con acceso limitado y cifrado. Antes de restaurar, programa una ventana y detén las pruebas de usuario. Para recuperar una copia ejecuta `bash ops/restaurar.sh backups/lupin-ARCHIVO.sqlite --confirmar` usando su nombre real. Se valida el comprobante y se toma una copia del estado previo. La restauración reemplaza el contenido de la base. El respaldo omite sesiones web y el proceso de restauración las invalida también para copias anteriores. Revisa las claves y cuentas tras recuperar una copia antigua, porque los permisos vuelven a su estado de aquella fecha. El comprobante SHA-256 detecta errores de integridad. Custodia una copia protegida fuera del servidor para poder comprobar su procedencia. Conserva los volúmenes al actualizar. Para rotar la clave de administración genera otra con `openssl rand -hex 32`, actualiza `.env` y ejecuta `docker compose up -d --force-recreate app`.
+| Opción | Función |
+|---|---|
+| 1 | Estado de los contenedores, últimas copias, HTTPS y comparación del dominio publicado para Android. |
+| 2 | Copia manual verificada en `backups/`. |
+| 3 | Actualiza la rama `main` con `git pull --ff-only`. Rechaza cambios locales en archivos bajo control de versiones. El instalador respalda la base existente antes de desplegar la nueva imagen. |
+| 4 | Recupera una copia por número. Pide escribir `RESTAURAR`. Valida el archivo antes de detener el servicio y genera una copia previa con el servicio detenido. |
+| 5 | Inicia o vuelve a instalar con la misma configuración, incluso si se interrumpió la primera instalación. |
+| 6 | Comprueba una copia inicial y programa una diaria a las 02:15 del servidor en el crontab del usuario. Conserva 14 automáticas. Verifica que cron esté activo y revisa `backups/ultimo.log`. Usa la misma carpeta y usuario para modificar el horario. |
+| 7 | Consulta privada de la clave de administración. |
+| 8 | Últimas líneas del registro de la aplicación y del proxy. |
+| 9 | Retira la tarea diaria de esa carpeta. Conserva los archivos. |
+
+Para actualizar o recuperar, acuerda una pausa de uso. Las copias manuales y previas no se purgan automáticamente. Revisa el espacio libre y conserva pares `.sqlite` y `.sqlite.sha256` cifrados y con acceso limitado fuera del VPS. La comprobación SHA-256 detecta daños, pero si alguien modifica ambos archivos necesitas la copia de confianza. No subas respaldos a GitHub.
+
+Al recuperar se reemplazan los datos, incluidos los permisos de aquella fecha. Revisa y revoca los accesos antiguos, vuelve a iniciar sesión y genera invitaciones nuevas para los teléfonos. No borres los volúmenes. Para trasladar el piloto a un VPS vacío, instala la misma versión, copia un par de respaldo y comprobante a `backups/` y usa la opción **4**. Revisa el DNS, el dominio de la app y el acceso administrativo.
+
+Para pausar el piloto puedes usar `docker compose stop`. Para rotar la clave de administración genera otra con `openssl rand -hex 32`, actualiza `.env` y ejecuta `docker compose up -d --force-recreate app` en una ventana de mantenimiento. Las copias se hacen con SQLite en línea y excluyen sesiones e invitaciones.
 
 ## 5. Pruebas técnicas
 

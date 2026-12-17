@@ -2,15 +2,15 @@
 
 Piloto privado de Ing. Jeisson Alberto Sarmiento para Yopal, Saravena, Arauca capital y Puerto Carreño, Vichada.
 
-## Arranque rápido · Versión 0.8
+## Arranque rápido · Versión 0.8.1
 
 **[Prueba en tu PC, instalación en VPS y guía por perfil](lupin-vps/INICIO.md)** · [Pruebas y criterios de calidad](lupin-vps/CALIDAD.md)
 
 En Android instala **LUPIN Express** y elige **Quiero comprar** o **Quiero repartir**. Puedes practicar sin cuenta ni internet. La misma aplicación recuerda el último modo. Para repartir con tu cuenta de comprador, solicita permiso y espera la aprobación del administrador. [Guía de la app](lupin-vps/INICIO.md#una-cuenta-para-comprar-y-repartir).
 
-En Windows con Docker Desktop, abre `lupin-vps/INICIAR_DOCKER.cmd`. En el panel, elige ciudad y pulsa **Primer ensayo → Crear equipo de prueba**. Los cuatro perfiles funcionan también en el navegador. Usa `DETENER_DOCKER.cmd` para parar el piloto.
+En **Windows x64**, descarga el ZIP de la última [compilación de Windows](https://github.com/JeissonAlberto/yopal-delivery/actions/workflows/piloto-windows.yml) que haya pasado las pruebas. Extrae todo y abre **LUPIN.exe**. Elige la ciudad y pulsa **Comprar**. Usa **Cambiar perfil** para preparar y entregar el mismo pedido. La base y sus copias quedan en tu PC. [Cómo actualizar y recuperar](lupin-vps/INICIO.md#prueba-rápida-en-windows-x64).
 
-El servidor Rust incluye una tienda ficticia opcional por ciudad, caja POS del proveedor, inventario compartido, cambio, recibos de ensayo, turnos, arqueo y anulaciones. Las apps nativas de comprador y repartidor utilizan el mismo servidor. Para ensayar la facturación hay una exportación simulada con verificación local. El piloto no emite documentos fiscales ni cobra dinero.
+El servidor Rust incluye una tienda ficticia opcional por ciudad, caja POS del proveedor, inventario compartido, cambio, recibos de ensayo, turnos, arqueo y anulaciones. La app nativa conecta los dos perfiles con el mismo servidor. Para ensayar la facturación hay una exportación simulada con verificación local. El piloto no emite documentos fiscales ni cobra dinero.
 
 ## Piloto guiado de Saravena
 
@@ -44,13 +44,15 @@ El [directorio](lupin-vps/data/comercios.json) contiene 1.260 fichas públicas e
 | Arauca | Arauca | 274 |
 | Puerto Carreño | Vichada | 225 |
 
-Para instalar en un VPS con Docker Compose v2, apunta un subdominio nuevo al servidor. Conserva el dominio de tu hosting si tienes otro sitio web. Sustituye el ejemplo por tu subdominio antes de ejecutar el instalador.
+Para compartir pedidos entre dispositivos, apunta un subdominio al VPS Linux. Con Git, Docker Compose v2, curl y OpenSSL listos, ejecuta lo siguiente desde SSH.
 
 ```bash
 git clone https://github.com/JeissonAlberto/yopal-delivery.git lupin
-cd lupin
-bash deploy_vps.sh pedidos.tudominio.co
+cd lupin/lupin-vps
+bash lupin.sh
 ```
+
+Escribe el subdominio cuando se solicite. Para mantenimiento, vuelve a ejecutar `bash lupin.sh` en esa carpeta. Desde el menú puedes revisar el estado, actualizar, crear y recuperar copias o programarlas. [Vincula Android al servidor una sola vez](lupin-vps/INICIO.md#configuración-única-para-quien-administra).
 
 La APK se genera con `bash lupin-vps/android/build.sh` y requiere Android 8 o posterior. No hay pasarela de pago ni despacho real. Para una prueba limpia no habilites negocios sin autorización. La suite del servidor usa registros ficticios temporales.
 

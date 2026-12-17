@@ -2,31 +2,50 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
-domain="${1:-}"
-if [[ ! "$domain" =~ ^([A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,63}$ ]];then
-  echo "Uso: bash ops/instalar.sh pedidos.tudominio.co"; exit 2
+domain=${1:-}
+if [[ ${#domain} -gt 253 || ! "$domain" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ || "$domain" == pedidos.tudominio.co ]];then
+  echo "Escribe tu dominio real en minúscula, sin https://, rutas ni puertos."; exit 2
 fi
-command -v docker >/dev/null || { echo "Instala Docker Engine y Docker Compose v2 en tu VPS.";exit 2; }
-command -v openssl >/dev/null
-docker compose version >/dev/null
-docker info >/dev/null
+for tool in docker openssl curl; do
+  command -v "$tool" >/dev/null || { echo "Falta $tool en el VPS.";exit 2; }
+done
+docker compose version >/dev/null || { echo "Necesitas Docker Compose v2 con soporte para --wait.";exit 2; }
+docker info >/dev/null || { echo "Comprueba Docker y los permisos del usuario de la terminal.";exit 2; }
+unset LUPIN_DOMAIN LUPIN_ADMIN_KEY
+[[ ! -L .env ]] || { echo "Revisa el enlace .env."; exit 3; }
 if [[ ! -e .env ]];then
- (set -C;printf "LUPIN_DOMAIN=%s\nLUPIN_ADMIN_KEY=%s\n" "$domain" "$(openssl rand -hex 32)" > .env)
+  key=$(openssl rand -hex 32)
+  [[ "$key" =~ ^[a-f0-9]{64}$ ]] || exit 3
+  (set -C;printf "LUPIN_DOMAIN=%s\nLUPIN_ADMIN_KEY=%s\n" "$domain" "$key" >.env)
+  unset key
 fi
+[[ -f .env ]] || exit 3
 chmod 600 .env
-grep -Fxq "LUPIN_DOMAIN=$domain" .env || { echo "El dominio es diferente al configurado en .env. Revisa el archivo."; exit 3; }
-grep -Eq '^LUPIN_ADMIN_KEY=[a-f0-9]{64}$' .env || { echo "Revisa la clave en .env.";exit 3; }
+[[ "$(sed -n 's/^LUPIN_DOMAIN=//p' .env)" == "$domain" ]] || { echo "El dominio es diferente al configurado. Revisa .env."; exit 3; }
+[[ "$(sed -n 's/^LUPIN_ADMIN_KEY=//p' .env)" =~ ^[a-f0-9]{64}$ ]] || { echo "Revisa la clave en .env.";exit 3; }
 docker compose --env-file .env config -q
-if test -n "$(docker compose ps --status running -q app)";then bash ops/backup.sh;fi
+running=$(docker compose ps --status running -q app)
+previous=$(docker volume ls --filter label=com.docker.compose.project=lupin --filter label=com.docker.compose.volume=pedidos -q)
+if [[ -n "$running" ]];then
+  bash ops/backup.sh
+elif [[ -n "$previous" ]];then
+  # Start the previously installed image before attempting a migration.
+  existing=$(docker compose ps --all -q app)
+  if [[ -n "$existing" ]]; then
+    docker compose start app
+    docker compose exec -T app sh -ec 'for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/salud >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1'
+    bash ops/backup.sh
+  else
+    bash ops/backup.sh previa
+  fi
+fi
 docker compose --env-file .env up --build --wait --wait-timeout 240 -d
 docker compose ps
 echo "Panel del piloto en https://$domain/"
-echo "Obtén la clave inicial en la terminal privada con el comando"
-echo "sed -n 's/^LUPIN_ADMIN_KEY=//p' .env"
-if command -v curl >/dev/null;then
- if ! curl -fsS --retry 5 --retry-delay 3 --retry-all-errors --max-time 8 "https://$domain/salud" >/dev/null;then
-  echo "El contenedor inició. HTTPS aún no responde. Revisa DNS, los puertos 80 y 443 y docker compose logs proxy."
+if ! curl -fsS --retry 5 --retry-delay 3 --retry-all-errors --max-time 8 "https://$domain/salud" >/dev/null;then
+  echo "HTTPS aún no responde. Revisa DNS, los puertos 80 y 443 y los registros con bash lupin.sh registros."
   exit 4
- fi
- echo "HTTPS verificado."
 fi
+echo "HTTPS verificado. Para consultar la clave en privado usa bash lupin.sh clave"
+echo "Vuelve a esta carpeta y escribe bash lupin.sh para abrir el menú."
+echo "Para activar la app guarda únicamente $domain en lupin-vps/android/servidor.txt en GitHub."
