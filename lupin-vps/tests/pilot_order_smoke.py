@@ -1,4 +1,5 @@
 """Positive smoke test for a disposable, no-charge Lupin Expres pilot."""
+from contextlib import closing
 import http.cookiejar
 import json
 import os
@@ -91,7 +92,7 @@ def main(binary):
 
             # Read from a separate copy; do not restore over an active server.
             replica = temp / "restored.sqlite"
-            with sqlite3.connect(db) as original, sqlite3.connect(replica) as copy:
+            with closing(sqlite3.connect(db)) as original, closing(sqlite3.connect(replica)) as copy:
                 original.backup(copy)
                 assert copy.execute("PRAGMA integrity_check").fetchone() == ("ok",)
                 assert copy.execute("SELECT stage FROM orders WHERE id=?", (order,)).fetchone() == ("done",)
