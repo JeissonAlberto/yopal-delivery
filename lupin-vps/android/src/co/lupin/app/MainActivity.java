@@ -51,11 +51,19 @@ public final class MainActivity extends Activity {
   super.onCreate(b);
   rider=getPackageName().endsWith(".repartidor");role=rider?"repartidor":"comprador";
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-  getWindow().setStatusBarColor(INK);getWindow().setNavigationBarColor(INK);
+  // Keep the clock, network and battery legible when Android draws transparent system bars.
+  getWindow().setStatusBarColor(PAPER);getWindow().setNavigationBarColor(PAPER);
   prefs=getSharedPreferences("prefs",MODE_PRIVATE);prefs.edit().remove("url").apply();city=prefs.getString("city","yopal");
   page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setBackgroundColor(PAPER);
   page.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets.consumeSystemWindowInsets();});
   setContentView(page);
+  if(Build.VERSION.SDK_INT>=30){
+   int flags=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+   WindowInsetsController bars=getWindow().getInsetsController();
+   if(bars!=null)bars.setSystemBarsAppearance(flags,flags);
+  }else{
+   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+  }
   if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->{
     back();
@@ -106,7 +114,9 @@ public final class MainActivity extends Activity {
  void section(LinearLayout p,String s){text(p,s,20,INK,true);}
  Button btn(LinearLayout p,String s,boolean active,Runnable action){
   Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setTextSize(active?17:15);
-  b.setTypeface(Typeface.DEFAULT_BOLD);b.setTextColor(active?(rider?WHITE:INK):0xff273a35);b.setBackground(box(active?(rider?GREEN:ORANGE):0xffe6ebe6,15));space(b,9,12);
+  b.setStateListAnimator(null);b.setTypeface(Typeface.DEFAULT_BOLD);b.setTextColor(active?(rider?WHITE:INK):0xff273a35);b.setBackground(new android.graphics.drawable.RippleDrawable(
+   android.content.res.ColorStateList.valueOf(active&&rider?0x38ffffff:0x2113312b),
+   box(active?(rider?GREEN:ORANGE):0xffe6ebe6,15),null));space(b,9,12);
   b.setOnClickListener(v->{if(!busy){stopPoll();action.run();}});put(p,b,9);return b;
  }
  EditText input(LinearLayout p,String hint,String value,int flags,int max){
